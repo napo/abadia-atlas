@@ -1,0 +1,47 @@
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Abbazia • Rilievo 3D</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#11252d;color:#eef3ed;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer{padding:14px 3vw;background:#142d37}h1{font:normal 28px Georgia;margin:0 0 12px}small{font:12px system-ui;color:#98cfc3;letter-spacing:2px}button{background:#234451;color:white;border:0;border-radius:6px;padding:9px 13px;margin:2px;cursor:pointer}button:hover,button.on{background:#efc186;color:#142d37}canvas{width:100%;height:100%;touch-action:none;cursor:grab}main{flex:1;min-height:290px;background:radial-gradient(#244350,#0a1c24)}footer{font-size:13px;line-height:1.55;color:#c3d6dc}a{color:#9edfd4}b{color:#ffc18b}</style>
+<header><h1>La Abadía del Crimen　<small>RILIEVO 3D · CPC</small></h1>
+<select id="look" aria-label="Rendering" onchange="paint()" style="padding:8px"><option>Quote</option><option>Gesso</option><option>Colori CPC</option><option>Pietra e rame</option></select> <span id="tabs"></span>　<button onclick="tilt=1.570796;angle=0;paint()">Pianta</button><button onclick="reset()">Ripristina</button><button onclick="zoom*=1.24;paint()">＋</button><button onclick="zoom/=1.24;paint()">−</button>
+<label><input id="ids" checked type=checkbox onchange="paint()"> Numeri</label></header>
+<main><canvas></canvas></main><footer>Trascina per ruotare · Maiusc + trascina per spostare · Rotella per lo zoom · Clic sui numeri per aprire la schermata 3D.<br>
+<b>Ocra</b> · ostacoli 14–15 con altezza simbolica. <span style="color:#86e0cf">Verde</span> · quote crescenti. Avorio · quota zero, anche dove manca un dato. La griglia descrive il movimento, comprese le aree isolate.<br>
+93 schermate · 542 blocchi · altezze locali × 0,6 · piani separati nella vista esplosa. Fonte <a href="https://github.com/ibaca/la-abadia-del-crimen" target="_blank">ibaca / la-abadia-del-crimen</a>. Nessuna porta dinamica o decorazione.</footer>
+<script>
+const [rooms,maps]=@@MAPS@@,c=document.querySelector('canvas'),ctx=c.getContext('2d'),tabs=document.querySelector('#tabs'),numbers=document.querySelector('#ids');
+let mode=0,angle,tilt,zoom,px,py,drag,labels=[],pending=false;
+const names=['Piano terra','Scriptorium','Biblioteca','Esploso','Ingresso'];
+names.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{mode=i;reset()};tabs.append(b)});
+function reset(){angle=-.42;tilt=.84;zoom=1;px=py=0;[...tabs.children].forEach((b,i)=>b.className=i===mode?'on':'');paint()}
+function paint(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function draw(){
+pending=false;let W=c.width=c.clientWidth*1.5,H=c.height=c.clientHeight*1.5;labels=[];
+let A=Math.cos(angle),B=Math.sin(angle),D=Math.sin(tilt),E=Math.cos(tilt),all=mode===3,entry=mode===4;
+let cx=entry?136:mode===0||all?112:56,cy=entry?152:mode===0||all?96:72;
+let scale=zoom*Math.min(W/(entry?69:all||!mode?253:110),H/(entry?63:all?251:!mode?200:106));
+function proj(x,y,z){x-=cx;y-=cy;return [W/2+px*1.5+(A*x-B*y)*scale,H/2+py*1.5+((B*x+A*y)*D-(z-(all?22:3))*E)*scale]}
+let look=document.querySelector('#look').selectedIndex;
+function poly(ps,color){let side=['#985538','#b36e45','#355960','#47777c'].includes(color);
+if(look===1)color=side?'#a69988':'#eee7d9';
+if(look===2)color=side?'#0c101b':color==='#e7a465'?'#ff8500':color==='#ebdec2'?'#ffef87':'#00868b';
+if(look===3)color=side?'#93594a':color==='#e7a465'?'#c27954':color==='#ebdec2'?'#e4c59c':'#719f94';ctx.fillStyle=ctx.strokeStyle=color;ctx.beginPath();for(let p of ps)ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.lineWidth=.68;ctx.stroke()}
+for(let f of all?[0,1,2]:[entry?0:mode]){
+let base=all?f*32:0, cells=maps[f].filter(([x,y])=>!entry||x>=112&&x<160&&y>=128),hmap=new Map;
+for(let [x,y,h] of cells)hmap.set(x+y*256,h>=14?5:h*.6);
+cells.sort((p,q)=>(p[0]-q[0])*B+(p[1]-q[1])*A);
+for(let [x,y,h] of cells){
+let k=x+y*256,z=hmap.get(k),v=z+base;
+for(let [dx,dy] of [[B>0?1:-1,0],[0,A>0?1:-1]]){
+let l=hmap.get(k+dx+256*dy)??-1;if(l>=z)continue;
+let i=x+(dx>0),j=y+(dy>0),u=i+Math.abs(dy),w=j+Math.abs(dx);
+poly([proj(i,j,v),proj(u,w,v),proj(u,w,l+base),proj(i,j,l+base)],h>=14?(dx?'#985538':'#b36e45'):(dx?'#355960':'#47777c'))}
+poly([proj(x,y,v),proj(x+1,y,v),proj(x+1,y+1,v),proj(x,y+1,v)],h>=14?'#e7a465':h?'hsl(165 34% '+(43+h*3.4)+'%)':'#ebdec2')
+}
+if(numbers.checked||entry)for(let [p,x,y,n] of rooms)if(p===f&&(!entry||[20,21,22,23,24].includes(n)))labels.push([...proj(x*16+8,y*16+8,base+3),n,f])
+}
+ctx.textAlign='center';ctx.font='bold 17px system-ui';for(let [x,y,n] of labels){ctx.fillStyle='#102a35';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.fill();ctx.fillStyle='white';ctx.fillText(n,x,y+6)}
+}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt,px,py]};
+c.onpointermove=e=>{if(!drag)return;let [x,y,a,t,u,v]=drag;if(e.shiftKey){px=u+e.clientX-x;py=v+e.clientY-y}else{angle=a+(e.clientX-x)*.009;tilt=Math.max(.12,Math.min(Math.PI/2,t+(e.clientY-y)*.008))}paint()};
+c.onpointercancel=()=>drag=null;c.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)for(let [x,y,n,f] of labels)if(Math.hypot(e.offsetX*1.5-x,e.offsetY*1.5-y)<19){parent.postMessage(n,'*');break}drag=null};
+c.onwheel=e=>{e.preventDefault();zoom=Math.min(18,Math.max(.25,zoom*Math.exp(-e.deltaY*.001)));paint()};window.onresize=paint;reset()
+</script></html>

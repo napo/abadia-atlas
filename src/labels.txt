@@ -1,0 +1,55 @@
+1 2|trim|M|Fascia rettilinea in muratura
+3 4|wall|A|Parete in mattoni
+5 6|open|A|Parete con aperture rettangolari
+7 8|rail|A|Balaustra a colonnine
+9 10|column|A|Colonnato con capitelli
+11 12|stairs|A|Scalinata
+13|floor|A|Pavimento a righe sfalsate
+14|floor|A|Pavimento a scacchi
+15|floor|A|Pavimento a reticolo
+16|floor|A|Pavimento a rosette
+17 18|arch|A|Archi a tutto sesto
+19 20|arcade|A|Arcata su colonne
+21|trim|M|Cornice lineare chiara
+22|trim|M|Cornici parallele
+23|platform|M|Piattaforma in muratura
+24|wall|A|Massiccio in mattoni
+25 26|cloth|M|Piano con bordo drappeggiato
+27|pier|M|Pilastro stretto in laterizio
+28|platform|B|Raccordo piano irregolare
+29|teeth|M|Fasce murarie merlate
+30|bed|A|Letto con testiera
+31 32|window|A|Finestra ogivale con montanti
+35 37|teeth|M|Cornice su mensole
+36 38|railcorner|A|Balaustra ad angolo
+39 50|open|A|Aperture con spalle in mattoni
+40 41|open|A|Parete traforata a vani rettangolari
+42|vessel|B|Piccoli recipienti affiancati
+44 45|platform|M|Gradino o lastra con bordo chiaro
+46 47|lintel|A|Vano con architrave e spalle
+48|corner|A|Angolo in mattoni a vista
+49|corner|A|Spigolo in muratura
+51|teethcorner|M|Cornice angolare su mensole
+52|trimcorner|M|Cornice angolare sottile
+54|railcorner|A|Balaustra a gomito
+55|pyramid|A|Coronamento piramidale
+56 57|platform|A|Basamento con sommità piastrellata
+58|pier|M|Piedistallo a testa decorata
+59|candles|A|Candelabro a più bracci
+60 61|candles|A|Coppia di candele su supporto
+62|pier|M|Spalletta in mattoni
+63 64|corner|A|Risvolto murario
+65 66|gable|M|Sezione triangolare in mattoni
+67 68|lintel|A|Vano con pilastro laterale
+69 70|table|M|Piano lungo su sostegni
+71 72|corner|A|Angolo di pareti in mattoni
+73|slope|M|Piano inclinato a bordo gradonato
+74|table|M|Tavolo con piano liscio
+75|plates|A|Fila di piatti
+76|vessel|M|Vaso a due anse
+77|bucket|A|Secchio con manico
+79 81|platform|M|Passerella a scacchi
+80 82|platform|M|Passerella a rosette
+83 85|landing|A|Pianerottolo con scala a scacchi
+84 86|landing|A|Pianerottolo con scala a rosette
+87|bowls|B|Serie di piccoli oggetti a cupola

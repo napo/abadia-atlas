@@ -1,83 +1,83 @@
-tipo,istanze,stanze,piani,con_quota,forme_distinte,operazioni,min_larghezza,max_larghezza,min_altezza,max_altezza,ipotesi
-1,160,67,0/1/2,39,43,1807,1,8,2,16,da verificare
-2,146,65,0/1/2,43,46,1827,1,8,2,16,da verificare
-3,112,65,0/1/2,53,41,2470,1,8,2,21,da verificare
-4,89,51,0/1/2,45,37,1992,1,8,2,21,da verificare
-5,64,44,0/1/2,30,30,1255,1,8,3,14,da verificare
-6,60,43,0/1/2,33,26,1080,1,8,3,17,da verificare
-7,38,26,0/1/2,32,8,366,1,8,3,10,da verificare
-8,44,34,0/1,35,8,360,1,8,3,10,da verificare
-9,19,15,0/2,18,8,198,1,6,5,11,colonne (probabile)
-10,16,13,0,9,11,186,1,5,3,10,colonne (probabile)
-11,54,39,0/1/2,12,15,720,2,9,3,11,da verificare
-12,47,36,0/1/2,12,13,632,2,7,3,10,da verificare
-13,57,27,0,4,30,3859,2,16,3,17,da verificare
-14,94,56,0/1,16,46,4916,2,15,3,16,da verificare
-15,175,83,0/1/2,51,58,8058,2,16,3,17,da verificare
-16,15,12,0,9,7,363,2,13,3,14,da verificare
-17,5,5,0,5,2,112,4,8,7,11,da verificare
-18,7,6,0,7,2,128,4,8,7,11,da verificare
-19,20,20,0,20,4,962,4,16,12,24,da verificare
-20,18,18,0,18,4,832,4,16,12,24,da verificare
-21,6,6,0,4,4,32,1,4,2,5,da verificare
-22,11,8,0,6,7,108,1,8,3,11,da verificare
-23,72,41,0/1/2,52,28,1943,2,9,3,12,da verificare
-24,64,41,0/1/2,52,29,1850,2,9,4,13,da verificare
-25,2,2,0,2,2,62,4,7,6,9,da verificare
-26,2,2,0,2,2,56,4,6,6,8,da verificare
-27,54,32,0/1/2,33,19,431,1,8,2,11,da verificare
-28,1,1,1,0,1,9,3,3,4,4,da verificare
-29,9,8,0/2,4,7,230,2,6,5,12,da verificare
-30,4,3,0,4,1,48,3,3,6,6,da verificare
-31,4,4,0,1,4,130,2,8,7,13,da verificare
-32,7,5,0,2,4,143,2,6,7,14,da verificare
-35,5,5,0,4,4,54,2,5,4,7,da verificare
-36,41,27,0/1/2,36,21,678,2,11,3,10,da verificare
-37,7,6,0,5,6,84,1,8,3,10,da verificare
-38,26,17,0/1,24,16,405,2,13,3,10,da verificare
-39,8,8,0/1/2,5,4,375,2,16,8,22,da verificare
-40,11,11,0/1,4,9,208,2,8,4,10,da verificare
-41,14,14,0/1,4,8,164,1,7,4,9,da verificare
-42,2,1,0,2,1,4,1,1,2,2,da verificare
-44,28,22,0/1/2,11,8,270,2,6,3,7,da verificare
-45,45,29,0/1/2,16,10,397,2,7,3,8,da verificare
-46,23,22,0/1/2,19,15,666,2,8,5,15,da verificare
-47,23,21,0/1/2,20,15,684,3,7,7,16,da verificare
-48,39,34,0/1/2,13,24,1006,2,16,3,13,da verificare
-49,66,48,0/1/2,42,34,2992,2,16,3,23,da verificare
-50,9,9,0/1/2,6,3,330,2,16,8,22,da verificare
-51,17,14,0/1/2,10,12,231,2,10,3,10,da verificare
-52,37,23,0/1/2,28,14,280,2,9,2,7,da verificare
-54,19,17,0/1/2,19,14,366,1,8,4,13,da verificare
-55,13,10,0/1,13,3,174,2,6,3,9,da verificare
-56,65,32,0/1/2,58,28,1618,2,9,3,12,da verificare
-57,60,34,0/1,55,27,1486,2,9,3,12,da verificare
-58,8,5,0/1,8,3,100,2,2,4,6,da verificare
-59,2,2,0,1,2,25,1,2,5,11,da verificare
-60,1,1,0,1,1,5,1,1,5,5,da verificare
-61,1,1,0,1,1,5,1,1,5,5,da verificare
-62,44,24,0/1,33,12,323,1,3,3,10,da verificare
-63,26,23,0/1/2,17,19,441,2,9,2,11,da verificare
-64,22,18,0/1/2,12,20,415,2,9,2,13,da verificare
-65,2,2,0,2,2,12,1,2,3,6,da verificare
-66,3,3,0,2,3,42,1,4,3,12,da verificare
-67,14,13,0/1,14,2,330,3,6,9,12,da verificare
-68,12,11,0/1/2,12,2,286,3,6,9,12,da verificare
-69,16,12,0/1,10,5,236,3,7,4,8,da verificare
-70,14,11,0/1/2,11,6,252,3,9,4,10,da verificare
-71,32,24,0/1/2,10,23,1034,2,16,2,16,da verificare
-72,30,26,0/1/2,9,18,1316,2,16,2,16,da verificare
-73,46,34,0/1/2,14,23,876,2,10,3,11,da verificare
-74,7,7,0/1,6,3,116,3,5,5,7,da verificare
-75,6,5,0,3,4,14,1,5,1,5,da verificare
-76,2,2,0,2,1,4,1,1,2,2,da verificare
-77,1,1,0,0,1,3,1,1,3,3,da verificare
-79,29,14,0/2,18,15,901,3,9,4,14,da verificare
-80,22,15,0/2,9,12,520,2,9,3,11,da verificare
-81,37,19,0/1/2,19,15,1095,2,9,3,11,da verificare
-82,21,11,0/2,5,11,376,2,9,3,10,da verificare
-83,12,9,0/2,9,9,397,3,9,4,11,da verificare
-84,17,13,0/1/2,4,11,526,3,10,4,13,da verificare
-85,9,8,2,7,5,232,3,7,4,12,da verificare
-86,20,9,0/2,4,9,474,3,11,4,13,da verificare
-87,3,1,0,1,3,9,2,4,2,3,da verificare
+tipo,famiglia,confidenza,interpretazione,istanze,stanze,piani,con_quota,forme_distinte,operazioni,min_larghezza,max_larghezza,min_altezza,max_altezza,esempio,ordine
+1,trim,M,Fascia rettilinea in muratura,160,67,0/1/2,39,43,1807,1,8,2,16,50,16
+2,trim,M,Fascia rettilinea in muratura,146,65,0/1/2,43,46,1827,1,8,2,16,67,6
+3,wall,A,Parete in mattoni,112,65,0/1/2,53,41,2470,1,8,2,21,6,8
+4,wall,A,Parete in mattoni,89,51,0/1/2,45,37,1992,1,8,2,21,106,3
+5,open,A,Parete con aperture rettangolari,64,44,0/1/2,30,30,1255,1,8,3,14,78,17
+6,open,A,Parete con aperture rettangolari,60,43,0/1/2,33,26,1080,1,8,3,17,42,21
+7,rail,A,Balaustra a colonnine,38,26,0/1/2,32,8,366,1,8,3,10,66,20
+8,rail,A,Balaustra a colonnine,44,34,0/1,35,8,360,1,8,3,10,71,8
+9,column,A,Colonnato con capitelli,19,15,0/2,18,8,198,1,6,5,11,50,17
+10,column,A,Colonnato con capitelli,16,13,0,9,11,186,1,5,3,10,37,24
+11,stairs,A,Scalinata,54,39,0/1/2,12,15,720,2,9,3,11,64,4
+12,stairs,A,Scalinata,47,36,0/1/2,12,13,632,2,7,3,10,11,17
+13,floor,A,Pavimento a righe sfalsate,57,27,0,4,30,3859,2,16,3,17,47,2
+14,floor,A,Pavimento a scacchi,94,56,0/1,16,46,4916,2,15,3,16,31,2
+15,floor,A,Pavimento a reticolo,175,83,0/1/2,51,58,8058,2,16,3,17,71,9
+16,floor,A,Pavimento a rosette,15,12,0,9,7,363,2,13,3,14,49,1
+17,arch,A,Archi a tutto sesto,5,5,0,5,2,112,4,8,7,11,29,19
+18,arch,A,Archi a tutto sesto,7,6,0,7,2,128,4,8,7,11,52,20
+19,arcade,A,Arcata su colonne,20,20,0,20,4,962,4,16,12,24,26,29
+20,arcade,A,Arcata su colonne,18,18,0,18,4,832,4,16,12,24,52,17
+21,trim,M,Cornice lineare chiara,6,6,0,4,4,32,1,4,2,5,28,28
+22,trim,M,Cornici parallele,11,8,0,6,7,108,1,8,3,11,23,16
+23,platform,M,Piattaforma in muratura,72,41,0/1/2,52,28,1943,2,9,3,12,39,6
+24,wall,A,Massiccio in mattoni,64,41,0/1/2,52,29,1850,2,9,4,13,15,26
+25,cloth,M,Piano con bordo drappeggiato,2,2,0,2,2,62,4,7,6,9,1,12
+26,cloth,M,Piano con bordo drappeggiato,2,2,0,2,2,56,4,6,6,8,2,27
+27,pier,M,Pilastro stretto in laterizio,54,32,0/1/2,33,19,431,1,8,2,11,4,5
+28,platform,B,Raccordo piano irregolare,1,1,1,0,1,9,3,3,4,4,76,5
+29,teeth,M,Fasce murarie merlate,9,8,0/2,4,7,230,2,6,5,12,103,2
+30,bed,A,Letto con testiera,4,3,0,4,1,48,3,3,6,6,61,21
+31,window,A,Finestra ogivale con montanti,4,4,0,1,4,130,2,8,7,13,43,9
+32,window,A,Finestra ogivale con montanti,7,5,0,2,4,143,2,6,7,14,36,17
+35,teeth,M,Cornice su mensole,5,5,0,4,4,54,2,5,4,7,24,29
+36,railcorner,A,Balaustra ad angolo,41,27,0/1/2,36,21,678,2,11,3,10,63,17
+37,teeth,M,Cornice su mensole,7,6,0,5,6,84,1,8,3,10,48,22
+38,railcorner,A,Balaustra ad angolo,26,17,0/1,24,16,405,2,13,3,10,6,22
+39,open,A,Aperture con spalle in mattoni,8,8,0/1/2,5,4,375,2,16,8,22,64,17
+40,open,A,Parete traforata a vani rettangolari,11,11,0/1,4,9,208,2,8,4,10,30,10
+41,open,A,Parete traforata a vani rettangolari,14,14,0/1,4,8,164,1,7,4,9,7,12
+42,vessel,B,Piccoli recipienti affiancati,2,1,0,2,1,4,1,1,2,2,61,18
+44,platform,M,Gradino o lastra con bordo chiaro,28,22,0/1/2,11,8,270,2,6,3,7,74,5
+45,platform,M,Gradino o lastra con bordo chiaro,45,29,0/1/2,16,10,397,2,7,3,8,21,30
+46,lintel,A,Vano con architrave e spalle,23,22,0/1/2,19,15,666,2,8,5,15,36,9
+47,lintel,A,Vano con architrave e spalle,23,21,0/1/2,20,15,684,3,7,7,16,63,7
+48,corner,A,Angolo in mattoni a vista,39,34,0/1/2,13,24,1006,2,16,3,13,12,10
+49,corner,A,Spigolo in muratura,66,48,0/1/2,42,34,2992,2,16,3,23,61,5
+50,open,A,Aperture con spalle in mattoni,9,9,0/1/2,6,3,330,2,16,8,22,63,19
+51,teethcorner,M,Cornice angolare su mensole,17,14,0/1/2,10,12,231,2,10,3,10,63,21
+52,trimcorner,M,Cornice angolare sottile,37,23,0/1/2,28,14,280,2,9,2,7,53,21
+54,railcorner,A,Balaustra a gomito,19,17,0/1/2,19,14,366,1,8,4,13,24,24
+55,pyramid,A,Coronamento piramidale,13,10,0/1,13,3,174,2,6,3,9,23,21
+56,platform,A,Basamento con sommità piastrellata,65,32,0/1/2,58,28,1618,2,9,3,12,77,25
+57,platform,A,Basamento con sommità piastrellata,60,34,0/1,55,27,1486,2,9,3,12,41,13
+58,pier,M,Piedistallo a testa decorata,8,5,0/1,8,3,100,2,2,4,6,35,10
+59,candles,A,Candelabro a più bracci,2,2,0,1,2,25,1,2,5,11,62,23
+60,candles,A,Coppia di candele su supporto,1,1,0,1,1,5,1,1,5,5,35,26
+61,candles,A,Coppia di candele su supporto,1,1,0,1,1,5,1,1,5,5,62,22
+62,pier,M,Spalletta in mattoni,44,24,0/1,33,12,323,1,3,3,10,72,24
+63,corner,A,Risvolto murario,26,23,0/1/2,17,19,441,2,9,2,11,38,16
+64,corner,A,Risvolto murario,22,18,0/1/2,12,20,415,2,9,2,13,60,15
+65,gable,M,Sezione triangolare in mattoni,2,2,0,2,2,12,1,2,3,6,21,33
+66,gable,M,Sezione triangolare in mattoni,3,3,0,2,3,42,1,4,3,12,40,13
+67,lintel,A,Vano con pilastro laterale,14,13,0/1,14,2,330,3,6,9,12,11,27
+68,lintel,A,Vano con pilastro laterale,12,11,0/1/2,12,2,286,3,6,9,12,69,4
+69,table,M,Piano lungo su sostegni,16,12,0/1,10,5,236,3,7,4,8,56,19
+70,table,M,Piano lungo su sostegni,14,11,0/1/2,11,6,252,3,9,4,10,72,26
+71,corner,A,Angolo di pareti in mattoni,32,24,0/1/2,10,23,1034,2,16,2,16,10,1
+72,corner,A,Angolo di pareti in mattoni,30,26,0/1/2,9,18,1316,2,16,2,16,29,6
+73,slope,M,Piano inclinato a bordo gradonato,46,34,0/1/2,14,23,876,2,10,3,11,50,9
+74,table,M,Tavolo con piano liscio,7,7,0/1,6,3,116,3,5,5,7,64,26
+75,plates,A,Fila di piatti,6,5,0,3,4,14,1,5,1,5,2,28
+76,vessel,M,Vaso a due anse,2,2,0,2,1,4,1,1,2,2,61,2
+77,bucket,A,Secchio con manico,1,1,0,0,1,3,1,1,3,3,8,25
+79,platform,M,Passerella a scacchi,29,14,0/2,18,15,901,3,9,4,14,104,26
+80,platform,M,Passerella a rosette,22,15,0/2,9,12,520,2,9,3,11,105,16
+81,platform,M,Passerella a scacchi,37,19,0/1/2,19,15,1095,2,9,3,11,102,18
+82,platform,M,Passerella a rosette,21,11,0/2,5,11,376,2,9,3,10,104,20
+83,landing,A,Pianerottolo con scala a scacchi,12,9,0/2,9,9,397,3,9,4,11,112,9
+84,landing,A,Pianerottolo con scala a rosette,17,13,0/1/2,4,11,526,3,10,4,13,111,3
+85,landing,A,Pianerottolo con scala a scacchi,9,8,2,7,5,232,3,7,4,12,100,23
+86,landing,A,Pianerottolo con scala a rosette,20,9,0/2,4,9,474,3,11,4,13,108,12
+87,bowls,B,Serie di piccoli oggetti a cupola,3,1,0,1,3,9,2,4,2,3,42,18
