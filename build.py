@@ -1,50 +1,17 @@
-"""Reproduce the atlas from local, hash-checked inputs. Python 3.10+ and JDK 17+."""
+"""Reproduce the atlas from local, hash-checked inputs. Python 3.11+."""
 from pathlib import Path
-import json,csv,hashlib,subprocess,re,os,sys,collections
+import json,csv,hashlib,re,os,sys,collections
 os.chdir(Path(__file__).resolve().parent)
 P=Path
 for directory in ['docs','work']:P(directory).mkdir(exist_ok=True)
 for line in P('SHA256SUMS').read_text().splitlines():
     digest,name=line.split()
     if not P(name).exists() or hashlib.sha256(P(name).read_bytes()).hexdigest()!=digest:
-        sys.exit('Missing or unexpected file: '+name+' (see README.md)')
+        sys.exit('Missing or unexpected file: '+name+' (see INSTRUCTION.md)')
 d=P('input/abadia.dsk').read_bytes()
-def tracks(i,n=5):
-    out=bytearray()
-    for j in range(i,i+n):
-        p=512+sum(d[52:52+j])*256
-        out+=d[p:p+3840]
-    return out
-a=tracks(1,17)
-m=bytearray(131072)
-m[256:16384]=a[49152:][::-1]
-m[114688:]=a[32768:49152][::-1]
-m[0x18000:0x1c000]=tracks(18)[:16384][::-1]
-P('work/m').write_bytes(m)
-# Instrument only the interpreter. No graphics, networking or game loop.
-s=P('input/GeneradorPantallas.java').read_text().splitlines()
-c='\n'.join(s[4:358]+s[496:]).replace('generaMascaras();','')
-c=c.replace('while (juego.gameData(datosPantalla) != 0xff) {','while (juego.gameData(datosPantalla) != 0xff) { System.out.println("B "+(juego.gameData(datosPantalla)>>1));')
-c=c.replace('void grabaTile(int tile) {','void grabaTile(int tile) {System.out.println(tilePosX+" "+tilePosY+" "+tile);')
-P('work/Probe.java').write_text("""class Probe {
- public static void main(String[] args)throws Exception{
- Juego j=new Juego();int p=0x1c000;
- for(int n=0;n<116;n++){if(j.gameData(p)>1){System.out.println("R "+n);new GeneradorPantallas(j).genera(p+1);}p+=j.gameData(p);}
- }}
-class Juego{
- byte[] m=java.nio.file.Files.readAllBytes(java.nio.file.Path.of("work/m"));
- Juego()throws Exception{}
- int gameData(int i){return m[i]&255;}
- int gameDataW(int i){return gameData(i)+gameData(i+1)*256;}
-}
-"""+c)
-with open('work/trace','w') as stream:
-    subprocess.run(['java','-Dfile.encoding=UTF-8','work/Probe.java'],stdout=stream,check=True,timeout=60)
-rows=[]
-for line in P('input/MotorGrafico.java').read_text().splitlines():
-    if len(line.split(','))>=17 and '//' in line:
-        rows.append([int(x.strip(),0) for x in line.split('//')[0].split(',')[:16]])
-assert len(rows)==45
+from tools.cpc import read_banks, screen_index, write_trace
+m,bank=read_banks(d)
+rows=screen_index(m)
 blocks=[]
 for p in (0x18a00,0x18f00,0x19080):
     layer=[]
@@ -65,6 +32,7 @@ for n in range(116):
     a+=m[a];graph.append(layer)
 for name,obj in [('blocks',blocks),('rows',rows),('graph',graph)]:
     P('work/'+name+'.json').write_text(json.dumps(obj))
+write_trace(m,graph,'work/trace')
 def compact(o):return json.dumps(o,ensure_ascii=False,separators=(',',':'))
 rooms=[];maps=[];instances=[];trace={}
 for line in P('work/trace').read_text().splitlines():
@@ -133,7 +101,6 @@ for name,value in dict(CAMERA=P("src/camera.js").read_text(),COMPARE=P("src/comp
 
 print('OK',collections.Counter(v[1] for v in labels.values()),len(set(v[0] for v in labels.values())),'families')
 # Reproduce the analytical evidence for manual review without saving game sprites.
-bank=tracks(1,17)[0x4000:0x8000][::-1]
 def inspect_tile(n):
     tile=bank[0x300+32*n:0x320+32*n]
     return [(v>>(7-j)&1)+2*(v>>(3-j)&1) for v in tile for j in range(4)]
@@ -167,15 +134,23 @@ from tools.spatial import solve
 spatial=solve(rooms,maps,instances,geometry)
 from tools.walls import run as fit_walls
 fit_walls(rooms,spatial,instances,targets)
+from tools.facades import fit as profile_fit
+profile_fit(spatial)
+from tools.continuity import audit
+audit(rooms,spatial)
 from tools.spaces import run as segment
 from tools.gis import export
 from tools.roofs import fit as roof_fit
 roof_fit(spatial)
+from tools.ceilings import fit as ceiling_fit
+ceiling_fit(spatial)
 from tools.surfaces import run as surfaces
 surfaces(spatial,rooms,instances,trace,inspect_block)
 plan=P('src/spaces.html').read_text().replace('@@DATA@@',segment(rooms,maps,spatial,instances))
 P('docs/Spaces.html').write_text(plan)
 export()
+from tools.continuity import reconstruct
+reconstruct(spatial)
 html=html.replace('@@SPACES@@',compact(plan).replace('</','<\\/'))
 html=html.replace('@@GLOBAL@@',P('src/global.js').read_text().replace('@@SPATIAL@@',compact(spatial)))
 html=html.replace("function globalModel(refit,joined=-1){",P("src/routes.js").read_text()+"\nfunction globalModel(refit,joined=-1){")
@@ -191,10 +166,18 @@ maze=maze_run(spatial['routing'])
 libjs=P('src/maze.js').read_text().replace('@@MAZEDATA@@',compact(maze))+'\n'+libjs
 dialog=dialog.replace('<g id="libGrid"',P('src/maze.svg').read_text()+'<g id="libGrid"')
 html=html.replace('@@LIBDIALOG@@' ,dialog).replace('@@LIBJS@@',libjs)
-html=html.replace('@@UNITYHTML@@',P('src/unified.html').read_text()).replace('@@UNITYJS@@',P('src/unified.js').read_text())
+html=html.replace('@@UNITYHTML@@',P('src/unified.html').read_text()).replace('@@UNITYJS@@',(P('src/unified.js').read_text()+'\n'+P('src/ceilings.js').read_text()+'\n'+P('src/facades.js').read_text()))
 import base64
 three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
-html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',P('src/engine.js').read_text())
+html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
+html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
+from html import escape as escape_notice
+notice='Abadía Atlas · original software · SPDX-License-Identifier: AGPL-3.0-or-later\nSee the accompanying release ZIP for corresponding source and build instructions. Third-party works and derived data are excluded from this grant.\n\nThree.js\n'+P('vendor/THREE-LICENSE.txt').read_text()+'\n'+P('LICENSE').read_text()
+html=html.replace('@@NOTICES@@',escape_notice(notice))
+from tools.source_bundle import archive
+icon=P('src/favicon.svg').read_bytes()
+P('docs/favicon.svg').write_bytes(icon)
+html=html.replace('@@FAVICON@@',base64.b64encode(icon).decode()).replace('@@SOURCES@@',base64.b64encode(archive()).decode())
 P('docs/index.html').write_text(html)
 runpy.run_path('tools/report.py')

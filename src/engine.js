@@ -1,31 +1,39 @@
 // The renderer is lazy. A detached WebGL surface is copied to the existing
 // 2D canvas so pointer interaction, door annotations and PNG export are shared.
 let gpu=null,threeActive=false,engRun=0,threeLib;
-function closeBenchmark(){
- if(threeActive||!$('#engTest').disabled&&!gpu)return;
- ++engRun;releaseEngine();$('#engTest').disabled=false;
- $('#engResult').textContent='Ripeti la prova per attivare Three.js.'
+let candidate=null;
+function disposeGpu(g){if(g){g.clear();g.renderer.dispose();g.renderer.forceContextLoss()}}
+function resetProbe(){
+ engRun++;const old=candidate;candidate=null;disposeGpu(old);
+ $('#medHelp').hidden=$('#engProfile').selectedIndex!==1;
+ $('#engTest').disabled=false;$('#engUse').disabled=true;
+ $('#engUse').textContent=$('#medHelp').hidden?'Attiva Three.js':'Attiva Realistico medievale';
+ $('#engResult').textContent='Valuta le prestazioni per attivare il profilo scelto.'
 }
+function chooseMedieval(){
+ $('#engProfile').selectedIndex=1;resetProbe();$('#engDialog').showModal()
+}
+function closeBenchmark(){if(candidate||$('#engTest').disabled)resetProbe()}
 function engineLabel(){
- $('#engine').textContent=threeActive&&view===4?'Motore · Three.js':'Motore · Canvas';
- $('#engine').hidden=view!==4;
- $('#style').hidden=threeActive&&view===4
+ const model=view===4,rich=model&&threeActive&&gpu?.quality>0;
+ $('#engine').textContent=rich?'Motore · Medievale':threeActive&&model?'Motore · Three.js':'Motore · Canvas';
+ $('#engine').hidden=!model;$('#realBtn').hidden=!model||rich;$('#daylight').hidden=!(rich||model&&medievalPreview);
+ if(model&&medievalPreview)$('#engine').textContent='Canvas · Medievale';
+ $('#style').hidden=(threeActive||medievalPreview)&&model
 }
 function releaseEngine(){
- const old=gpu;gpu=null;threeActive=false;
- if(old){old.clear();old.renderer.dispose();old.renderer.forceContextLoss()}
- $('#engUse').disabled=true;engineLabel()
+ const old=gpu;gpu=null;threeActive=false;disposeGpu(old);resetProbe();engineLabel()
 }
 function engineError(message){
- engRun++;releaseEngine();$('#engTest').disabled=false;
- $('#engResult').textContent=message+' Canvas attivo.';
+ releaseEngine();$('#engResult').textContent=message+' Canvas attivo.';
  $('#engine').textContent='Canvas · verifica WebGL'
 }
 function selectEngine(on){
- if(on&&(!gpu||$('#engUse').disabled))return;
+ if(on&&(!candidate||$('#engUse').disabled))return;
+ medievalPreview=false;
  engRun++;
  if(!on){releaseEngine();$('#engResult').textContent='Canvas attivo. Ripeti la prova per usare Three.js.'}
- else threeActive=true;
+ else {const old=gpu;gpu=candidate;candidate=null;threeActive=true;disposeGpu(old);$('#engUse').disabled=true}
  $('#engTest').disabled=false;engineLabel();$('#engDialog').close();render()
 }
 async function loadThree(){
@@ -35,35 +43,43 @@ async function loadThree(){
  const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
  try{return threeLib=await import(url)}finally{URL.revokeObjectURL(url)}
 }
-function makeEngine(T,surface,gl){
+function makeEngine(T,surface,gl,quality=0){
  const renderer=new T.WebGLRenderer({canvas:surface,context:gl,alpha:true,antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,2200);
  const sun=new T.DirectionalLight(0xffe6c6,2.25);
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ sun.castShadow=true;const dim=[1024,512,1024,2048][quality];sun.shadow.mapSize.set(dim,dim);
  sun.shadow.normalBias=.09;sun.shadow.bias=-.00015;
- scene.add(sun,sun.target,new T.HemisphereLight(0xe4f2ff,0xd4b89b,1.7));
+ const sky=new T.HemisphereLight(0xe4f2ff,0xd4b89b,1.7);
+ scene.add(sun,sun.target,sky);
+ const cache=new Map(),rig=quality?lightRig(T,scene,[0,1,3,5][quality]):null;
+ let lastTime=-1,center,radius,focus='';
+ if(quality){
+  sky.position.set(0,0,1);
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+  sun.shadow.normalBias=.035
+ }
  const meshes=[];let source=null;
  function clear(){
-  for(const m of meshes){scene.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
+  for(const m of meshes){scene.remove(m);m.geometry.dispose();if(!quality)m.material.map?.dispose();m.material.dispose()}
   meshes.length=0;source=null
  }
  function rebuildMesh(){
-  clear();
+  clear();lastTime=-1;focus="";
   const buckets=new Map();
   for(const t of tris){
    const col=t[1];if(!buckets.has(col))buckets.set(col,[]);
    buckets.get(col).push(t)
   }
   for(const [key,faces] of buckets){
-   const pos=new Float32Array(faces.length*9),tex=finishes[key],uv=tex?new Float32Array(faces.length*6):null;
+   const pos=new Float32Array(faces.length*9),kind=quality&&surfacesByColor.get(key),tex=quality?kind:finishes[key],uv=tex?new Float32Array(faces.length*6):null;
    let pi=0,ui=0;
    for(const [,,p,q,r] of faces){
     let project;
     if(tex){
      const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],i=r[0]-p[0],j=r[1]-p[1],k=r[2]-p[2];
-     project=projectUV(key,y*k-z*j,z*i-x*k,x*j-y*i)
+     project=kind?historicUV(kind,y*k-z*j,z*i-x*k,x*j-y*i):projectUV(key,y*k-z*j,z*i-x*k,x*j-y*i)
     }
     for(const v of [p,r,q]){
      pos[pi++]=v[0];pos[pi++]=-v[1];pos[pi++]=v[2];
@@ -73,7 +89,11 @@ function makeEngine(T,surface,gl){
    const geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.computeVertexNormals();
    let map=null;
-   if(tex){
+   if(kind){
+    geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+    if(!cache.has(kind))cache.set(kind,medievalMaps(T,kind,[0,256,512,1024][quality]));
+    map=cache.get(kind).color
+   }else if(tex){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));
     const pixels=new Uint8Array(128*128*4);
     texture(key).pixels.forEach((v,i)=>pixels.set([v>>16,(v>>8)&255,v&255,255],i*4));
@@ -82,10 +102,21 @@ function makeEngine(T,surface,gl){
     map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true
    }
    const material=new T.MeshStandardMaterial({color:tex?0xffffff:parseInt(key,16),map,roughness:.92,side:T.DoubleSide});
+   if(kind){
+    const layout=cache.get(kind);
+    material.roughness=1;material.roughnessMap=layout.orm;
+    material.aoMap=layout.orm;material.aoMapIntensity=.92;
+    material.metalness=kind==='iron'?.72:0;
+    material.bumpMap=layout.bump;material.bumpScale=kind==='masonry'?.105:kind==='oak'?.024:.065;
+    if(kind==='oak'||kind==='limestone')material.color.setHex(parseInt(key,16)).lerp(new T.Color(0xffffff),.67)
+   }
    material.shadowSide=T.DoubleSide;
    const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
   }
-  const extent=new T.Box3().setFromObject(scene),center=extent.getCenter(new T.Vector3()),radius=Math.max(8,extent.getSize(new T.Vector3()).length()*.53);
+  if(rig)scene.remove(rig.root);
+  const extent=new T.Box3().setFromObject(scene);
+  if(rig)scene.add(rig.root);
+  center=extent.getCenter(new T.Vector3());radius=Math.max(8,extent.getSize(new T.Vector3()).length()*.53);
   sun.target.position.copy(center);sun.position.copy(center).add(new T.Vector3(-.6,-.5,1).normalize().multiplyScalar(radius*2));
   Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:.1,far:4*radius});sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;source=tris
@@ -93,7 +124,23 @@ function makeEngine(T,surface,gl){
  function frame(angle,W,H){
   if(gl.isContextLost())throw Error('context');
   if(source!==tris)rebuildMesh();
-  const ratio=Math.min(1,Math.sqrt(1500000/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
+  if(quality){
+   const hour=$('#daylight').selectedIndex,time=timesOfDay[hour];
+   const reach=Math.min(radius,Math.max(9,span/zoom*Math.max(1,W/H,H/W)));
+   const key=[cx,cy,cz,reach].join('/');
+   if(hour!==lastTime||key!==focus){
+    lastTime=hour;focus=key;
+    sun.color.setHex(time.sun);sun.intensity=time.power;
+    sky.color.setHex(time.sky);sky.intensity=time.fill;
+    scene.background=new T.Color(time.bg);
+    sun.target.position.set(cx,-cy,cz);
+    sun.position.copy(sun.target.position).add(new T.Vector3(...time.dir).normalize().multiplyScalar(3*radius));
+    Object.assign(sun.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,far:6*radius});
+    sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;
+    rig.place(time)
+   }
+  }
+  const ratio=Math.min(1,Math.sqrt([1500000,650000,1400000,2400000][quality]/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
   if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false);
   const s=zoom*Math.min(W/span,H/(span*.86)),A=Math.cos(angle),B=Math.sin(angle),C=Math.cos(b),D=Math.sin(b);
   Object.assign(camera,{left:(-W/2-px)/s,right:(W/2-px)/s,top:(H/2+py)/s,bottom:(-H/2+py)/s});
@@ -101,41 +148,66 @@ function makeEngine(T,surface,gl){
   camera.up.set(-B*D,A*D,C);camera.lookAt(cx,-cy,cz);camera.updateProjectionMatrix();
   renderer.render(scene,camera);return surface
  }
- return {renderer,frame,clear(){clear();sun.shadow.dispose()},gl}
+ return {renderer,frame,quality,clear(){
+  clear();sun.shadow.dispose();rig?.dispose();
+  for(const entry of cache.values())for(const t of Object.values(entry))t.dispose();
+  cache.clear()
+ },gl}
 }
 async function benchEngine(){
- const ticket=++engRun,report=$('#engResult'),use=$('#engUse');
- const active=threeActive;
- $('#engTest').disabled=true;use.disabled=true;report.textContent='Prova in corso sulla scena attuale…';
+ resetProbe();
+ const ticket=engRun,report=$('#engResult'),use=$('#engUse'),rich=$('#engProfile').selectedIndex===1;
+ $('#engTest').disabled=true;report.textContent='Prova in corso sulla scena attuale…';
+ let gl;
  try{
-  if(!gpu){
-   const surface=document.createElement('canvas');
-   const gl=surface.getContext('webgl2',{alpha:true,antialias:true});
-   if(!gl)throw Error('webgl');
-   const T=await loadThree();
-   if(ticket!==engRun){gl.getExtension('WEBGL_lose_context')?.loseContext();return}
-   gpu=makeEngine(T,surface,gl);
-   surface.addEventListener('webglcontextlost',e=>{
-    if(gpu?.gl!==gl)return;e.preventDefault();engineError('Contesto WebGL perso.');render()
-   })
-  }
-  const gl=gpu.gl,W=canvas.clientWidth,H=canvas.clientHeight,probe=new Uint8Array(4);
+  const surface=document.createElement('canvas');
+  gl=surface.getContext('webgl2',{alpha:true,antialias:true});
+  if(!gl)throw Error('webgl');
+  const T=await loadThree();
+  if(ticket!==engRun){gl.getExtension('WEBGL_lose_context')?.loseContext();return}
+  surface.addEventListener('webglcontextlost',e=>{
+   if(gpu?.gl===gl){e.preventDefault();engineError('Contesto WebGL perso.');render()}
+   else if(candidate?.gl===gl){e.preventDefault();resetProbe();report.textContent='Contesto di prova perso. Ripeti la valutazione.'}
+  });
+  const W=canvas.clientWidth,H=canvas.clientHeight,probe=new Uint8Array(4);
   if(!W||!H)throw Error('size');
   const paint=i=>{
-   const surf=gpu.frame(a+.018*i,W,H);
+   const surf=candidate.frame(a+.018*i,W,H);
    gl.readPixels(surf.width>>1,surf.height>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,probe);
    if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('render')
   };
-  paint(0);
-  let cost=0,n=0;
-  while(n<20&&cost<1400){
-   await new Promise(resolve=>requestAnimationFrame(resolve));
-   if(ticket!==engRun)return;
-   const start=performance.now();paint(++n);cost+=performance.now()-start
+  let quality=rich?1:0,ms,n;
+  const labels=['Classico','Medievale leggero','Medievale bilanciato','Medievale alto'];
+  function configure(q){
+   if(candidate){candidate.clear();candidate.renderer.dispose();candidate=null}
+   candidate=makeEngine(T,surface,gl,q);
+   report.textContent=labels[q]+' · misurazione sulla scena attuale…';
+   paint(0)
   }
-  const ms=cost/n;
-  report.textContent='WebGL 2 · '+gl.drawingBufferWidth+' × '+gl.drawingBufferHeight+' · '+tris.length.toLocaleString('it')+' triangoli · '+ms.toFixed(1)+' ms/fotogramma ('+n+' campioni). '+(ms<=33&&n>=8?'Consigliato Three.js.':ms<=55&&n>=8?'Three.js utilizzabile con possibili rallentamenti.':'Consigliato Canvas. Puoi provare Three.js comunque.');
+  async function measure(limit){
+   let cost=0;n=0;
+   while(n<limit&&cost<1200){
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(ticket!==engRun)return;
+    const start=performance.now();paint(++n);cost+=performance.now()-start
+   }
+   ms=cost/n
+  }
+  configure(quality);await measure(rich?8:20);
+  if(ticket!==engRun)return;
+  if(rich&&n>=6&&ms<32){
+   quality=ms<13&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?3:2;
+   configure(quality);await measure(12);if(ticket!==engRun)return;
+   while(ms>48&&quality>1){
+    configure(--quality);await measure(10);if(ticket!==engRun)return
+   }
+  }
+  report.textContent=labels[quality]+' · WebGL 2 · '+gl.drawingBufferWidth+' × '+gl.drawingBufferHeight+' · '+tris.length.toLocaleString('it')+' triangoli · '+ms.toFixed(1)+' ms/fotogramma ('+n+' campioni). '+(ms<=33&&n>=8?'Consigliato Three.js.':ms<=55&&n>=8?'Three.js utilizzabile con possibili rallentamenti.':'Consigliato Canvas. Puoi provare Three.js comunque.');
   use.disabled=false
- }catch(e){if(ticket===engRun)engineError(e.message==='webgl'?'WebGL 2 non disponibile.':'Prova grafica non riuscita.')}
- finally{if(ticket===engRun)$('#engTest').disabled=false;if(active)render()}
+ }catch(e){
+  if(ticket===engRun){
+   if(gl&&!candidate)gl.getExtension('WEBGL_lose_context')?.loseContext();
+   resetProbe();report.textContent=(e.message==='webgl'?'WebGL 2 non disponibile.':'Prova grafica non riuscita.')+' '+(threeActive?'Motore attuale invariato.':'Canvas attivo.')
+  }
+ }finally{if(ticket===engRun)$('#engTest').disabled=false}
 }

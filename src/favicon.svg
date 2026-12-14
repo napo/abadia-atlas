@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Abadía Atlas</title>
+<rect width="64" height="64" rx="13" fill="#102936"/>
+<path fill="#8fe0cc" d="M5 26 15 9l10 17zm34 0L49 9l10 17zM19 34l13-17 13 17z"/>
+<path fill="#ffda92" d="M8 28h14v8h20v-8h14v27H39V44a7 7 0 0 0-14 0v11H8z"/>
+<path fill="#102936" d="M13 33h4v10h-4zm34 0h4v10h-4z"/>
+</svg>

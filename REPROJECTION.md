@@ -11,7 +11,7 @@ The Python build runs the geometry in Node.js using the same prototype functions
 
 1. Centre the mesh horizontally. Try both horizontal axis orders and uniform scale factors 1, 1.25, 1.5, 0.75 and 2. Search centres at half-unit intervals within the screen.
 2. Reject a bounding rectangle extending outside the screen, on an obstacle or crossing different floor heights. When a graphic height exists, allow a difference of up to two game units from the floor.
-3. Rotate local coordinates according to the screen camera to obtain P and Q. Project to tile coordinates using u = (P − Q + 32)/2 and v = (P + Q + 25 − z/0.6)/2, where z uses the viewer’s display units. The origin follows the entity anchor in the Java port.
+3. Rotate local coordinates according to the screen camera to obtain P and Q. Project to tile coordinates using u = (P − Q + 32)/2 and v = (P + Q + 25 − z/0.6)/2, where z uses the viewer’s display units. The origin follows the entity anchor in the viewport.
 4. Sample each projected triangle on a 4 × 4 lattice per tile. A tile counts if at least one sample is covered. Compare the union of the projected tiles with the engine’s recorded drawing cells. No scene occlusion or RGB comparison is performed.
 5. Keep the highest IoU. The margin compares against the best centre at least two units away, or zero when absent. Other rotations or scales at the same centre do not count as competing positions. Equal scores use search order.
 

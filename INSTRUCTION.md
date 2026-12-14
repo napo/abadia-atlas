@@ -1,97 +1,39 @@
 # Reproducing Abadía Atlas
 
-**Dual rendering.** Open Modello 3D and choose Motore · Canvas to test optional Three.js. See [the offline renderer guide](DUAL.md).
-
-**Unified 3D release.** See [combined model and section controls](UNIFIED.md).
-
-**Labyrinth study.** See [method and sources](MAZE.md). Open Modello 3D → Labirinto.
-
-**Library release.** See [library comparison](LIBRARY.md). Use Modello 3D → Tetti ripidi for the steep roof view.
-
-**Edificio study.** See [Eco comparison](ECO.md) for the new exterior variants and their sources.
-
-**Exterior release.** Select **Modello 3D → Esterno · abbazia completa**. See [the exterior study and reproduction steps](EXTERIOR.md).
-
-**Dual release.** Open [Abadía Atlas](docs/index.html). Esplora is the default. Choose Laboratorio to access all analysis, calibration and export commands described below. See [the interface guide](INTERFACE.md).
-
-**Surfaces release.** Open [the viewer](docs/index.html), select **Porte** and use **Inquadra** to inspect a leaf. See [interface and evidence](SURFACES.md) and [per-screen results](docs/FloorProjection.csv). The new Modello 3D tab replaces Modello globale in earlier instructions.
-
-**Studio release.** [Material and roof guide](STUDIO.md) · [Roof candidates](docs/Roofs.csv). In Modello globale choose Architettonico and use Esporta GLB.
-
-**Routes release.** Open Modello globale and choose Calcola. [Static movement model](ROUTES.md) · [Access audit](docs/Access.csv) · [Door scenarios](docs/Scenarios.csv).
-
-**Spaces release.** [Interactive plan](docs/Spaces.html) · [GIS methods](SPACES.md) · [QGIS GeoPackage](docs/Atlas.gpkg). Building requires GDAL with SQLite and GEOS support (Ubuntu package gdal-bin).
-
-**Walls release.** [Wall reconstruction](WALLS.md) · [Openings](docs/Openings.csv) · [Wall runs](docs/WallRuns.csv) · [Nodes](docs/WallNodes.csv). Choose **Modello 3D** and toggle **Pareti con aperture ipotizzate**.
-
-**Inverse release.** [Method and results](INVERSE.md) · [Pose scores](docs/Inverse.csv). Toggle **Ottimizzazione inversa** in **Modello 3D** to compare poses.
-
-**Spatial release.** See [global constraints](SPATIAL.md) and the final section of this guide.
-
-**Geometry release.** [Per-type calibration](GEOMETRY.md) · [Interactive comparison](docs/Geometry.html) · [82 parameter sets](docs/Geometry.csv) · [2,493 instances](docs/GeometryInstances.csv). Choose **82 blocchi** to compare the fitted and original prototypes. The separate placement test for 97 items remains available.
-
-
-[Camera calibration](CALIBRATION.md) · [Paired results](docs/Calibration.csv)
-
-
-**Reprojection release.** Install Node.js 20+ before building (tested with Node 24). Check with `node --version`. No npm packages are needed for the build. See [method, thresholds and results](REPROJECTION.md) and [docs/Reprojection.csv](docs/Reprojection.csv). Use `python3 build.py` to regenerate the complete site. The Python script runs the solver in `src/fit.js` through `tools/solve.py`.
-
-
-This guide covers the `AbadiaAtlas-Dual.zip` release. It explains how to rebuild the interactive 3D atlas, the block review page and 24 CSV datasets, three GeoJSON layers, the interactive plan and the GeoPackage, then check whether all 32 files match the release byte for byte.
-
-**To explore the atlas without rebuilding it**, open `docs/index.html` in a browser. The embedded data work offline. The links to the original CPC screen viewer require internet access.
+Use AbadiaAtlas-Medievale.zip or substitute AbadiaAtlas-Medievale-Source.zip below. Only the full package includes checksums.txt for all 43 outputs. The optional online reference comparison is separate from the offline build.
 
 ## 1. Prepare a clean workspace
 
-These commands target Ubuntu. The reference build used Python 3.12 and OpenJDK 21. Use Python 3.11 or later and a full JDK with the Java source launcher. Install the pinned packages below. Node.js is required for reprojection.
+These commands target Ubuntu with Python 3.12. Use Python 3.11 or later. Node.js is required for reprojection.
 
 ```bash
 sudo apt update
-sudo apt install gdal-bin python3 python3-venv openjdk-21-jdk-headless nodejs npm unzip coreutils
+sudo apt install gdal-bin python3 python3-venv nodejs npm unzip coreutils
 python3 --version
-java --version
 ```
 
 From the directory containing the archive, extract it into a new folder. The archive has no enclosing project directory.
 
 ```bash
-unzip AbadiaAtlas-Dual.zip -d abadia-atlas
+unzip AbadiaAtlas-Medievale.zip -d abadia-atlas
 cd abadia-atlas
 mkdir -p input
 ```
 
-If you already have the project files, start in the directory containing `build.py`, `SHA256SUMS` and `checksums.txt`. Run the remaining commands there. The build overwrites generated files under `docs/` and `work/`. Save any local edits first.
+If you already have the project files, start in the directory containing `build.py` and `SHA256SUMS`. Run the remaining commands there. The build overwrites generated files under `docs/` and `work/`. Save any local edits first.
 
-## 2. Supply the three external inputs
+## 2. Supply the CPC disk
 
-The reference revision of [ibaca/la-abadia-del-crimen](https://github.com/ibaca/la-abadia-del-crimen/tree/0ff782451ff2ee513b7195d647ab95d69868ec66) is `0ff782451ff2ee513b7195d647ab95d69868ec66`. The archive excludes the upstream Java files and disk image.
-
-### Java sources
-
-```bash
-python3 tools/fetch.py
-```
-
-This helper downloads and checks two Java files from the pinned revision. For an offline build, copy the same two files from a local checkout of that revision. Preserve their original bytes, including line endings.
-
-| Upstream path | Local destination |
-| --- | --- |
-| `src/main/java/com/lavacablasa/ladc/abadia/GeneradorPantallas.java` | `input/GeneradorPantallas.java` |
-| `src/main/java/com/lavacablasa/ladc/abadia/MotorGrafico.java` | `input/MotorGrafico.java` |
-| `src/main/resources/abadia.dsk` | `input/abadia.dsk` |
-
-### CPC disk image
-
-Supply an authorised copy of the matching Amstrad CPC disk image. The fetch helper does not retrieve it. Replace the example path below with the path to your copy.
+Supply an authorised copy of the matching Amstrad CPC disk image. Replace the example path below with the path to your copy.
 
 ```bash
 cp /path/to/abadia.dsk input/abadia.dsk
 sha256sum -c SHA256SUMS
 ```
 
-All three lines must end in `OK`. The expected disk SHA-256 is `282d7263c5e0129d5f88b33afe890eb6188b0c79bed9344c4b8562135d49f6f5`.
+The single line must end in `OK`. The expected disk SHA-256 is `282d7263c5e0129d5f88b33afe890eb6188b0c79bed9344c4b8562135d49f6f5`.
 
-If a hash differs, check the revision, disk edition and line endings. Keep the original manifest unchanged. The extraction code depends on the disk layout and specific lines of the pinned Java source.
+If the hash differs, check the disk edition. The decoder only supports the listed layout.
 
 ## 3. Build and verify
 
@@ -99,12 +41,16 @@ If a hash differs, check the revision, disk edition and line endings. Keep the o
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 build.py && sha256sum -c checksums.txt
+python3 build.py
+python3 tests/cpc.py
+python3 tests/camera.py
+python3 tests/engine.py
+if [ -f checksums.txt ]; then sha256sum -c checksums.txt; fi
 ```
 
-Run Python with assertions enabled. The build checks input hashes, reads the disk tracks and height tables, instruments the Java interpreter and records drawing operations before clipping. It combines those records with the labels, component models and HTML templates in `src/`.
+Run Python with assertions enabled. The build checks input hashes, reads the disk tracks and height tables, uses tools/cpc.py to expand the block data and records drawing operations before clipping. It combines those records with the labels, component models and HTML templates in `src/`.
 
-A successful reference build reports 30 families and 32 `OK` results.
+A successful reference build reports 30 families and 43 `OK` results.
 
 | Generated file | Contents |
 | --- | --- |
@@ -115,7 +61,7 @@ A successful reference build reports 30 families and 32 `OK` results.
 | `docs/Tipi.csv` | Type frequencies, shape dimensions, labels and confidence |
 | `docs/Evidenze.csv` | Pixel counts by palette index and bounding boxes before clipping |
 
-`SHA256SUMS` checks the inputs. `checksums.txt` checks the generated outputs. The temporary `work/` directory holds the memory buffer, instrumented Java source, trace and intermediate JSON files. Keep `input/` and `work/` out of version control.
+`SHA256SUMS` checks the inputs. `checksums.txt` checks the generated outputs. The temporary `work/` directory holds the numeric trace and intermediate JSON files. Keep `input/` and `work/` out of version control.
 
 ### Check the counts independently
 
@@ -185,7 +131,7 @@ Expect `2493 prototypes` and a final `93 82`. The tests exercise model generatio
 
 ## 6. Repeat the visual review
 
-The geometry pipeline starts from the disk and the Java interpreter. The [public CPC viewer](https://visor.abadiadelcrimenextensum.com/) provides an independent visual reference. The original workflow did not download 93 PNGs.
+The geometry pipeline starts from the disk and the Python decoder. The [public CPC viewer](https://visor.abadiadelcrimenextensum.com/) provides an independent visual reference. The original workflow did not download 93 PNGs.
 
 Open `docs/review.html` and follow a screen link. Move **Elementos** between the two indicated values to isolate a drawing operation. For the first operation, use 1 if the slider cannot reach 0. Check several occurrences before changing a label. Clipping and overlap may hide cells shown in the catalogue.
 
@@ -229,8 +175,7 @@ sha256sum docs/*.csv docs/*.html > experiment-checksums.txt
 
 | Symptom | Check |
 | --- | --- |
-| Java cannot run `work/Probe.java` | Check that `java --version` points to a full JDK with the compiler module. |
-| A source download fails | Use the manual checkout paths in section 2 and verify all three hashes. |
+| Missing disk | Supply your own matching disk following section 2. |
 | A build succeeds but a file hash differs | Compare source edits, output line endings and the release of the checksum manifest. Rebuild in a fresh directory. |
 | The viewer looks different from the entrance study | Compare the automatic layers with the manual geometry in `src/entrance.py`. |
 | The whole floor is slow to rotate | Start with one screen or its 3 × 3 neighbourhood. |
@@ -251,14 +196,15 @@ python3 tests/routes.py
 node tests/routes.cjs
 ```
 
-The optional Java comparison needs one extra file from the same pinned revision. The test verifies its SHA-256 before compiling just the movement predicate in a temporary harness.
+Check the disk decoder signatures, camera matrices and movement templates.
 
 ```bash
-curl -fL https://raw.githubusercontent.com/ibaca/la-abadia-del-crimen/0ff782451ff2ee513b7195d647ab95d69868ec66/src/main/java/com/lavacablasa/ladc/abadia/BuscadorRutas.java -o work/BuscadorRutas.java
+python3 tests/cpc.py
+python3 tests/camera.py
 python3 tests/engine.py
 ```
 
-To reproduce the sample GeoJSON, open docs/index.html, select Modello 3D, leave the default entrance and 2-164 selected, choose Iniziali and then GeoJSON.
+Open Modello 3D → Trova un percorso, select two points and choose Scarica GeoJSON.
 
 ## Rebuild the textured models and Blender scene
 
@@ -282,8 +228,59 @@ node scripts/door-preview.cjs
 python3 tests/surface.py
 ```
 
-The first two commands write the P2 comparison in work/Doors.png. The tests exercise the renderer, simulated UI controls and messages sent to the two maps. For a live browser check, open docs/index.html. Select Porte, then Inquadra on P2. Toggle the leaf and check the room 61 view. Select Mappa and Ambienti, and check the blue line on the ground floor. Return to Modello 3D and set the route destination to 0-023. Select Iniziali and enable P2 to compare the results. The five checkboxes share state until the page reloads.
+The first two commands write the P2 comparison in work/Doors.png. The tests exercise the renderer, simulated UI controls and messages sent to the two maps. For a live browser check, open docs/index.html. Select Porte, then Inquadra on P2. Toggle the leaf and check the room 61 view. Select Mappa and Ambienti, and check the blue line on the ground floor. Choose two points in Trova un percorso and change P2 in Porte to compare the results. The five checkboxes share state until the page reloads.
 
 ## Interface regression check
 
 Run `node tests/workspace.cjs` after the standard build and Canvas adapter setup. The test uses simulated DOM elements to check navigation, mode changes, embedded messages, camera restoration and route state. For a manual browser check, switch between Esplora and Laboratorio on both desktop and mobile, then select a zone in Ambienti, request a route and cancel it. Verify that the door state stays unchanged.
+
+## Interactive route checks and README captures
+
+Run from the root after building. The interface and route map run offline. Installing the test browser requires network access.
+
+    npm install --no-save playwright @napi-rs/canvas
+    npx playwright install firefox
+    mkdir -p screenshots
+    node tests/route-map.cjs
+
+The build embeds the SVG icon, notices and a ZIP of the matching software sources in the standalone viewer. Rebuild whenever the sources change. Check [rights and provenance](RIGHTS.md) before publishing outputs.
+
+## Wall continuity
+
+Run node tests/continuity.cjs after building with the Canvas test dependencies installed. The test expands each strip back into unit faces and compares coverage, elevation and colour in the exploded view. It checks triangle savings, GLB output and overlay size. Run node tests/unified.cjs to regenerate work/United.glb and work/Library3D.glb.
+
+docs/Continuity.csv records 16-cell screen boundaries with at least one base wall. The second cell is (x+dx,y+dy). A blank cap means no wall. Equal caps are level, unequal caps are step, and one-sided contacts are end. These are observations before inferred openings. Disable the overlay before exporting a plain model.
+
+## One-sided contacts
+
+After the build run node tests/lintel.cjs with the same Canvas dependency. Discontinuities.csv records one row per contact, oriented from wall to adjacent cell. Evidence priority is door leaf in either position, inferred opening, stair vicinity, potential walking footprint, other floor, unknown. Scenarios counts the 32 door masks allowing any 2 by 2 footprint over the cell, independent of reachability from the entrance. A blank gap means no opposite wall within five intervening cells. Multiply floor_height_raw by 0.6 for local elevation. The overhead flag identifies the proposed lintel.
+
+tools/continuity.py requires two adjacent equal-cap spans over two level, walkable cells each. It excludes nearby doors, openings, stairs, overlapping refined objects and occupied cells one floor above. Minimum clearance is 4.4 units and thickness is 0.5. These are interpretive choices. The proposal is off by default and has no collision or routing effect.
+
+## Interior coverings
+
+Run node tests/ceilings.cjs after building with the Canvas dependencies. It writes work/Interiors.glb and three section views. The GLB uses the assembled interior frame and separate Interior hypothesis layers. The older GLB and Blender examples retain their original meshes.
+
+tools/ceilings.py exports docs/Ceilings.csv. Axis 1 swaps span and length in world space. Coordinates are local grid units. Add 6.6 times the floor index to vertical coordinates for assembled heights. Flat panels are rectangles of 3 to 16 cells per side between two uniform floors. Their lower surface is 0.32 below the next floor, with a 0.20 slab and 0.28 deep joists. Adjacent spans can be parts of a single room. These panels imply no verified beam supports.
+
+The 19 legacy wall spans use the lower support height as the spring line. A span at least four units on both axes with aspect ratio up to 1.35 takes a groin vault. All others take a barrel vault. Rise is the smaller of 2.6 and 32 percent of the span. Vertical thickness is 0.24. Groins use the upper envelope of two perpendicular half ellipses. These are geometric hypotheses. No structural assessment or attribution to the historical game is implied. Cells within two grid steps in either axis of stair anchors on either connected floor are excluded. The viewer leaves the original roof presets available as alternatives.
+
+## Interior façades
+
+Run node tests/facades.cjs after building with the Canvas dependencies. This renders the four opening types, checks the leaf flags for all 32 door masks and exports work/Facades.glb. Use node tests/doors.cjs to exercise the original door controls separately.
+
+tools/facades.py assigns stable row numbers for this disk edition to docs/Openings.csv and writes docs/Portals.csv. Axis 1 exchanges world X and Y. Heights are relative to the floor datum. The 0.17 jamb leaves half-width r = width/2 - 0.17. A round arch becomes a circular segment if the spring would be below 2.25 units above the sill. The ogive uses mirrored arcs with a rise of 1.45r. At mid-depth the reveal narrows by 0.28 per side. These are interpretive rules. Mask coverage belongs to the source opening and cannot validate the style.
+
+The 20 lintels have no assigned moving leaves. The seven independent leaves use the existing pivots and door masks. The 0.21-thick timber panels use the same three-cell footprints. The portal detail view isolates a component. Use Nel modello to inspect its location. The optional diagonal ribs follow the four groin vaults and the rich model is a separate export. No new collision or structural analysis is implied.
+
+In detailed mode, 15 ground-floor wall cells overlap one or both recorded leaf poses. The model cuts a fixed opening through these cells up to 2.86 units above each threshold. This visual hypothesis preserves the upper wall. It covers the two discrete states, without modelling a continuous swing or altering the movement graph.
+
+## Medieval renderer
+
+Serve docs or open docs/index.html locally. Choose Realistico medievale, then Valuta prestazioni. The test starts with 256 px textures, a 512 px sun shadow map, one local source and a 650,000 pixel limit. If eight samples average under 32 ms it tests 512 px textures, a 1024 px shadow map, three lights and 1.4 million pixels. Under 13 ms and with maximum texture size at least 4096, it tries 1024 px materials, a 2048 px shadow map, five lights and 2.4 million pixels. If a higher tier exceeds 48 ms the test steps back. This measures rendering after initialisation, not sustained frame rate. Run the test again after changing to a more demanding scene.
+
+Activate the result explicitly. Three.js uses repeating albedo, bump, material occlusion and roughness maps from src/medieval.js. The direct sun casts shadows through geometry. Small local sources are unshadowed and can leak through partitions. Their positions are illustrative. No global illumination, time simulation or new collision geometry is implied. These renderer settings do not modify GLB exports.
+
+Anteprima Canvas uses the same procedural colour recipes and simplified lighting without WebGL. Use Motore then Usa Canvas to return to the original. The preview is available even if the WebGL test fails.
+
+Run node tests/medieval.cjs to generate Canvas previews and inspect Three.js geometry, textures and lighting with a test renderer. Run node tests/medieval-browser.cjs on a WebGL 2 machine using Playwright and set CHROME to a local Chromium executable if needed. This second check requires a real browser.

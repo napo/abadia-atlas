@@ -1,8 +1,10 @@
 <dialog onclose="closeBenchmark()" id="engDialog" aria-labelledby="engTitle" style="margin:auto;width:min(470px,94vw);max-height:92dvh;background:#102630;color:#edf6f1;border:1px solid #639498;border-radius:16px;padding:22px;line-height:1.55">
 <h2 id="engTitle">Motore 3D</h2>
-<p>Canvas è il motore iniziale. Three.js aggiunge luce direzionale e ombre nella vista Modello 3D. Nelle altre viste resta Canvas. Puoi tornare a Canvas in ogni momento.</p>
+<label>Profilo Three.js<select id="engProfile" onchange="resetProbe()"><option>Classico</option><option>Realistico medievale</option></select></label>
+<div id="medHelp" hidden><p>Materiali in rilievo, ombre del sole e luci locali. La qualità viene regolata sulla scena corrente. Scegli l’ora dalla barra del modello.</p><small>Prova una finestra ogivale o una volta in sezione per osservare i materiali da vicino.</small><p><button onclick="previewMedieval()">Anteprima Canvas</button> Materiali e luci semplificati, senza WebGL.</p></div>
 <p>La prova locale misura WebGL 2 sulla scena corrente. Non invia dati e non cambia il motore.</p>
 <p id="engResult" role="status" style="padding:12px;background:#193945;color:#ffda92;border-radius:8px">Nessuna prova eseguita.</p>
 <div class="chips"><button id="engTest" onclick="benchEngine()">Valuta prestazioni</button><button class="primary" id="engUse" disabled onclick="selectEngine(true)">Attiva Three.js</button><button onclick="selectEngine(false)">Usa Canvas</button><button onclick="$('#engDialog').close()">Chiudi</button></div>
+<details><summary>Licenze · AGPL-3.0-or-later e Three.js</summary><pre style="white-space:pre-wrap;font:13px monospace">@@NOTICES@@</pre></details>
 </dialog>
 <template id="threeCode">@@THREE@@</template>

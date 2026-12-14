@@ -24,7 +24,7 @@ function journey(key){
  if(!routing.zones.some(r=>r[0]===key))return;
  if(view!==4)mode(4);
  if(outside()||united())goExtent(0);$('#routePanel').open=true;
- $('#origin').value='start';$('#destination').value=key;
+ rp.enabled=false;rp.next=0;rp.ends=[null,null];rp.f=0;$('#origin').value='start';$('#destination').value=key;
  findRoute();
  $('#routeStatus').scrollIntoView?.({block:'nearest'})
 }

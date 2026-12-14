@@ -1,153 +1,105 @@
 # Abadía Atlas
 
-**Dual rendering.** Open Modello 3D and choose Motore · Canvas to test optional Three.js. See [the offline renderer guide](DUAL.md).
+**How much of an abbey can you reconstruct from an isometric game?** Abadía Atlas is an interactive study of *La Abadía del Crimen* for the Amstrad CPC. It connects the movement grid, drawing instructions and a three-dimensional interpretation of the building. A second plan lets you compare the library with the one described in Umberto Eco’s *The Name of the Rose*.
 
-**Unified 3D release.** See [combined model and section controls](UNIFIED.md).
+![The abbey with the library roof removed and a path traced in coral](screenshots/library.png)
 
-**Labyrinth study.** See [method and sources](MAZE.md). Open Modello 3D → Labirinto.
+*The open library in Firefox. The towers and roof profiles are architectural hypotheses. The path follows the movement grid.*
 
-**Library release.** See [library comparison](LIBRARY.md). Use Modello 3D → Tetti ripidi for the steep roof view.
+The [Python decoder](CPC.md) reads block instructions directly from an authorised CPC disk. Only rebuilding requires that file.
 
-**Edificio study.** See [Eco comparison](ECO.md) for the new exterior variants and their sources.
+## Open the atlas
 
-**Exterior release.** Select **Modello 3D → Esterno · abbazia completa**. See [the exterior study and reproduction steps](EXTERIOR.md).
+Download [docs/index.html](docs/index.html) and open it directly in a modern browser. The app works offline. The interface is in Italian. External reference links need a connection.
 
-**Dual release.** Open [Abadía Atlas](docs/index.html). Esplora is the default. Choose Laboratorio to access all analysis, calibration and export commands described below. See [the interface guide](INTERFACE.md).
-
-**Surfaces release.** Open [the viewer](docs/index.html), select **Porte** and use **Inquadra** to inspect a leaf. See [interface and evidence](SURFACES.md) and [per-screen results](docs/FloorProjection.csv). The new Modello 3D tab replaces Modello globale in earlier instructions.
-
-**Studio release.** [Material and roof guide](STUDIO.md) · [Roof candidates](docs/Roofs.csv). In Modello globale choose Architettonico and use Esporta GLB.
-
-**Routes release.** Open Modello globale and choose Calcola. [Static movement model](ROUTES.md) · [Access audit](docs/Access.csv) · [Door scenarios](docs/Scenarios.csv).
-
-**Spaces release.** [Interactive plan](docs/Spaces.html) · [GIS methods](SPACES.md) · [QGIS GeoPackage](docs/Atlas.gpkg). Building requires GDAL with SQLite and GEOS support (Ubuntu package gdal-bin).
-
-**Walls release.** [Wall reconstruction](WALLS.md) · [Openings](docs/Openings.csv) · [Wall runs](docs/WallRuns.csv) · [Nodes](docs/WallNodes.csv). Choose **Modello 3D** and toggle **Pareti con aperture ipotizzate**.
-
-**Inverse release.** [Method and results](INVERSE.md) · [Pose scores](docs/Inverse.csv). Toggle **Ottimizzazione inversa** in **Modello 3D** to compare poses.
-
-**Spatial release.** Open [the atlas](docs/index.html) in **Modello 3D**. See [spatial constraints](SPATIAL.md) and [placement decisions](docs/Placements.csv).
-
-**Geometry release.** [Per-type calibration](GEOMETRY.md) · [Interactive comparison](docs/Geometry.html) · [82 parameter sets](docs/Geometry.csv) · [2,493 instances](docs/GeometryInstances.csv). Choose **82 blocchi** to compare the fitted and original prototypes. The separate placement test for 97 items remains available.
-
-
-[Camera calibration](CALIBRATION.md) · [Paired results](docs/Calibration.csv)
-
-
-**Reprojection release.** Install Node.js 20+ before building (tested with Node 24). Check with `node --version`. No npm packages are needed for the build. See [method, thresholds and results](REPROJECTION.md) and [docs/Reprojection.csv](docs/Reprojection.csv). Use `python3 build.py` to regenerate the complete site. The Python script runs the solver in `src/fit.js` through `tools/solve.py`.
-
-
-How much of a building can we recover from an isometric game? Abadía Atlas explores the abbey in *La Abadía del Crimen* (1987) through the Amstrad CPC version’s movement grid and drawing instructions.
-
-Start with screen 23. The game marks two narrow strips near the entrance as obstacles. Its drawing instructions suggest two pairs of columns. Switch between the grid and the architectural interpretation to see what each source contributes.
-
-## Run locally
-
-Download [docs/index.html](docs/index.html) and open it in a modern browser. The viewer includes the data and runs offline. The **Vista CPC** links open an external site.
-
-To serve the project locally, run the following command from the repository root and open [localhost:8000](http://localhost:8000/).
+To serve the viewer from the repository root, run
 
 ```sh
 python3 -m http.server 8000 --directory docs
 ```
 
-For GitHub Pages, publish the `docs` directory. The interface is in Italian.
+Open [localhost:8000](http://localhost:8000/). If your server already serves the repository root, open [localhost:8000/docs/](http://localhost:8000/docs/).
 
-## Explore the abbey
+## Pick two points
 
-| View | What to try |
+1. Open **Modello 3D → Trova un percorso**. Choose **Ingrandisci** for a larger map.
+2. Click the ivory floor to place **A**, or use **Da ingresso** to start at the gate.
+3. Choose **Terra**, **Scriptorium** or **Biblioteca** and click **B**. You can change floors between clicks.
+4. Follow the yellow line. Blue diamonds mark stairs. Click **A** or **B** to move a point, **⇄** to reverse the trip or **Azzera** to restore the previous view.
+
+![The route from the entrance through the three stacked floors, with a clickable floor plan in the sidebar](screenshots/routing.png)
+
+The search minimises grid steps between the selected positions. Each click snaps to a nearby available position. Change a door under **Porte** to recalculate the route. **Scarica GeoJSON** exports local grid coordinates. The static model omits scripted events and character behaviour.
+
+![Enlarged ground-floor map with the first leg of the route](screenshots/plan.png)
+
+## Explore the building
+
+| Where to go | What to look for |
 | --- | --- |
-| **Modello 3D** | Explore floors, doors and routes. Switch to Laboratorio for analysis and model export. |
-| **Ambienti** | Choose a destination on the floor plan. Export GIS layers in Laboratorio. |
-| **Mappa** | Inspect the three floors, switch to the exploded view or select a numbered screen. |
-| **Stanze** | Select a screen, its 3 × 3 neighbourhood or the entire floor. Turn **Architettura** off to inspect the movement grid. |
-| **82 blocchi** | Compare instances of a drawing block. The orange dot marks its origin. Follow **Apri la schermata 3D** to see its context. |
-| **Ingresso** | Inspect a separate, manually interpreted model of screens 23, 22 and 21. |
+| **Abbazia unificata · sezioni 3D** | Remove the roof, switch floors or cut through the building along either horizontal axis. |
+| **Esterno · abbazia completa** | Compare the first design with low and steep roofs on the Edificio. |
+| **Labirinto** | Follow the route from the stairs to the mirror. Test what happens if the boundary between screens 114 and 115 is blocked. |
+| **Biblioteca · Eco e gioco** | Overlay the 56-room literary diagram on the 16 library screens. A screen can contain parts of several rooms. |
+| **Laboratorio** | Inspect block types, camera calibration and reconstruction assumptions. Export the visible geometry as GLB or OBJ. |
 
-Drag to rotate, Shift-drag to pan and scroll to zoom. **Pianta** switches to a top view. **Ripristina** resets the camera. Choose stone and copper, plaster, CPC-inspired colours or elevation shading. Use **PNG** to save an image in a detail view.
+![Exterior study with the steep roof option](screenshots/abbey.png)
 
-In **Stanze**, use **Esporta OBJ** to export the current selection as a triangle mesh. Coordinates are local to the selected screen, with Z pointing up. The OBJ contains geometry only. It may include overlapping faces and open surfaces. Full floors can be large. Start with one screen when testing an import.
+![Library traversal from the stairs to the mirror in the labyrinth study](screenshots/maze.png)
 
-## Reading the evidence
+The five original screenshots were captured in Firefox from the web app. **Canvas** is the default renderer. Under **Motore · Canvas**, choose **Valuta prestazioni** to test WebGL 2 locally. **Attiva Three.js** enables textured lighting and shadows for the 3D view. No hardware details are sent to a server.
 
-The atlas covers **93 screens** across three floors (61, 16 and 16). Each screen occupies a 16 × 16 grid in the game world. A screen boundary can run through a room.
+## Evidence and limits
 
-| Evidence | How the viewer uses it |
-| --- | --- |
-| Movement data | Local heights use a display multiplier of 0.6. Zero can also mean missing data. Values 14 and 15 mark obstacles. Their displayed height is a modelling choice. |
-| Drawing instructions | 2,493 block instances across 82 types produce 60,002 drawing operations, including repeated positions and off-screen cells. Graphic depth helps sort sprites and does not determine physical height on its own. |
-| Parametric architecture | Paving, masonry, stair edges and railings follow grid patterns. Optional arches span candidate gaps. These rules cannot establish that an opening is a door or that a route is accessible. |
-| Manual interpretation | The entrance study includes estimated proportions and an external staircase. Its details can differ from the automatic model. |
+The movement grid and block placements constrain the model. Segmentation, room functions and fitted openings involve inference. The roof shapes, exterior joins and literary room dimensions are proposals. Adjoining polygons do not prove a doorway exists. The model can contain intersections and open section edges.
 
-**Types 9 and 10** are probable column groups. All 35 instances follow the same graphic rule. Each has `P2 + 1` vertical strips of `P1 + 3` cells each. The two types advance in opposite horizontal directions. The 3D interpretation estimates column dimensions and skips placements outside the screen or inside an obstacle. Screens 22 and 23 have manual placement adjustments.
+- [Build and verification](INSTRUCTION.md) · [Offline rendering](DUAL.md) · [Unified sections](UNIFIED.md)
+- [Camera](CALIBRATION.md) · [Geometry](GEOMETRY.md) · [Spatial constraints](SPATIAL.md) · [Inverse projection](INVERSE.md)
+- [Routing](ROUTES.md) · [Library comparison](LIBRARY.md) · [Labyrinth](MAZE.md) · [Exterior](EXTERIOR.md)
+- [GeoPackage](docs/Atlas.gpkg) · [Screen index](docs/Schermate.csv) · [Door scenarios](docs/Scenarios.csv)
 
-## From graphic blocks to architecture
+To report a mismatch, include the floor, screen number, current door settings and a screenshot. For geometry corrections, add the block type and instance where possible.
 
-[Review all 82 types](docs/review.html) or open the [type table](docs/Tipi.csv). The catalogue pairs measured tile coverage with a manually assigned label and a parametric 3D hypothesis. Select **82 blocchi** and toggle **Calibrato per tipo** / **Sagoma misurata**. The orange dot in the inspector marks the drawing origin.
+## Credits and licensing
 
-The 30 families have 51 high-confidence (A), 28 medium-confidence (M) and 3 low-confidence (B) **type labels**. These are expert judgements based on visual inspection, not calibrated probabilities. Types 28, 42 and 87 are tentative. Mirrored variants share prototype geometry. Dimensions and placement have separate uncertainties.
+Paco Menéndez programmed *La Abadía del Crimen* and Juan Delcán created its graphics. Opera Soft published it in 1987. This independent study references [Manuel Pazos’s viewer](https://visor.abadiadelcrimenextensum.com/) and Umberto Eco’s novel.
 
-The automatic model projects floor motifs 13–16 onto candidate cells and estimates column locations. The optional detail pass considers types 19, 20, 30–32, 59–61, 69, 70, 74, 76 and 77. The reprojection experiment displays 8 of 97 hypotheses by default. A successful fit does not prove a correct placement. Toggle **Dettagli stimati dai blocchi** for comparison. The overview and the manual entrance study use separate geometry.
+Original Atlas software is licensed under the [GNU Affero General Public License](LICENSE), version 3 or any later version at your option (`AGPL-3.0-or-later`). Download matching source from **Codice sorgente · AGPL 3+** in the viewer. Three.js retains its [MIT license](vendor/THREE-LICENSE.txt).
 
-## Reproduce the build
+The grant does not cover third-party works or establish permission to redistribute extracted data, reconstructions or screenshots. See [rights and provenance](RIGHTS.md) before building or publishing. The disk image, third-party game source files and original game screenshots are excluded from this package.
 
-The site runs directly from the included HTML. Rebuilding it requires Python 3.11+ and a JDK with the Java source launcher. Tested on Linux with Python 3.12 and OpenJDK 21. All commands below run from the project root.
+## Wall continuity
 
-The two Java files and the CPC disk are external inputs. Use the exact revision [0ff7824](https://github.com/ibaca/la-abadia-del-crimen/tree/0ff782451ff2ee513b7195d647ab95d69868ec66) of the Java port. Place an authorised copy of its matching disk image at `input/abadia.dsk`. The disk and the upstream Java files are excluded from this package. The optional fetch script retrieves only the two Java files. Alternatively copy them manually from `src/main/java/com/lavacablasa/ladc/abadia/` into `input/`, preserving the bytes.
+Open **Modello 3D → Laboratorio → Geometria e controlli**. Toggle **Unisci pareti contigue** to compare vertical wall strips with the original unit faces. **Raccordi tra schermate** highlights base wall contacts in the interior model. Teal marks matching heights, gold marks height changes and pink marks one-sided walls. These are review candidates, including intentional corners and openings. See [the boundary audit](docs/Continuity.csv).
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 tools/fetch.py
-sha256sum -c SHA256SUMS
-python3 build.py
-sha256sum -c checksums.txt
-```
+![Exploded model with wall contacts](screenshots/continuity.png)
 
-The build verifies input hashes before launching the instrumented Java source. It reads CPC tracks, decodes the three height tables and the screen instructions, then records each drawing operation before clipping. It regenerates all 32 files in `docs/`. The temporary `work/` directory contains local intermediate data and should stay out of version control. The interpreter patch is specific to the pinned source revision. If you change annotations or geometry, output checksums will change.
+## Reviewing one-sided wall contacts
 
-| File | Purpose |
-| --- | --- |
-| [build.py](build.py) | Extract data, trace the Java interpreter and build the standalone viewer |
-| [src/labels.txt](src/labels.txt) | Manually reviewed labels, confidence and component family |
-| [src/components.js](src/components.js) | Parametric prototypes and placement checks |
-| [src/architecture.js](src/architecture.js) | Grid geometry, projected floor patterns and candidate arches |
-| [src/entrance.py](src/entrance.py) | Hand-authored entrance study |
-| [docs/Schermate.csv](docs/Schermate.csv) | Screen coordinates, camera and viewer inclusion flag |
-| [docs/Blocchi.csv](docs/Blocchi.csv) | Parameters, order and labels for every instance |
-| [docs/Evidenze.csv](docs/Evidenze.csv) | Palette-index counts and bounding boxes from isolated blocks before clipping |
+Under **Laboratorio → Modello 3D → Geometria e controlli → Discontinuità**, select **Inquadra l’architrave** to inspect a possible overhead connection in the library. Toggle it to compare with the baseline. This is an optional interpretation. The [audit](docs/Discontinuities.csv) lists all 445 contacts. See INSTRUCTION.md for units and assumptions.
 
-The 93-screen selection follows the CPC viewer. The engine table also contains positions for 58, 59 and a second 62. Zero is treated as an empty cell except at the known position of screen 0. Ordered instances use one-based indices. Join the evidence table using `stanza` and `ordine`. The build does not infer labels automatically. Change `src/labels.txt` to revise a label and run the build again.
+![Library passage before and after the hypothetical lintel](screenshots/lintel.png)
 
-## Compare with the public viewer
+## Interior ceilings and vaults
 
-The original analysis used selected screens as visual references. It did not download 93 screenshots or reconstruct 3D geometry from pixels. To repeat a visual check, open `docs/review.html`, follow a link, and move **Elementos** by one step. The difference shows the contribution of the selected block, subject to clipping and overlap.
+Open **Modello 3D → Soffitti e volte · sezioni**. Choose **Travi**, **Botte** or **Crociera** and use **Dal basso** to inspect the underside. Move the coverage slider to zero for the uncovered model. **Tutte le coperture interne** shows the exploded assembly. The unified model has its own optional interior switch.
 
-An optional browser helper records image fingerprints and compares them with local PNGs named `abadia_room_23.png`, etc. It does not save the screenshots or drive the main build. This helper depends on the live viewer UI and is untested against the live site. A mismatch can indicate scaling, palette or rendering differences.
+![Barrel vault, groin vault and timber ceiling](screenshots/ceilings.png)
 
-```bash
-python3 -m pip install playwright pillow
-python3 -m playwright install chromium
-python3 tools/reference.py 23 22 21 --png-dir ./references
-```
+The [111 candidate coverings](docs/Ceilings.csv) are optional interpretations. The [assembled GLB](models/Interiors.glb) includes them. See INSTRUCTION.md for assumptions and reproduction.
 
-For offline rendering tests, install Node.js and run the following commands. The tests use a Canvas adapter and do not test browser navigation or live links.
+## Interior façades
 
-```bash
-npm install --no-save @napi-rs/canvas@0.1.100
-node tests/check.cjs
-node tests/prototypes.cjs
-node tests/geometry.cjs
-python3 tests/stats.py
-node tests/reprojection.cjs
-```
+Open **Modello 3D → Facciate interne · 45 aperture**. Select a profile and use **Dettagli architettonici** to compare it with the original reconstruction. **Nel modello** restores its surroundings. **Anta P0** opens a close-up of the first moving door. **Costoloni** shows a groin vault from below.
 
-## Sources and credits
+![Round and segmental arches, pointed window and lintel](screenshots/facades.png)
 
-Paco Menéndez programmed *La Abadía del Crimen* and Juan Delcán created its graphics. Opera Soft published it in 1987.
+Download [the assembled model with architectural details](models/Facades.glb) or inspect the [45 parametric profiles](docs/Portals.csv). These are optional architectural hypotheses. The legacy viewer presets and route masks are preserved.
 
-- [Java port by ibaca and contributors](https://github.com/ibaca/la-abadia-del-crimen) — see `MotorGrafico`, `RejillaPantalla` and `GeneradorPantallas` for camera orientation, movement heights and drawing instructions.
-- [Manuel Pazos’s screen viewer](https://visor.abadiadelcrimenextensum.com/) — visual reference for individual CPC screens.
+## Realistico medievale
 
-This independent study explores spatial reconstruction and digital archaeology. For corrections, please include the screen number, block type, instance order and the evidence supporting your interpretation.
+In **Modello 3D**, click **Realistico medievale → Valuta prestazioni → Attiva Realistico medievale**. Choose **Mattino**, **Vespro** or **Notte** in the toolbar. For a close-up open **Facciate interne → Costoloni**. The adaptive Three.js profile uses locally generated stone, limestone, oak, iron, terracotta and paving materials. The lighting and finishes are illustrative. Classic Three.js and the default Canvas renderer remain available.
+
+![Canvas preview of the same vault in morning, evening and night lighting](screenshots/medieval.png)
+
+This comparison uses **Anteprima Canvas**, a software preview that also works without WebGL. It does not show the Three.js shadow maps or physically based shading. See INSTRUCTION.md for quality thresholds and tests.

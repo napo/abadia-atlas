@@ -6,7 +6,7 @@ Open [the viewer](docs/index.html), select **82 tipi**, choose an instance and c
 
 ## Measurement and model
 
-The pinned interpreter emits drawing commands before viewport cropping. For each isolated block we apply the palette transparency rule and keep a subcell if it contains any painted pixel. One 16 × 8 pixel tile becomes a 4 × 4 lattice of 4 × 2 pixel subcells. Triangle coverage uses the centre of each subcell. This introduces a discretisation difference near outlines. Other blocks and sprite occlusion are excluded. The viewer’s green thumbnail still shows the coarser tile footprint.
+The Python decoder emits drawing commands before viewport cropping. For each isolated block we apply the palette transparency rule and keep a subcell if it contains any painted pixel. One 16 × 8 pixel tile becomes a 4 × 4 lattice of 4 × 2 pixel subcells. Triangle coverage uses the centre of each subcell. This introduces a discretisation difference near outlines. Other blocks and sprite occlusion are excluded. The viewer’s green thumbnail still shows the coarser tile footprint.
 
 For each type the centre of the projected bounding box relative to the instruction origin is fitted independently in tile units. It is an affine function of the two encoded parameters. Ordinary least squares includes a 0.01 ridge penalty on the slopes. Coefficients are rounded to six decimal places.
 

@@ -4,7 +4,7 @@ Choose Modello 3D → Labirinto. Destinations are first reachable positions insi
 
 ## Inputs and uncertainty
 
-The upper stair in Stairs.csv connects 73 to 100. Only (95,38) qualifies as a landing under the static movement assumptions in ROUTES.md. MotorGrafico.java, lines 163–169, identifies the mirror screen by (0x20,0x60), corresponding to 114. Screen 115 is inferred from its location and sole connection. A [game guide](https://la-aventura.eu/foro/viewtopic.php?f=2&t=19077&view=print) describes a secret space behind the mirror. Eco, Il nome della rosa, the final ascent from the ossuary and the approach to the southern tower, describes another possible access. No coordinate correspondence with that tower is assumed.
+The upper stair in Stairs.csv connects 73 to 100. Only (95,38) qualifies as a landing under the static movement assumptions in ROUTES.md. The previous calibration identifies the mirror screen by (0x20,0x60), corresponding to 114. Screen 115 is inferred from its location and sole connection. A [game guide](https://la-aventura.eu/foro/viewtopic.php?f=2&t=19077&view=print) describes a secret space behind the mirror. Eco, Il nome della rosa, the final ascent from the ossuary and the approach to the southern tower, describes another possible access. No coordinate correspondence with that tower is assumed.
 
 ## Computation
 

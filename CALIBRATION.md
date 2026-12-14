@@ -4,7 +4,7 @@ In **Schermata 3D**, select **Telecamera → CPC**. Compare **Precedente** witho
 
 ## Coordinate convention
 
-The source is the [pinned Java port](https://github.com/ibaca/la-abadia-del-crimen/tree/0ff782451ff2ee513b7195d647ab95d69868ec66/src/main/java/com/lavacablasa/ladc/abadia). The test runs the orientation assignment, actualizaCoordCamara, transCoordLocalesACoordCamara and obtenerAlturaBasePlanta from MotorGrafico.java. It captures the coordinates passed to notificaVisibleEnPantalla before object-specific offsets.
+The test evaluates the four affine camera matrices and verifies their inverses.
 
 Subtract the screen origin in world units to get x,y. Let h be the entity height minus the floor base. The viewer stores vertical distances as 0.6 h. For screen indices sx, sy the camera is 2 (sx mod 2) + ((sx mod 2) XOR (sy mod 2)).
 
@@ -15,24 +15,24 @@ Subtract the screen origin in world units to get x,y. Let h be the entity height
 | 2 | 16 − x | 16 − y |
 | 3 | y | 16 − x |
 
-The engine adds 12 to each local coordinate before rotation about (20,20). Removing that offset gives the table above. Sprite.java specifies groups of four pixels horizontally. MezcladorSprites.java removes eight such groups horizontally and 40 pixels vertically. The resulting anchor in the viewport is
+The resulting anchor in logical viewport pixels is
 
     u = 128 + 8 (P − Q)
     v = 36 + 4 (P + Q − h)
 
 For known h, invert with D = (u − 128)/8 and S = (v − 36)/4 + h. Set P = (S+D)/2 and Q = (S−D)/2 then undo the rotation. Without a height, one pixel identifies a line of possible points.
 
-GeneradorPantallas.java draws tiles starting at indices (8,8). Continuous tile coordinates are (8 + u/16, 8 + v/8). Compared with the previous projection, the shift is (+8,+4) logical pixels. This is a 2:1 dimetric projection. The Java visibility checks are separate from the viewport crop.
+Continuous tile coordinates are (8 + u/16, 8 + v/8). This is a 2:1 dimetric projection.
 
 ## Reproduction
 
-Run the main build as documented in INSTRUCTION.md. With the verified MotorGrafico.java input, run:
+Run these commands from the repository root.
 
     python3 tests/camera.py
     node tests/views.cjs
     node tests/reprojection.cjs
 
-The first test needs a JDK and Node.js. The other tests also need the Canvas test dependency. The Java comparison covers four representative screen parities, x and y from −12 to 27 and local heights 0 through 12 on each of three floor bases, subject to floor membership and the Java visibility checks. Repeated local positions on different floors count separately. All 131,528 returned anchors agree exactly after the viewport conversion and invert to the input point. Of these, 89,526 lie inside the viewport. This checks the formula against the Java port, not against an original CPC emulator.
+The test covers four orientations, local coordinates from −12 to 27 and heights 0 through 12, for 83,200 anchors before cropping.
 
 ## What changed
 

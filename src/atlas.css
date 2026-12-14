@@ -51,7 +51,7 @@ nav button.on{color:var(--sea);border-bottom-color:currentColor}nav button:hover
 @media(max-width:760px){header{padding:7px 10px 0;gap:5px 8px}header h1{font-size:19px}.workSwitch button{font-size:14px;padding:6px 10px;min-height:33px}#doorButton{font-size:14px;padding:7px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav button,nav button.on{padding:6px 3px;font-size:14px}iframe{min-height:calc(100dvh - 146px)}}
 @media(max-width:470px){header{grid-template-areas:"switch switch doors" "views views views"}header h1{display:none}.workSwitch{justify-self:start}#doorPanel{top:56px}section .row{padding:7px}.workSwitch button{padding:6px 11px}}
 #libStudy::backdrop{background:#031019dc}
-#libFrame svg{width:100%;display:block;max-height:70vh}
+#libFrame svg{width:100%;height:auto;display:block;max-height:70vh}
 #libStudy p{margin:10px 0}
 #libStudy .chips{margin:10px 0;gap:14px;display:flex;flex-wrap:wrap}
 #libStudy h3{color:#ffda92}
@@ -64,3 +64,14 @@ select,aside select,section .row select{font:15px system-ui,sans-serif;line-heig
 #engine{border-color:#83d9cd}
 select,aside select,section .row select{appearance:none;font:15px/1.2 sans-serif;padding:4px 28px 4px 10px;background-image:linear-gradient(45deg,transparent 50%,#9adbd1 50%),linear-gradient(135deg,#9adbd1 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-repeat:no-repeat}
 section .row select{width:178px}
+#routePanel{margin-bottom:10px;border-bottom:1px solid var(--line)}
+#routeTools{padding:5px 0 12px}
+#routeSvg{width:100%;height:auto;display:block;background:#0a202b;border-radius:10px;cursor:crosshair;touch-action:manipulation;max-height:40vh}
+.rpRow{display:flex;align-items:center;gap:4px;margin:6px 0}
+.rpRow button{flex:1;padding:5px 3px;font-size:14px}
+#rpA,#rpB{flex:3}#rpA{color:#56f4c6}#rpB{color:#ff997e}
+#routeTools [aria-pressed=true]{background:#315c6b;border-color:#94ebdf;box-shadow:inset 0 -2px #94ebdf}
+#routeDialog{margin:auto;padding:12px 18px;width:min(840px,96vw);max-height:95dvh;color:#f5f2e3;background:#132f3d;border:1px solid #639498;border-radius:14px;overflow:auto}
+#routeDialog::backdrop{background:#031019dc}
+#routeDialog #routeSvg{height:clamp(240px,55vh,700px);max-height:none}
+#rpShow{float:right}#routeTools p{font-size:14px}

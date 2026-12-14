@@ -53,6 +53,7 @@ function drawDoors(visible,ox=0,oy=0){
  if(!$('#showDoors').checked)return;
  for(const {x,y,dx,dy,open,i,z} of doorLines()){
   if(visible(x,y))doorPins.push([i,[x-ox+.5,y-oy+.5,z+2.55],[x-ox+.5+2.5*dx,y-oy+.5+2.5*dy,z+2.55],open]);
+  if(masonry&&visible(x,y)){timberLeaf(x,y,dx,dy,z,open,ox,oy);continue}
   for(let m=0;m<3;m++){
    const X=x+m*dx,Y=y+m*dy;
    if(!visible(X,Y))continue;
@@ -78,7 +79,7 @@ function syncFrame(){
 }
 function changeDoors(bits){
  doorBits=bits;syncFrame();
- if(routeRequested)findRoute(false);
+ if(routeRequested)findRoute(false);else routePaint();
  if(view===4)globalModel(false);
  if(view===1)rebuild();
 }

@@ -6,6 +6,8 @@
 <label>Copertura dell’Edificio<select id="uRoof" onchange="$('#uLevel').selectedIndex=0;$('#uSkin').checked=true;globalModel(false)"><option>Ripida</option><option>Bassa</option></select></label>
 <label><input type="checkbox" checked id="uSkin" onchange="globalModel(false)"> Involucro esterno</label>
 <label><input type="checkbox" checked id="uJoin" onchange="globalModel(false)"> Raccordi ipotetici su griglia</label>
+<label><input id="richUnity" type="checkbox" onchange="setMasonry(this.checked);globalModel(false)">Dettagli architettonici</label>
+<label><input id="uInside" type="checkbox" onchange="globalModel(false)">Soffitti e volte ipotetici</label>
 <label>Traccia in biblioteca<select id="uPath" onchange="globalModel(false)"><option>Nessuna</option><option>Scale → 114 · specchio</option><option>Scale → 115 · ipotesi</option></select></label>
 <div class="chips"><button onclick="unityOpen(1,114);unityView(3)">Specchio</button><button onclick="unityOpen(1,114);unityView(4)">Scala</button></div>
 <label>Sezione verticale<select id="uAxis" onchange="globalModel(false)"><option>Intera</option><option>Taglia lungo X</option><option>Taglia lungo Y</option></select></label>

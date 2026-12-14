@@ -1,15 +1,15 @@
 # Static route analysis
 
-In Modello globale, choose a source and destination and press Calcola. Iniziali closes the five movable leaves. Tutte aperte rotates them. Each checkbox changes one leaf. The last two leaves stay fixed open. Routing hides architectural layers to reveal the line. Use the floor selector to inspect each section. Cancella clears the line. The GeoJSON button exports the entire route in the local grid described in SPACES.md, independent of the camera and exploded spacing. A zero-step result is a Point.
+Open **Modello 3D → Trova un percorso**. Click the ivory floor to set A and then B. Switch floors between picks. The nearest available grid anchor within a small tolerance is selected. Click Ingrandisci for finer selection. Click A or B to edit an endpoint, ⇄ to reverse or Azzera to restore the previous scene. The route appears automatically. Amber traces the route, blue diamonds show stairs. Porte changes the graph. GeoJSON exports a 3D line in local Atlas coordinates or a point for a zero-length route. A path from Ambienti can still use a zone as its destination.
 
 ## Evidence and limits
 
-The reference is the [pinned Java port](https://github.com/ibaca/la-abadia-del-crimen/tree/0ff782451ff2ee513b7195d647ab95d69868ec66/src/main/java/com/lavacablasa/ladc/abadia).
+The model uses cardinal adjacency and the following constraints.
 
-* BuscadorRutas.java lines 696–820 supply cardinal adjacency and the 2 by 2 destination test. The anchor at x,y includes the cells west, north and northwest. The two rows or two columns must be constant, with at most one tick between them. The anchor also differs from the preceding anchor by at most one tick. The Java comparison covers 38,416 arrangements of heights 0 through 13 before floor selection. Values 14, 15 and missing neighbors are excluded separately.
-* MotorGrafico.java lines 371–375 give level thresholds 13 and 24. A lower tick 12 leads to upper tick 2 at an adjacent cell on a previously inferred stair, with an absolute rise of one tick. Nine anchor pairs survive on four runs. We retain the 93 displayed screens and raw heights, including the obstacle strips on screen 23. Missing height records within screens still default to zero in the upstream atlas build.
-* Logica.java lines 864–866 and 953–1014 supply the initial position (136,168,0) and seven door settings. Puerta.java lines 107–159 supply rotation and the three occupied cells. The leaf direction codes are east, north, west and south in order from zero. P0 is the least significant bit of the scenario mask. The 20 architectural door hypotheses from Walls do not control movement.
-* Personaje.java lines 241–315 distinguish slope states and changes of center. This model applies the search predicate to a static world. It omits animation states, full character movement, scripted changes, inventory permissions, other characters and pathfinding across the original screen table. Door combinations are experiments and may be impossible during play. Furniture affects routes only through recorded height values.
+* The anchor covers the cells at and immediately west, north and northwest of its position. Only flat footprints and one-tick axial slopes qualify. tests/engine.py checks 65,536 height combinations including blocked cells.
+* The level thresholds are 13 and 24. A lower tick 12 leads to upper tick 2 at an adjacent cell on a stair.
+* Initial position (136,168,0) and seven door settings are defined in tools/routes.py. The door mask starts with P0 at the least significant bit.
+* The graph omits moving actors, scripted changes and inventory permissions.
 
 ## Outputs
 

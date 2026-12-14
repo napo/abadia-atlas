@@ -2,14 +2,14 @@ const routing=spatial.routing;
 let activeRoute=null,previousDisplay=null;
 function shortest(source,target,mask){
  const {points,start}=routing,ok=i=>Boolean(points[i][5]&(1<<mask));
- const matches=(i,z)=>z==='start'?i===start:points[i][4]===z;
+ const matches=(i,z)=>Number.isInteger(z)?i===z:z==='start'?i===start:points[i][4]===z;
  const prev=new Int32Array(points.length).fill(-1),q=[];
  let hasTarget=false;
  for(let i=0;i<points.length;i++)if(ok(i)){
   if(matches(i,source)){prev[i]=i;q.push(i)}
   if(matches(i,target))hasTarget=true
  }
- if(!q.length||!hasTarget)return {error:'Appoggio 2 × 2 assente in almeno una zona.'};
+ if(!q.length||!hasTarget)return {error:'Un punto è bloccato. Spostalo o cambia le porte.'};
  for(let k=0;k<q.length;k++){
   let i=q[k];
   if(matches(i,target)){
@@ -29,7 +29,7 @@ function setDoors(value){changeDoors(value?31:0);findRoute()}
 function findRoute(refit=true){
  routeRequested=true;
  const mask=doorBits;
- const source=$('#origin').value,target=$('#destination').value;
+ const [source,target]=rp.enabled?rp.ends:[$('#origin').value,$('#destination').value];
  const result=shortest(source,target,mask);
  activeRoute=result.path?result:null;
  $('#saveRoute').disabled=!activeRoute;
@@ -38,16 +38,17 @@ function findRoute(refit=true){
   $('#routeStatus').textContent=result.error+(alternatives.length?' Prova '+(alternatives[0]?'tutte aperte.':'la configurazione iniziale.'):'');
  }else{
   const path=result.path.map(i=>routing.points[i]),floors=[...new Set(path.map(p=>p[0]))];
-  $('#routeStatus').textContent=(path.length-1)+' passi · piani '+floors.join(' → ')+' · scenario '+mask;
+  $('#routeStatus').textContent=(path.length-1)+' passi · '+floors.map(f=>['Terra','Scriptorium','Biblioteca'][f]).join(' → ');
   if(refit){
   if(!previousDisplay)previousDisplay={extent:$('#extent').selectedIndex,spacing:$('#spacing').value,flags:['#gwall','#gprops','#gmarks'].map(k=>$(k).checked),camera:[a,b,zoom,px,py,cx,cy,cz,span]};
   $('#extent').selectedIndex=floors.length===1?2+floors[0]:0;
   $('#gwall').checked=false;$('#gprops').checked=false;$('#gmarks').checked=false;
   if(floors.length>1)$('#spacing').value=34;}
  }
- if(refit&&view===4)globalModel(true)
+ routePaint();if(refit&&view===4)globalModel(true)
 }
 function clearRoute(){
+ rp.enabled=false;rp.next=0;rp.ends=[null,null];
  routeRequested=false;activeRoute=null;$('#saveRoute').disabled=true;$('#routeStatus').textContent='';
  if(previousDisplay){
   const old=previousDisplay;previousDisplay=null;
@@ -55,7 +56,7 @@ function clearRoute(){
   ['#gwall','#gprops','#gmarks'].forEach((k,i)=>$(k).checked=old.flags[i]);
   [a,b,zoom,px,py,cx,cy,cz,span]=old.camera;
   globalModel(false)
- }else globalModel(false)
+ }else globalModel(false);routePaint()
 }
 function traceRoute(levels,pos,visible){
  if(!activeRoute)return;

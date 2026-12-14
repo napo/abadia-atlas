@@ -1,0 +1,15 @@
+<details id="routePanel" ontoggle="if(this.open)routePaint()"><summary>Trova un percorso</summary>
+<div id="routeSlot"><div id="routeTools">
+<div class="rpRow"><button id="rpA" onclick="routePick(0)">A · Partenza</button><button onclick="routeSwap()" title="Scambia i punti" aria-label="Scambia partenza e arrivo">⇄</button><button id="rpB" onclick="routePick(1)">B · Arrivo</button></div>
+<p id="rpHint" aria-live="polite"></p>
+<div class="rpRow"><button onclick="routeFloor(0)">Terra</button><button onclick="routeFloor(1)">Scriptorium</button><button onclick="routeFloor(2)">Biblioteca</button></div>
+<svg id="routeSvg" role="img" aria-label="Seleziona un punto sulla superficie chiara" onclick="routeClick(event)" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="rpRow"><button id="rpEnlarge" onclick="routeExpand()">Ingrandisci</button><button onclick="routeEntrance()">Da ingresso</button><button onclick="clearRoute()">Azzera</button></div>
+<b id="routeStatus" aria-live="polite"></b>
+
+<p>Avorio · punti percorribili. Rombo · scala. Giallo · percorso.</p>
+<button id="saveRoute" disabled onclick="saveRoute()">Scarica GeoJSON</button>
+<button hidden id="rpShow" onclick="routeExpand()">Torna al 3D</button>
+</div></div>
+<div hidden><select id="origin"></select><select id="destination"></select></div>
+</details>
