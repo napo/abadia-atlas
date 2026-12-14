@@ -3,8 +3,8 @@
 *{box-sizing:border-box}body{margin:0;color:#ebf3ee;background:#10242e;font:15px/1.45 system-ui}main{display:grid;grid-template-columns:1fr 320px;height:100dvh}section{display:flex;flex-direction:column;min-width:0}aside{background:#193541;padding:20px;overflow:auto}header,footer{padding:12px 18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}footer,small{color:#b4caca;font-size:13px}h2{font:normal 29px Georgia;margin:12px 0;color:#ffdd99}button,select{background:#264754;border:1px solid #52717c;color:white;border-radius:6px;padding:8px;cursor:pointer;font:inherit;max-width:100%}button:hover,path:hover{filter:brightness(1.3)}aside button,aside select{display:block;width:100%;margin:6px 0;text-align:left}svg{width:100%;flex:1;min-height:0;background:#0d2029}path{cursor:pointer;stroke:#0d2029;stroke-width:.35}polyline,circle{pointer-events:none}hr{border:0;border-top:1px solid #3c5861;margin:18px 0}b{color:#ffd686}i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
 @media(max-width:760px){main{display:block;height:auto}section{height:65dvh}aside{overflow:visible}footer,header{padding:7px;gap:6px}}
 .simple .technical{display:none!important}#downloads{display:flex;flex-direction:column;gap:4px}#trip{background:#ffdb96;color:#132834;font-weight:650}small{font-size:14px}
-</style>
-<main><section><header><strong>AMBIENTI</strong><select id="floor" aria-label="Piano"><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option></select><label class="technical"><input id="graph" type="checkbox" checked> Grafo</label><label class="technical"><input id="connected" type="checkbox"> Solo rete connessa</label><button id="focus">Ingrandisci zona</button></header>
+#spacePan[aria-pressed=true]{background:#8ee3d6;color:#10242e}#map[data-pan=true],#map[data-pan=true] *{cursor:move;touch-action:none}</style>
+<main><section><header><strong>AMBIENTI</strong><select id="floor" aria-label="Piano"><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option></select><label class="technical"><input id="graph" type="checkbox" checked> Grafo</label><label class="technical"><input id="connected" type="checkbox"> Solo rete connessa</label><button id="spacePan" aria-pressed="false">PAN</button><button id="spaceCenter">Ricentra</button><button id="focus">Ingrandisci zona</button></header>
 <svg id="map" aria-label="Pianta degli ambienti"></svg><footer id="legend"></footer></section><aside><small id="stats"></small><p><select id="pick" aria-label="Ambiente"></select></p><div id="info"></div><details id="gis" class="technical"><summary>Esporta dati geografici</summary><p>Coordinate locali in celle. In QGIS usa il sistema Atlas CPC.</p><div id="downloads"><button onclick="layerFile(0)">Zone · GeoJSON</button><button onclick="layerFile(1)">Nodi · GeoJSON</button><button onclick="layerFile(2)">Collegamenti · GeoJSON</button></div></details><hr><small class="technical">La forma deriva dalla griglia. Le funzioni sono ipotesi. Una linea segue celle contigue e può attraversare una scala. Le ante mostrano lo stato scelto. Il grafo resta geometrico. Usa Percorso minimo nel Modello 3D per calcolare i passaggi disponibili.</small><small id="hint" hidden>Le funzioni degli ambienti sono ipotesi. La destinazione è la prima cella raggiungibile della zona.</small></aside></main>
 <script>
 const [areas,nodes,edges]=@@DATA@@, el=s=>document.getElementById(s);
@@ -66,7 +66,25 @@ function draw(){
  if(el('go'))el('go').onclick=()=>parent.postMessage(r.main_room,'*')
 }
 el('legend').innerHTML=Object.entries({...colors,'selezione':'#ffcd72','nodo scala':'#ff8065'}).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('');
-document.addEventListener('click',e=>{const target=e.target.closest('[data-key]');if(target)selectZone(target.dataset.key)});
+let shiftMap=false,grabMap=null;
+el('spaceCenter').onclick=draw;
+el('spacePan').onclick=()=>{
+ shiftMap=!shiftMap;el('spacePan').setAttribute('aria-pressed',String(shiftMap));
+ el('map').setAttribute('data-pan',String(shiftMap))
+};
+el('map').onpointerdown=e=>{
+ if(!shiftMap&&!e.shiftKey&&e.button!==1)return;
+ const svg=el('map'),b=svg.viewBox.baseVal;
+ e.preventDefault();svg.setPointerCapture(e.pointerId);
+ grabMap=[e.clientX,e.clientY,b.x,b.y,b.width,b.height,svg.getScreenCTM().a]
+};
+el('map').onpointermove=e=>{
+ if(!grabMap)return;
+ const [x,y,a,b,w,h,k]=grabMap;
+ el('map').setAttribute('viewBox',[a-(e.clientX-x)/k,b-(e.clientY-y)/k,w,h].join(' '))
+};
+el('map').onpointerup=el('map').onpointercancel=el('map').onlostpointercapture=()=>{grabMap=null};
+document.addEventListener('click',e=>{if(shiftMap&&el('map').contains(e.target))return;const target=e.target.closest('[data-key]');if(target)selectZone(target.dataset.key)});
 el('connected').onchange=el('floor').onchange=()=>{zoomed=false;selectZone(id(areas.find(a=>visible(a)&&prop(a).level_id===el('floor').selectedIndex)))};
 el('pick').onchange=()=>selectZone(el('pick').value);
 el('graph').onchange=draw;el('focus').onclick=()=>{zoomed=!zoomed;draw()};draw();

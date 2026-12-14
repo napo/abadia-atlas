@@ -17,7 +17,7 @@ function closeBenchmark(){if(candidate||$('#engTest').disabled)resetProbe()}
 function engineLabel(){
  const model=view===4,rich=model&&threeActive&&gpu?.quality>0;
  $('#engine').textContent=rich?'Motore · Medievale':threeActive&&model?'Motore · Three.js':'Motore · Canvas';
- $('#engine').hidden=!model;$('#realBtn').hidden=!model||rich;$('#daylight').hidden=!(rich||model&&medievalPreview);
+ $('#visitBtn').hidden=!model;$('#engine').hidden=!model;$('#realBtn').hidden=!model||rich;$('#daylight').hidden=!(rich||model&&medievalPreview);
  if(model&&medievalPreview)$('#engine').textContent='Canvas · Medievale';
  $('#style').hidden=(threeActive||medievalPreview)&&model
 }
@@ -65,10 +65,11 @@ function makeEngine(T,surface,gl,quality=0){
   for(const m of meshes){scene.remove(m);m.geometry.dispose();if(!quality)m.material.map?.dispose();m.material.dispose()}
   meshes.length=0;source=null
  }
- function rebuildMesh(){
+ const eyeCamera=new T.PerspectiveCamera(68,1,.065,125);
+ function rebuildMesh(meshData){
   clear();lastTime=-1;focus="";
   const buckets=new Map();
-  for(const t of tris){
+  for(const t of meshData){
    const col=t[1];if(!buckets.has(col))buckets.set(col,[]);
    buckets.get(col).push(t)
   }
@@ -119,29 +120,36 @@ function makeEngine(T,surface,gl,quality=0){
   center=extent.getCenter(new T.Vector3());radius=Math.max(8,extent.getSize(new T.Vector3()).length()*.53);
   sun.target.position.copy(center);sun.position.copy(center).add(new T.Vector3(-.6,-.5,1).normalize().multiplyScalar(radius*2));
   Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:.1,far:4*radius});sun.shadow.camera.updateProjectionMatrix();
-  renderer.shadowMap.needsUpdate=true;source=tris
+  renderer.shadowMap.needsUpdate=true;source=meshData
  }
- function frame(angle,W,H){
+ function frame(angle,W,H,eye=null){
   if(gl.isContextLost())throw Error('context');
-  if(source!==tris)rebuildMesh();
+  const meshData=eye?eye.mesh:tris;
+  if(source!==meshData)rebuildMesh(meshData);
   if(quality){
-   const hour=$('#daylight').selectedIndex,time=timesOfDay[hour];
-   const reach=Math.min(radius,Math.max(9,span/zoom*Math.max(1,W/H,H/W)));
-   const key=[cx,cy,cz,reach].join('/');
+   const hour=eye?eye.hour:$('#daylight').selectedIndex,time=timesOfDay[hour];
+   const reach=eye?26:Math.min(radius,Math.max(9,span/zoom*Math.max(1,W/H,H/W)));
+   const key=eye?'eye/'+Math.floor(eye.x/6)+'/'+Math.floor(eye.y/6):[cx,cy,cz,reach].join('/');
    if(hour!==lastTime||key!==focus){
     lastTime=hour;focus=key;
     sun.color.setHex(time.sun);sun.intensity=time.power;
     sky.color.setHex(time.sky);sky.intensity=time.fill;
     scene.background=new T.Color(time.bg);
-    sun.target.position.set(cx,-cy,cz);
+    if(eye)sun.target.position.set(eye.x,-eye.y,eye.z);else sun.target.position.set(cx,-cy,cz);
     sun.position.copy(sun.target.position).add(new T.Vector3(...time.dir).normalize().multiplyScalar(3*radius));
     Object.assign(sun.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,far:6*radius});
     sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;
-    rig.place(time)
+    rig.place(time,eye)
    }
   }
   const ratio=Math.min(1,Math.sqrt([1500000,650000,1400000,2400000][quality]/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
   if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false);
+  if(eye){
+   eyeCamera.aspect=W/H;eyeCamera.updateProjectionMatrix();eyeCamera.up.set(0,0,1);
+   eyeCamera.position.set(eye.x,-eye.y,eye.z);
+   eyeCamera.lookAt(eye.x+Math.cos(angle),-eye.y-Math.sin(angle),eye.z+Math.tan(eye.pitch));
+   renderer.render(scene,eyeCamera);return surface
+  }
   const s=zoom*Math.min(W/span,H/(span*.86)),A=Math.cos(angle),B=Math.sin(angle),C=Math.cos(b),D=Math.sin(b);
   Object.assign(camera,{left:(-W/2-px)/s,right:(W/2-px)/s,top:(H/2+py)/s,bottom:(-H/2+py)/s});
   camera.position.set(cx+1000*B*C,-cy-1000*A*C,cz+1000*D);

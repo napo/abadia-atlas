@@ -2,6 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10242e;color:#eff4ed;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;padding:15px 3%;background:#10242e}h1{font:30px Georgia;margin:0}small,label{font:12px system-ui;color:#a6cbc7;letter-spacing:1px}button,select{background:#23434f;color:white;border:1px solid #41606a;border-radius:6px;padding:9px;font:14px system-ui;cursor:pointer;max-width:100%}button:hover,.on{background:#efbf81;color:#142a30}main{display:grid;grid-template-columns:1fr 326px;height:calc(100dvh - 76px);min-height:530px}section{display:flex;flex-direction:column;min-width:0;background:radial-gradient(#294754,#091a23)}aside{background:#17323d;padding:18px;overflow:auto}canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}article{position:relative;flex:1;min-height:320px}section .row,footer{padding:10px 18px;font-size:13px;color:#c3d6da}aside select{width:100%;margin:5px 0 12px}a{color:#f3c887}p{line-height:1.55;font-size:14px}h2{font:24px Georgia;color:#f6cb90;margin:10px 0}hr{border:0;border-top:1px solid #42606a;margin:15px 0}iframe{width:100%;height:calc(100dvh - 80px);border:0}[hidden]{display:none!important}svg{width:100%;height:130px;background:#102732;border-radius:6px}#msg{color:#b4d7d0} @media(max-width:760px){main{display:block;height:auto}section{min-height:55vh}header{gap:12px}aside{overflow:visible}h1{font-size:25px}}
 @@UX@@
+#panBtn[aria-pressed="true"]{color:#10242e;background:#8ee3d6;border-color:#8ee3d6}
 </style>
 <body class="explore">
 <dialog id="routeDialog" aria-label="Percorso" onclose="routeShrink()"></dialog>
@@ -18,8 +19,8 @@
 <div id="doorSet"></div><div class="chips"><button onclick="changeDoors(0)">Stato iniziale</button><button onclick="changeDoors(31)">Apri tutte</button></div>
 <label><input id="showDoors" type="checkbox" checked onchange="changeDoors(doorBits)">Mostra ante nelle viste spaziali</label></div>
 <iframe hidden title="Tre piani"></iframe>
-<main><section><div class="row"><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><button id="realBtn" onclick="chooseMedieval()">Realistico medievale</button><select hidden id="daylight" aria-label="Luce" onchange="render()"><option>Mattino</option><option selected>Vespro</option><option>Notte</option></select><select id="style" aria-label="Rendering" onchange="medievalPreview=false;engineLabel();render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
-<article><canvas></canvas></article><footer><a style="color:#94ebdf" download="AbadiaAtlas-source.zip" href="data:application/zip;base64,@@SOURCES@@">Codice sorgente · AGPL 3+</a> · Trascina per ruotare · Rotella per lo zoom · Maiusc + trascina per spostare<p id="msg"></p></footer></section>
+<main><section><div class="row"><button class="primary" id="visitBtn" onclick="tourOpen()">Visita in prima persona</button><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><button id="realBtn" onclick="chooseMedieval()">Realistico medievale</button><select hidden id="daylight" aria-label="Luce" onchange="render()"><option>Mattino</option><option selected>Vespro</option><option>Notte</option></select><select id="style" aria-label="Rendering" onchange="medievalPreview=false;engineLabel();render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button id="panBtn" aria-pressed="false" onclick="panToggle()" title="Trascina per spostare la vista">PAN</button><button onclick="panCenter()" title="Azzera solo lo spostamento">Ricentra</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
+<article><canvas></canvas></article><footer><a style="color:#94ebdf" download="AbadiaAtlas-source.zip" href="data:application/zip;base64,@@SOURCES@@">Codice sorgente · AGPL 3+</a> · Trascina per ruotare · Rotella per lo zoom · PAN, Maiusc o tasto centrale per spostare · Due dita per spostare e ingrandire<p id="msg"></p></footer></section>
 <aside><h2 id="heading"></h2>
 <div id="entranceHelp" hidden><p>Studio dell’ingresso tra le schermate 23, 22 e 21. Trascina il modello per osservarlo da un altro lato.</p><div class="chips"><button onclick="jumpRoom(23)">Stanza 23</button><button onclick="jumpRoom(22)">Stanza 22</button><button onclick="jumpRoom(21)">Stanza 21</button></div><button onclick="mode(4);goExtent(5)">Ingresso nel modello completo</button></div>
 <div class="labOnly" id="labGuide" hidden><div class="labCard"><strong>Strumenti di analisi</strong><p>Confronta le superfici nelle stanze o isola un elemento del catalogo. In Ambienti puoi scaricare i dati geografici.</p><button onclick="mode(1)">Analizza stanza</button> <button onclick="mode(2)">Catalogo</button></div></div>
@@ -97,6 +98,7 @@
 <p id="stats"></p><hr></div></div><div id="roomHelp" class="exploreOnly" hidden><button onclick="laboratory(1)">Analizza questa stanza</button></div><div id="inspect" class="labOnly"><div id="model"><button onclick="showPlaced()">Proietta nella schermata</button><p></p><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Calibrato per tipo</option><option>Prototipo iniziale</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><details><summary>Misure del blocco</summary><div id="info"></div></details><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
 <details class="labOnly"><summary>Metodo e fonti</summary><p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
 <p>Decodifica diretta dei dati CPC con Python.</p></details></aside></main>
+@@VISIT@@
 <script>
 const $=s=>document.querySelector(s),data=@@INSTANCES@@,[rooms,maps]=@@MAPS@@,entrance=@@ENTRANCE@@,canvas=$('canvas'),ctx=canvas.getContext('2d');
 const types=[...new Set(data.map(r=>r[0]))].sort((a,b)=>a-b),list=rooms.map(r=>r[3]).sort((a,b)=>a-b),planes=['Piano terra','Scriptorium','Biblioteca'];
@@ -130,6 +132,7 @@ const labels=@@LABELS@@;
 @@EXTERIOR@@
 @@UNITYJS@@
 @@ENGINEJS@@
+@@VISITJS@@
 @@LIBJS@@
 let coarse=[];const lookup=maps.map(m=>new Map(m.map(([x,y,h])=>[x+256*y,h])));
 function rebuild(){
@@ -285,9 +288,7 @@ if(locked){
  ctx.stroke()}
 }
 }
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,a,b,px,py]};
-canvas.onpointermove=e=>{if(drag){if(e.shiftKey||(view===1&&$('#camera').selectedIndex)){px=drag[4]+e.clientX-drag[0];py=drag[5]+e.clientY-drag[1];render();return}a=drag[2]+(e.clientX-drag[0])*.009;b=Math.min(Math.PI/2,Math.max(.05,drag[3]+(e.clientY-drag[1])*.007));render()}};
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;render()};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render()};window.onresize=render;
+@@PANJS@@
 window.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('#doorPanel,#doorButton'))panel(false)});
 mode(4)

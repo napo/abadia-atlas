@@ -111,8 +111,8 @@ function lightRig(T,scene,limit){
   const bracket=add(new T.Mesh(new T.BoxGeometry(1,1,.09),new T.MeshStandardMaterial({color:0x49392a,metalness:.5})),0,0,0);
   lamps.push({flame,stem,foot,bracket,light:add(new T.PointLight(0xff9c42,0,9,2),0,0,0)})
  }
- function place(time){
-  const list=candlePositions(limit);
+ function place(time,eye){
+  const list=eye?eye.lamps:candlePositions(limit);
   for(let i=0;i<limit;i++){
    const {flame,stem,foot,bracket,light}=lamps[i],p=list[i];
    flame.visible=stem.visible=foot.visible=!!p;

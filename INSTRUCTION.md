@@ -1,6 +1,6 @@
 # Reproducing Abadía Atlas
 
-Use AbadiaAtlas-Medievale.zip or substitute AbadiaAtlas-Medievale-Source.zip below. Only the full package includes checksums.txt for all 43 outputs. The optional online reference comparison is separate from the offline build.
+Use AbadiaAtlas-Visita.zip or substitute AbadiaAtlas-Visita-Source.zip below. Only the full package includes checksums.txt for all 43 outputs. The optional online reference comparison is separate from the offline build.
 
 ## 1. Prepare a clean workspace
 
@@ -15,7 +15,7 @@ python3 --version
 From the directory containing the archive, extract it into a new folder. The archive has no enclosing project directory.
 
 ```bash
-unzip AbadiaAtlas-Medievale.zip -d abadia-atlas
+unzip AbadiaAtlas-Visita.zip -d abadia-atlas
 cd abadia-atlas
 mkdir -p input
 ```
@@ -284,3 +284,11 @@ Activate the result explicitly. Three.js uses repeating albedo, bump, material o
 Anteprima Canvas uses the same procedural colour recipes and simplified lighting without WebGL. Use Motore then Usa Canvas to return to the original. The preview is available even if the WebGL test fails.
 
 Run node tests/medieval.cjs to generate Canvas previews and inspect Three.js geometry, textures and lighting with a test renderer. Run node tests/medieval-browser.cjs on a WebGL 2 machine using Playwright and set CHROME to a local Chromium executable if needed. This second check requires a real browser.
+
+## First-person visit and pan
+
+Run node tests/visit.cjs after building. It renders six first-person views with Canvas, exercises the door and stair controls, checks the 371 route edges, simulates guided navigation with drawing skipped during the long walk, and checks drag, middle-button pan, pinch and recentering. The test uses synthetic pointer events. Verify touch and WebGL separately in a browser.
+
+Each move interpolates between adjacent valid anchors in the same 32-mask graph used by routing. The viewer places the eye 1.62 grid units above the local height. Stair edges change floors automatically. Near an ascent, looking upstairs previews the upper level. Only one floor is drawn at a time. Furniture, arches and inferred details have no separate collision mesh. Some geometry is incomplete and sight lines can extend outside the reconstruction. The software renderer clips triangles at the near plane and uses perspective-correct texture coordinates. It approximates local light. The Three.js path uses the existing renderer after explicit activation.
+
+Tour doors use the same flags as Atlas. A change that would invalidate the visitor position is rejected. Closing the visit returns the current door state to Atlas. The default destination is the library zone. A selected route overrides the starting point and destination.

@@ -103,3 +103,11 @@ In **Modello 3D**, click **Realistico medievale → Valuta prestazioni → Attiv
 ![Canvas preview of the same vault in morning, evening and night lighting](screenshots/medieval.png)
 
 This comparison uses **Anteprima Canvas**, a software preview that also works without WebGL. It does not show the Three.js shadow maps or physically based shading. See INSTRUCTION.md for quality thresholds and tests.
+
+## First-person visit
+
+In **Modello 3D**, click **Visita in prima persona**. Use WASD to walk, drag to look around, E to operate a nearby door and Esc to exit. The on-screen buttons also work by touch. The north-up minimap shows stairs in blue and the route in gold. **Segui percorso** follows your selected route or takes you from the entrance to the library. You can pause, take over or jump to a landmark. Movement follows the measured navigation grid. The atlas shows one floor at a time and decorative elements can intersect the camera.
+
+![Entrance, vaulted hall and door P0 in Canvas](screenshots/visit.png)
+
+Use **PAN** on the drawing toolbar, Shift-drag or hold the middle mouse button. On the main canvas, use two fingers to move and pinch to zoom. **Ricentra** clears translation while keeping zoom and orientation. Mappa and Ambienti have their own PAN controls. First-person dragging always turns the camera.

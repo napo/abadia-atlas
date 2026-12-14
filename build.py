@@ -172,6 +172,7 @@ three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('asc
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
 html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
 html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
+html=html.replace('@@PANJS@@',P('src/pan.js').read_text()).replace('@@VISIT@@',P('src/visit.html').read_text()).replace('@@VISITJS@@',P('src/visit.js').read_text())
 from html import escape as escape_notice
 notice='Abadía Atlas · original software · SPDX-License-Identifier: AGPL-3.0-or-later\nSee the accompanying release ZIP for corresponding source and build instructions. Third-party works and derived data are excluded from this grant.\n\nThree.js\n'+P('vendor/THREE-LICENSE.txt').read_text()+'\n'+P('LICENSE').read_text()
 html=html.replace('@@NOTICES@@',escape_notice(notice))

@@ -61,6 +61,7 @@ function focusBeam(){
  cx=x+1;cy=y+1;cz=l*6.6+z-1.6;span=13;zoom=1;px=py=0;a=-1.24;b=.48;render()
 }
 function globalModel(refit,joined=-1){
+ const walking=arguments[2]===true;
  if(joined<0){
  const both=united();$("#unityPanel").hidden=!both;
  const exterior=outside();$('#exteriorPanel').hidden=!exterior;$('#indoorPanel').hidden=exterior;$('#outsideBtn').hidden=exterior;$('#heading').textContent=exterior?'Abbazia · esterno':'Modello 3D';
@@ -72,7 +73,7 @@ function globalModel(refit,joined=-1){
  const area=bay?bay[0]+2:joined>=0?1:$('#extent').selectedIndex,showWalls=joined>=0||$('#gwall').checked,marks=joined<0&&$('#gmarks').checked;
  const explode=area===0?Number($('#spacing').value):0;
  const detailed=showWalls&&$("#facades").checked;let openings=0;
- const levels=joined>=0?[0,1,2].slice(0,joined+1):area>=10?[0]:area<2?[0,1,2]:area<5?[area-2]:area===5?[0]:[area===9?1:0,area===9?2:1];
+ const levels=walking?[joined]:joined>=0?[0,1,2].slice(0,joined+1):area>=10?[0]:area<2?[0,1,2]:area<5?[area-2]:area===5?[0]:[area===9?1:0,area===9?2:1];
  const gates=[[24,35],[27.5,103],[91,99.5],[94.5,38],[169,65],[37,84],[43,35],[89,120],...doorLines().map(p=>[p.x+.5,p.y+.5])];
  let [ox,oy]=area>=6?gates[area-6]:area===5?[136,152]:area===3||area===4?[56,72]:[112,96];
  const visible=(x,y)=>bay?(x>=bay[2]-(bay[1]?0:1)&&x<bay[2]+(bay[1]?bay[5]:bay[4]+1)&&y>=bay[3]-(bay[1]?1:0)&&y<bay[3]+(bay[1]?bay[4]+1:bay[5])):area>=14?Math.abs(x-ox)<5&&Math.abs(y-oy)<5:area===13?Math.abs(x-ox)<10&&Math.abs(y-oy)<7:area>=10?Math.abs(x-ox)<9&&Math.abs(y-oy)<5:area<5||Math.abs(x-ox)<(area===5?16:11)&&Math.abs(y-oy)<(area===5?25:11);
@@ -165,7 +166,7 @@ function globalModel(refit,joined=-1){
    if(f===l&&visible(x,y)&&visible(x+1,y+1)){box(x,y,base+z,x+2,y+2,base+h,'25e1cc');quad('158779',[x,y,base+z],[x,y+2,base+z],[x+2,y+2,base+z],[x+2,y,base+z])}
   }
   const end=tris.length;
-  const inner=joined>=0?$('#uInside').checked:$('#roof').selectedIndex===3;
+  const inner=walking|| (joined>=0?$('#uInside').checked:$('#roof').selectedIndex===3);
   if(inner&&area<14&&showWalls){
    for(const row of bay?[bay]:spatial.ceilings){
     const [l,t,x,y,w,d]=row;

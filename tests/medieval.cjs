@@ -4,11 +4,11 @@ document.createElement=()=>require('@napi-rs/canvas').createCanvas(128,128);
 (async()=>{
  const check=require('node:assert/strict');
  const real=await import('data:text/javascript;base64,'+fs.readFileSync('vendor/three.module.min.js').toString('base64'));
- let scene,frames=0;
+ let scene,frames=0,perspective=0;
  class Recorder{
   constructor({canvas}){this.canvas=canvas;this.shadowMap={}}
   setSize(w,h){this.canvas.width=w;this.canvas.height=h}
-  render(s,c){scene=s;frames++;s.updateMatrixWorld();c.updateMatrixWorld()}
+  render(s,c){if(c.isPerspectiveCamera)perspective++;scene=s;frames++;s.updateMatrixWorld();c.updateMatrixWorld()}
   dispose(){} forceContextLoss(){}
  }
  const T={...real,WebGLRenderer:Recorder};
@@ -31,9 +31,10 @@ document.createElement=()=>require('@napi-rs/canvas').createCanvas(128,128);
     check(scene.children.find(m=>m.isGroup).children.some(q=>q.isPointLight&&q.intensity>0))
    }else check(!models.some(m=>m.material.bumpMap));
   }
+  engine.frame(-Math.PI/2,960,540,{x:136,y:168,z:1.62,pitch:0,hour:0,mesh:tris,lamps:[]});
   engine.clear();check(!currentScene().children.some(m=>m.isMesh||m.isGroup));
  }
- check.equal(getFrames(),12);
+ check.equal(getFrames(),16);
  const shot=name=>{
   ctx.globalCompositeOperation='destination-over';ctx.fillStyle='#132631';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-over';
   fs.writeFileSync('work/'+name+'.png',canvas.toBuffer('image/png'));
@@ -64,4 +65,5 @@ document.createElement=()=>require('@napi-rs/canvas').createCanvas(128,128);
  document.createElement=make;
  console.log('Three scene data, profile choice, WebGL fallback and Canvas previews OK');
  `)(require,fs,document,window,requestAnimationFrame,T,check,()=>frames,()=>scene)
+ check.equal(perspective,4);
 })().catch(e=>{console.error(String(e).slice(0,250),e.stack.split('\n').slice(1,3).join('\n').slice(0,270));process.exitCode=1})
