@@ -167,6 +167,34 @@ from tools.spatial import solve
 spatial=solve(rooms,maps,instances,geometry)
 from tools.walls import run as fit_walls
 fit_walls(rooms,spatial,instances,targets)
+from tools.spaces import run as segment
+from tools.gis import export
+from tools.roofs import fit as roof_fit
+roof_fit(spatial)
+from tools.surfaces import run as surfaces
+surfaces(spatial,rooms,instances,trace,inspect_block)
+plan=P('src/spaces.html').read_text().replace('@@DATA@@',segment(rooms,maps,spatial,instances))
+P('docs/Spaces.html').write_text(plan)
+export()
+html=html.replace('@@SPACES@@',compact(plan).replace('</','<\\/'))
 html=html.replace('@@GLOBAL@@',P('src/global.js').read_text().replace('@@SPATIAL@@',compact(spatial)))
+html=html.replace("function globalModel(refit,joined=-1){",P("src/routes.js").read_text()+"\nfunction globalModel(refit,joined=-1){")
+html=html.replace('@@SURFACE@@',P('src/surface.js').read_text())
+html=html.replace('@@EXTERIOR@@',P('src/exterior.js').read_text())
+html=html.replace('@@WORKSPACE@@',P('src/workspace.js').read_text())
+html=html.replace('@@UX@@',P('src/atlas.css').read_text())
+html=html.replace('@@CRAFT@@',P('src/craft.js').read_text()+'\n'+P('src/glb.js').read_text()).replace('function column(x,y,z,h){','function column(x,y,z,h){if(stoneDetail)return carvedColumn(x,y,z,h);')
+from tools.library_plan import run as library_plan
+dialog,libjs=library_plan().split('@@SPLIT@@')
+from tools.labyrinth import run as maze_run
+maze=maze_run(spatial['routing'])
+libjs=P('src/maze.js').read_text().replace('@@MAZEDATA@@',compact(maze))+'\n'+libjs
+dialog=dialog.replace('<g id="libGrid"',P('src/maze.svg').read_text()+'<g id="libGrid"')
+html=html.replace('@@LIBDIALOG@@' ,dialog).replace('@@LIBJS@@',libjs)
+html=html.replace('@@UNITYHTML@@',P('src/unified.html').read_text()).replace('@@UNITYJS@@',P('src/unified.js').read_text())
+import base64
+three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
+panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
+html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',P('src/engine.js').read_text())
 P('docs/index.html').write_text(html)
 runpy.run_path('tools/report.py')

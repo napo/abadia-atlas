@@ -1,0 +1,37 @@
+<dialog id="libStudy" aria-label="Biblioteca a confronto" style="margin:auto;width:min(1100px,96vw);max-height:94dvh;padding:18px;background:#10242e;color:#eef6f1;border:1px solid #639498;border-radius:14px;overflow:auto">
+<div class="row"><button onclick="mazeMode(false)">Pianta</button><button onclick="mazeMode(true)">Labirinto</button><h2 style="margin-right:auto">Biblioteca · Eco e gioco</h2><button onclick="$('#libStudy').close()">Chiudi ×</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:start">
+<div style="flex:1.55 1 400px;min-width:0">
+<div class="chips">
+<label><input type="checkbox" checked onchange="$('#libGame').style.display=this.checked?'':'none'"> <b style="color:#76e3d5">Atlas</b></label>
+<label><input type="checkbox" checked id="ecoCheck" onchange="$('#libEco').style.display=this.checked?'':'none'"> <b style="color:#ffca72">Eco</b></label>
+<label><input type="checkbox" checked id="gridCheck" onchange="$('#libGrid').style.display=this.checked?'':'none'"> Schermate</label>
+</div>
+<div id="libFrame">@@PLAN@@</div></div>
+<div style="flex:1 1 300px;line-height:1.48">
+<div id="mazeInfo" hidden>
+<h3>Dalle scale allo specchio</h3>
+<label>Destinazione dalla 100<select id="mazeDest" onchange="mazeShow(this.value)"></select></label>
+<div class="chips"><button onclick="mazeShow(100)">Scale</button><button onclick="mazeShow(114)">Specchio</button><button onclick="mazeShow(115)">Finis Africae?</button></div>
+<label><input type="checkbox" id="mazeSeal" onchange="mazeShow($('#mazeDest').value)"> Escludi il confine 114–115</label>
+<p id="mazeSteps" aria-live="polite"></p><p id="mazeNear"></p>
+<p><b style="color:#ff967b">Corallo</b> · percorso minimo fino al primo punto della schermata. <b style="color:#9ffbfe">Azzurro</b> · attraversamenti stimati tra schermate. I ritorni indicano settori separati nella stessa schermata.</p>
+<button onclick="$('#libStudy').close();mode(4);unityOpen(1,$('#mazeDest').value==115&&!$('#mazeSeal').checked?115:114)">Traccia 3D · specchio o 115</button>
+<button onclick="$('#libStudy').close();jumpRoom(+$('#mazeDest').value)">Ispeziona schermata</button>
+<h3>Il Finis Africae</h3>
+<p>Nel romanzo il segreto è nel torrione meridionale. Guglielmo ipotizza anche una scala nascosta dall’ossario. Nel gioco il motore identifica la 114 come schermata dello specchio. La 115 è la candidata oltre lo specchio, collegata soltanto alla 114.</p>
+<details><summary>Come leggere il confronto</summary>
+<p>La rete statica parte dallo sbarco 73 → 100. Il modello non riproduce gli eventi che aprono lo specchio. Escludere l’intero confine è un esperimento. Le statistiche dei settori restano riferite alla rete di base.</p>
+<p>Attiva Eco e seleziona un vano per leggerne le adiacenze. I 100 contatti geometrici dello schema non documentano porte. I 7 settori terminali del gioco hanno un unico settore vicino, senza implicare 7 stanze chiuse.</p></details>
+<p id="mazeEco"></p></div>
+<div id="libInfo"><h3>56 stanze · 16 schermate</h3>
+<p>Eco descrive 4 sale eptagonali, 28 stanze verso l’esterno, 16 sul pozzo e 8 cieche. I numeri dorati identificano le stanze di questo schema.</p>
+<p>Nel gioco le schermate 100–115 coprono anche porzioni di stanze. In verde si vedono le superfici stimate dall’Atlas, divise in 23 zone automatiche. Una sola zona attraversa 15 schermate.</p>
+<h3>Quanto coincidono le superfici?</h3>
+<p id="libCount"></p>
+<label>Seleziona una stanza sulla mappa o nell’elenco<select id="libChoice" onchange="libSelect(+this.value)"></select></label>
+<p id="libDetail" aria-live="polite"></p>
+<details><summary>Metodo e fonti</summary><p>U. Eco, <i>Il nome della rosa</i>, Primo giorno, Prima e dialogo sul conteggio delle stanze. Alcune trascrizioni riportano quattro stanze cieche. Qui ne consideriamo due per torre, coerenti con il totale.</p>
+<p>Pianta schematica allineata al centro della griglia 5 × 5. Forma e misure dei vani sono ipotesi. Il confronto usa il centro di ogni cella e include muri e arredi solo nella sagoma letteraria. Non verifica porte, percorsi o identità dei locali.</p></details>
+<div class="chips"><button onclick="$('#libStudy').close();mode(4);goExtent(4)">Biblioteca 3D</button><button onclick="$('#libStudy').close();mode(4);ecoRoof(2)">Tetti ripidi 3D</button></div>
+</div></div></div></dialog>

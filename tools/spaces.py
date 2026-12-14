@@ -131,4 +131,6 @@ def run(rooms,maps,sp,data):
     with open('docs/Spaces.csv','w',newline='') as fp:
         out=csv.DictWriter(fp,fieldnames=next(iter(rows.values())).keys());out.writeheader();out.writerows(rows.values())
     print(len(H),len(rows),Counter(r['form'] for r in rows.values()),Counter(r['hypothesis'] for r in rows.values()),Counter(e['properties']['kind'] for e in edges))
+    from tools.routes import run as route_analysis
+    route_analysis(maps,sp,Z,rows)
     return dump([polys,nodes,edges])

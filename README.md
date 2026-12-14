@@ -1,12 +1,34 @@
 # Abadía Atlas
 
-**Walls release.** [Wall reconstruction](WALLS.md) · [Openings](docs/Openings.csv) · [Wall runs](docs/WallRuns.csv) · [Nodes](docs/WallNodes.csv). Choose **Modello globale** and toggle **Pareti con aperture ipotizzate**.
+**Dual rendering.** Open Modello 3D and choose Motore · Canvas to test optional Three.js. See [the offline renderer guide](DUAL.md).
 
-**Inverse release.** [Method and results](INVERSE.md) · [Pose scores](docs/Inverse.csv). Toggle **Ottimizzazione inversa** in **Modello globale** to compare poses.
+**Unified 3D release.** See [combined model and section controls](UNIFIED.md).
 
-**Spatial release.** Open [the atlas](docs/index.html) in **Modello globale**. See [spatial constraints](SPATIAL.md) and [placement decisions](docs/Placements.csv).
+**Labyrinth study.** See [method and sources](MAZE.md). Open Modello 3D → Labirinto.
 
-**Geometry release.** [Per-type calibration](GEOMETRY.md) · [Interactive comparison](docs/Geometry.html) · [82 parameter sets](docs/Geometry.csv) · [2,493 instances](docs/GeometryInstances.csv). Choose **82 tipi** to compare the fitted and original prototypes. The separate placement test for 97 items remains available.
+**Library release.** See [library comparison](LIBRARY.md). Use Modello 3D → Tetti ripidi for the steep roof view.
+
+**Edificio study.** See [Eco comparison](ECO.md) for the new exterior variants and their sources.
+
+**Exterior release.** Select **Modello 3D → Esterno · abbazia completa**. See [the exterior study and reproduction steps](EXTERIOR.md).
+
+**Dual release.** Open [Abadía Atlas](docs/index.html). Esplora is the default. Choose Laboratorio to access all analysis, calibration and export commands described below. See [the interface guide](INTERFACE.md).
+
+**Surfaces release.** Open [the viewer](docs/index.html), select **Porte** and use **Inquadra** to inspect a leaf. See [interface and evidence](SURFACES.md) and [per-screen results](docs/FloorProjection.csv). The new Modello 3D tab replaces Modello globale in earlier instructions.
+
+**Studio release.** [Material and roof guide](STUDIO.md) · [Roof candidates](docs/Roofs.csv). In Modello globale choose Architettonico and use Esporta GLB.
+
+**Routes release.** Open Modello globale and choose Calcola. [Static movement model](ROUTES.md) · [Access audit](docs/Access.csv) · [Door scenarios](docs/Scenarios.csv).
+
+**Spaces release.** [Interactive plan](docs/Spaces.html) · [GIS methods](SPACES.md) · [QGIS GeoPackage](docs/Atlas.gpkg). Building requires GDAL with SQLite and GEOS support (Ubuntu package gdal-bin).
+
+**Walls release.** [Wall reconstruction](WALLS.md) · [Openings](docs/Openings.csv) · [Wall runs](docs/WallRuns.csv) · [Nodes](docs/WallNodes.csv). Choose **Modello 3D** and toggle **Pareti con aperture ipotizzate**.
+
+**Inverse release.** [Method and results](INVERSE.md) · [Pose scores](docs/Inverse.csv). Toggle **Ottimizzazione inversa** in **Modello 3D** to compare poses.
+
+**Spatial release.** Open [the atlas](docs/index.html) in **Modello 3D**. See [spatial constraints](SPATIAL.md) and [placement decisions](docs/Placements.csv).
+
+**Geometry release.** [Per-type calibration](GEOMETRY.md) · [Interactive comparison](docs/Geometry.html) · [82 parameter sets](docs/Geometry.csv) · [2,493 instances](docs/GeometryInstances.csv). Choose **82 blocchi** to compare the fitted and original prototypes. The separate placement test for 97 items remains available.
 
 
 [Camera calibration](CALIBRATION.md) · [Paired results](docs/Calibration.csv)
@@ -35,14 +57,16 @@ For GitHub Pages, publish the `docs` directory. The interface is in Italian.
 
 | View | What to try |
 | --- | --- |
-| **Abbazia** | Inspect the three floors, switch to the exploded view or select a numbered screen. |
-| **Schermata 3D** | Select a screen, its 3 × 3 neighbourhood or the entire floor. Turn **Architettura** off to inspect the movement grid. |
-| **82 tipi** | Compare instances of a drawing block. The orange dot marks its origin. Follow **Apri la schermata 3D** to see its context. |
+| **Modello 3D** | Explore floors, doors and routes. Switch to Laboratorio for analysis and model export. |
+| **Ambienti** | Choose a destination on the floor plan. Export GIS layers in Laboratorio. |
+| **Mappa** | Inspect the three floors, switch to the exploded view or select a numbered screen. |
+| **Stanze** | Select a screen, its 3 × 3 neighbourhood or the entire floor. Turn **Architettura** off to inspect the movement grid. |
+| **82 blocchi** | Compare instances of a drawing block. The orange dot marks its origin. Follow **Apri la schermata 3D** to see its context. |
 | **Ingresso** | Inspect a separate, manually interpreted model of screens 23, 22 and 21. |
 
 Drag to rotate, Shift-drag to pan and scroll to zoom. **Pianta** switches to a top view. **Ripristina** resets the camera. Choose stone and copper, plaster, CPC-inspired colours or elevation shading. Use **PNG** to save an image in a detail view.
 
-In **Schermata 3D**, use **Esporta OBJ** to export the current selection as a triangle mesh. Coordinates are local to the selected screen, with Z pointing up. The OBJ contains geometry only. It may include overlapping faces and open surfaces. Full floors can be large. Start with one screen when testing an import.
+In **Stanze**, use **Esporta OBJ** to export the current selection as a triangle mesh. Coordinates are local to the selected screen, with Z pointing up. The OBJ contains geometry only. It may include overlapping faces and open surfaces. Full floors can be large. Start with one screen when testing an import.
 
 ## Reading the evidence
 
@@ -59,7 +83,7 @@ The atlas covers **93 screens** across three floors (61, 16 and 16). Each screen
 
 ## From graphic blocks to architecture
 
-[Review all 82 types](docs/review.html) or open the [type table](docs/Tipi.csv). The catalogue pairs measured tile coverage with a manually assigned label and a parametric 3D hypothesis. Select **82 tipi** and toggle **Componente interpretato** / **Sagoma misurata**. The orange dot in the inspector marks the drawing origin.
+[Review all 82 types](docs/review.html) or open the [type table](docs/Tipi.csv). The catalogue pairs measured tile coverage with a manually assigned label and a parametric 3D hypothesis. Select **82 blocchi** and toggle **Calibrato per tipo** / **Sagoma misurata**. The orange dot in the inspector marks the drawing origin.
 
 The 30 families have 51 high-confidence (A), 28 medium-confidence (M) and 3 low-confidence (B) **type labels**. These are expert judgements based on visual inspection, not calibrated probabilities. Types 28, 42 and 87 are tentative. Mirrored variants share prototype geometry. Dimensions and placement have separate uncertainties.
 
@@ -81,7 +105,7 @@ python3 build.py
 sha256sum -c checksums.txt
 ```
 
-The build verifies input hashes before launching the instrumented Java source. It reads CPC tracks, decodes the three height tables and the screen instructions, then records each drawing operation before clipping. It regenerates all nineteen files in `docs/`. The temporary `work/` directory contains local intermediate data and should stay out of version control. The interpreter patch is specific to the pinned source revision. If you change annotations or geometry, output checksums will change.
+The build verifies input hashes before launching the instrumented Java source. It reads CPC tracks, decodes the three height tables and the screen instructions, then records each drawing operation before clipping. It regenerates all 32 files in `docs/`. The temporary `work/` directory contains local intermediate data and should stay out of version control. The interpreter patch is specific to the pinned source revision. If you change annotations or geometry, output checksums will change.
 
 | File | Purpose |
 | --- | --- |

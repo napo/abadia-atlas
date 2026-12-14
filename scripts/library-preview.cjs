@@ -1,0 +1,1 @@
+const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs');let c=createCanvas(1100,1100); loadImage(Buffer.from(fs.readFileSync('docs/Library.svg','utf8').replace('<svg ','<svg width="1100" height="1100" '))).then(i=>{c.getContext('2d').drawImage(i,0,0);fs.writeFileSync('work/Library.png',c.toBuffer('image/png'))})

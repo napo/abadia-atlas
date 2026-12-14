@@ -8,9 +8,10 @@ function portal(row,base){
   box(...point(u,v,t),...point(U,V,T),color)
  };
  for(const u of [0,w-jamb])block(u,u+jamb,0,d,sill,h,'c08051');
- const count=rise?16:1;
+ const count=rise?24:1;
  const curve=i=>{
   let t=Math.PI*i/count;
+  if(isWindow){const k=i/count*2-1;return [w/2+(w/2-jamb)*k,crown-rise+rise*Math.sqrt(1-Math.abs(k))]}
   return [w/2-(w/2-jamb)*Math.cos(t),crown-rise+rise*Math.sin(t)]
  };
  for(let i=0;i<count;i++){
@@ -27,43 +28,51 @@ function portal(row,base){
   block(0,w,-.07,d+.07,sill,sill+.12,'f5da99')
  }
 }
-function globalModel(refit){
- const area=$('#extent').selectedIndex,showWalls=$('#gwall').checked,marks=$('#gmarks').checked;
+function globalModel(refit,joined=-1){
+ if(joined<0){
+ const both=united();$("#unityPanel").hidden=!both;
+ const exterior=outside();$('#exteriorPanel').hidden=!exterior;$('#indoorPanel').hidden=exterior;$('#outsideBtn').hidden=exterior;$('#heading').textContent=exterior?'Abbazia · esterno':'Modello 3D';
+ if(both){$('#exteriorPanel').hidden=$('#indoorPanel').hidden=true;$('#heading').textContent='Abbazia unificata';unityModel(refit);return}
+ if(exterior){facadeModel(refit);return}
+ }
+ const area=joined>=0?1:$('#extent').selectedIndex,showWalls=joined>=0||$('#gwall').checked,marks=joined<0&&$('#gmarks').checked;
  const explode=area===0?Number($('#spacing').value):0;
  const detailed=showWalls&&$("#facades").checked;let openings=0;
- const levels=area>=10?[0]:area<2?[0,1,2]:area<5?[area-2]:area===5?[0]:[area===9?1:0,area===9?2:1];
- const gates=[[24,35],[27.5,103],[91,99.5],[94.5,38],[169,65],[37,84],[43,35]];
+ const levels=joined>=0?[0,1,2].slice(0,joined+1):area>=10?[0]:area<2?[0,1,2]:area<5?[area-2]:area===5?[0]:[area===9?1:0,area===9?2:1];
+ const gates=[[24,35],[27.5,103],[91,99.5],[94.5,38],[169,65],[37,84],[43,35],[89,120],...doorLines().map(p=>[p.x+.5,p.y+.5])];
  let [ox,oy]=area>=6?gates[area-6]:area===5?[136,152]:area===3||area===4?[56,72]:[112,96];
- const visible=(x,y)=>area>=10?Math.abs(x-ox)<9&&Math.abs(y-oy)<5:area<5||Math.abs(x-ox)<(area===5?16:11)&&Math.abs(y-oy)<(area===5?25:11);
+ const visible=(x,y)=>area>=14?Math.abs(x-ox)<5&&Math.abs(y-oy)<5:area===13?Math.abs(x-ox)<10&&Math.abs(y-oy)<7:area>=10?Math.abs(x-ox)<9&&Math.abs(y-oy)<5:area<5||Math.abs(x-ox)<(area===5?16:11)&&Math.abs(y-oy)<(area===5?25:11);
  const pos=f=>6.6*f+explode*f;
  const lines=(x,y,X,Y,z,Z,col)=>quad(col,[x,y,z],[X,Y,z],[X,Y,Z],[x,y,Z]);
  const top=(x,y,w,d,h,col)=>quad(col,[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]);
  let num=0,drops=0,steps=0,ties=0;
- tris=[];coarse=[];
+ tris=[];coarse=[];doorPins=[];
  for(let f of levels){
-  let faces=new Map(),base=pos(f);
+  const floorStart=tris.length;let faces=new Map(),base=pos(f);
   for(let [x,y,h] of spatial.floors[f])if(visible(x,y))faces.set(256*y+x,[h*.6+base,0]);
   if(explode||levels.length===1){
    for(let [l,x,y,h] of spatial.coincident)if(l+1===f&&visible(x,y))faces.set(256*y+x,[base+(h-11)*.6,0]);
    for(let [l,x,y,dx,dy] of spatial.stairs)if(l+1===f)for(let k of [0,1])if(visible(x-k*dx,y-k*dy))faces.set((y-k*dy)*256+x-k*dx,[base+(2-k)*.6,0])
   }
-  if(showWalls)for(let [x,y,h] of (detailed?spatial.facades:spatial.walls)[f])if(visible(x,y))faces.set(256*y+x,[base+h,1]);
-  if(detailed)for(const row of spatial.holes){
+  if(showWalls)for(let [x,y,h] of (detailed?spatial.facades:spatial.walls)[f])if(visible(x,y))faces.set(256*y+x,[base+(area>=14?Math.min(h,2.1):h),1]);
+  if(detailed&&area<14)for(const row of spatial.holes){
    const [l,kind,axis,x,y,w,d,z]=row;
    if(l!==f||!visible(x,y)||!visible(x+(axis?d:w)-1,y+(axis?w:d)-1))continue;
    if(kind==='window')for(let i=0;i<w;i++)for(let j=0;j<d;j++)
     faces.set(x+(axis?j:i)+256*(y+(axis?i:j)),[base+z+.8,1]);
    portal(row,base);openings++;
   }
+  if(f===0)drawDoors(visible);
+  addEdges(f,base,visible,0,0,$('#gprops').checked,showWalls&&area<14);
   const visited=new Set();
   for(let [key,[h,wall]] of faces){
    const x=key%256,y=Math.floor(key/256);
    if(!visited.has(key)){
-    const same=k=>!visited.has(k)&&faces.get(k)?.[0]===h&&faces.get(k)[1]===wall;
+    const same=k=>!visited.has(k)&&faces.get(k)?.[0]===h&&faces.get(k)[1]===wall&&(wall||patternAt(f,x,y)===patternAt(f,k%256,Math.floor(k/256)));
     let w=1,d=1;while(same(key+w))w++;
     outer:while(true){for(let i=0;i<w;i++)if(!same(key+256*d+i))break outer;d++}
     for(let i=0;i<w;i++)for(let j=0;j<d;j++)visited.add(key+i+256*j);
-    const color=wall?'e3b57f':['8bbfb0','d8c6a9','95b7d2'][f];
+    const color=wall?'e3b57f':motifColors[patternAt(f,x,y)]||['8bbfb0','d8c6a9','95b7d2'][f];
     top(x,y,w,d,h,color);coarse.push(...tris.slice(-2))
    }
    for(let [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
@@ -71,7 +80,7 @@ function globalModel(refit){
     let lo=other?other[0]:wall?base:h-.16;
     if(lo>=h)continue;
     let i=x+(dx===1),j=y+(dy===1);
-    lines(i,j,i+Math.abs(dy),j+Math.abs(dx),lo,h,wall?'b06c48':'51757b');
+    lines(i,j,i+Math.abs(dy),j+Math.abs(dx),lo,h,wall?wallKey(f,x,y):'51757b');
    }
   }
   if(marks){
@@ -94,18 +103,32 @@ function globalModel(refit){
    if(f!==floor||!$('#gprops').checked||!visible((bb[0]+bb[3])/2,(bb[1]+bb[4])/2))continue;
    const row=data.find(r=>r[1]===n&&r[3]===o),[,X,Y]=rooms.find(r=>r[3]===n),start=tris.length;
    const [dx,dy,dz,s,x,y,z]=shift;
-   geometricModel(row,true);
+   stoneDetail=$('#carved').checked;
+   geometricModel(row,true);stoneDetail=false;
    const pts=new Set(tris.slice(start).flatMap(r=>r.slice(2)));
    for(const p of pts){
     if(shift[7]) [p[0],p[1]]=[x-(p[1]-y),y+(p[0]-x)];
     p[0]=(p[0]-x)*s+x+dx+16*X;p[1]=(p[1]-y)*s+y+dy+16*Y;p[2]=(p[2]-z)*s+z+dz+base
    }
    for(let k=start;k<tris.length;k++)tris[k][1]=({columns:'f5e2ac',arcade:'ffdb97',window:'22689a',furniture:'9f4d36'})[kind];
+   if(kind==="furniture"&&$("#evidence").checked)dressFurniture(row,bb,explode*f);
    num++
   }
+  const end=tris.length;
+  if(joined<0&&area<14&&showWalls&&$('#roof').selectedIndex>0)
+   for(const row of spatial.roofs){
+    const [l,a,x,y,w,d]=row;
+    if(l===f&&visible(x,y)&&visible(x+(a?d:w)-1,y+(a?w:d)-1))cover(row,base,$('#roof').selectedIndex===2)
+   }
+  for(let k=floorStart;k<tris.length;k++)tris[k][0]=(k<end?'Level ':'Cover ')+f;
  }
- if(refit){cx=ox;cy=oy;cz=levels.length===1?pos(levels[0])+3:area>=6?pos(levels[0])+7:pos(1)+2;span=area===10?19:area>=11?16:area>=6?35:area===5?63:area===3||area===4?116:265;reset();if(area>=10){a=area===11?-.38:-.19;b=.29;cz=area===10?4.6:3.5;render()}}else render();
+ if(joined>=0)return;
+ traceRoute(levels,pos,visible);
+ if(refit){cx=ox;cy=oy;cz=levels.length===1?pos(levels[0])+3:area>=6?pos(levels[0])+7:pos(1)+2;span=area>=14?15:area===13?24:area===10?19:area>=11?16:area>=6?35:area===5?63:area===3||area===4?116:265;reset();if(area>=10){a=area===11?-.38:-.19;b=area>=14?1.06:.29;cz=area>=14?2:area===10?4.6:3.5;render()}}else render();
+ $('#quickDoor').hidden=area<14||area>18;
+ if(area>=14&&area<=18)$('#quickDoor').textContent=(doorLines()[area-14].open?'Chiudi':'Apri')+' P'+(area-14);
+ $('#separation').hidden=area!==0;
  $('#spacingText').textContent=explode;$('#spacing').disabled=area!==0;
  $('#gstats').textContent=( $('#optimized').checked?'Ottimizzato · ':'Spatial · ')+num+' gruppi · '+openings+' aperture · '+tris.length.toLocaleString('it')+' triangoli';
- $('#msg').textContent=marks?'Rosso · dislivelli ai confini ('+drops+'). Viola · quote coincidenti da verificare ('+ties+'). Oro · raccordi verticali.':'Coordinate comuni ai tre piani. Le posizioni degli oggetti sono ipotesi vincolate alla griglia.';
+ $('#msg').textContent=area>=14?'Sezione con muri abbassati · P'+(area-14)+(doorLines()[area-14].open?' aperta':' chiusa')+(area===15?' · fuori dalla griglia rilevata':''):marks?'Rosso · dislivelli ai confini ('+drops+'). Viola · quote coincidenti da verificare ('+ties+'). Oro · raccordi verticali.':'Coordinate comuni ai tre piani. Le posizioni degli oggetti sono ipotesi vincolate alla griglia.';
 }

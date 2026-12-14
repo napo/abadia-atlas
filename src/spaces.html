@@ -2,9 +2,10 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ebf3ee;background:#10242e;font:15px/1.45 system-ui}main{display:grid;grid-template-columns:1fr 320px;height:100dvh}section{display:flex;flex-direction:column;min-width:0}aside{background:#193541;padding:20px;overflow:auto}header,footer{padding:12px 18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}footer,small{color:#b4caca;font-size:13px}h2{font:normal 29px Georgia;margin:12px 0;color:#ffdd99}button,select{background:#264754;border:1px solid #52717c;color:white;border-radius:6px;padding:8px;cursor:pointer;font:inherit;max-width:100%}button:hover,path:hover{filter:brightness(1.3)}aside button,aside select{display:block;width:100%;margin:6px 0;text-align:left}svg{width:100%;flex:1;min-height:0;background:#0d2029}path{cursor:pointer;stroke:#0d2029;stroke-width:.35}polyline,circle{pointer-events:none}hr{border:0;border-top:1px solid #3c5861;margin:18px 0}b{color:#ffd686}i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
 @media(max-width:760px){main{display:block;height:auto}section{height:65dvh}aside{overflow:visible}footer,header{padding:7px;gap:6px}}
+.simple .technical{display:none!important}#downloads{display:flex;flex-direction:column;gap:4px}#trip{background:#ffdb96;color:#132834;font-weight:650}small{font-size:14px}
 </style>
-<main><section><header><strong>AMBIENTI</strong><select id="floor" aria-label="Piano"><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option></select><label><input id="graph" type="checkbox" checked> Grafo</label><label><input id="connected" type="checkbox"> Solo rete connessa</label><button id="focus">Ingrandisci zona</button></header>
-<svg id="map" aria-label="Pianta degli ambienti"></svg><footer id="legend"></footer></section><aside><small id="stats"></small><p><select id="pick" aria-label="Ambiente"></select></p><div id="info"></div><hr><small>La forma deriva dalla griglia. Le funzioni sono ipotesi. Una linea segue celle contigue e può attraversare una scala. Gli ostacoli mobili e le porte chiuse non sono simulati.</small></aside></main>
+<main><section><header><strong>AMBIENTI</strong><select id="floor" aria-label="Piano"><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option></select><label class="technical"><input id="graph" type="checkbox" checked> Grafo</label><label class="technical"><input id="connected" type="checkbox"> Solo rete connessa</label><button id="focus">Ingrandisci zona</button></header>
+<svg id="map" aria-label="Pianta degli ambienti"></svg><footer id="legend"></footer></section><aside><small id="stats"></small><p><select id="pick" aria-label="Ambiente"></select></p><div id="info"></div><details id="gis" class="technical"><summary>Esporta dati geografici</summary><p>Coordinate locali in celle. In QGIS usa il sistema Atlas CPC.</p><div id="downloads"><button onclick="layerFile(0)">Zone · GeoJSON</button><button onclick="layerFile(1)">Nodi · GeoJSON</button><button onclick="layerFile(2)">Collegamenti · GeoJSON</button></div></details><hr><small class="technical">La forma deriva dalla griglia. Le funzioni sono ipotesi. Una linea segue celle contigue e può attraversare una scala. Le ante mostrano lo stato scelto. Il grafo resta geometrico. Usa Percorso minimo nel Modello 3D per calcolare i passaggi disponibili.</small><small id="hint" hidden>Le funzioni degli ambienti sono ipotesi. La destinazione è la prima cella raggiungibile della zona.</small></aside></main>
 <script>
 const [areas,nodes,edges]=@@DATA@@, el=s=>document.getElementById(s);
 const colors={'stanza':'#78b3aa','sala':'#c89763','corridoio':'#739eca','settore esteso':'#577784','residuo':'#455761'};
@@ -12,10 +13,18 @@ const kinds={arch:'Arco ipotizzato',door:'Porta ipotizzata',stairs:'Scala',conta
 const prop=f=>f.properties, id=f=>prop(f).zone_id,coords=f=>f.geometry.coordinates;
 const byId=Object.fromEntries(areas.map(f=>[id(f),prop(f)]));
 const line=pts=>pts.map(([x,y])=>x+','+(-y)).join(' ');
+let leaves=[],simple=false;
+function layerFile(i){
+ const features=[areas,nodes,edges][i],a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features})],{type:'application/geo+json'}));
+ a.download=['Spaces','Nodes','Links'][i]+'.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+window.addEventListener?.('message',e=>{if(e.source===window.parent&&Array.isArray(e.data?.atlasDoors)){simple=!e.data.lab;document.body.classList.toggle('simple',simple);el('hint').hidden=!simple;leaves=e.data.show?e.data.atlasDoors:[];draw()}});
 let chosen='0-005',zoomed=false;
-const visible=p=>!el('connected').checked||!prop(p).isolated;
+const visible=p=>simple||!el('connected').checked||!prop(p).isolated;
 function selectZone(k){chosen=k;el('floor').selectedIndex=byId[k].level_id;draw()}
 function draw(){
+ if(!simple&&el('connected').checked&&byId[chosen].isolated)el('connected').checked=false;
  const r=byId[chosen],f=r.level_id,list=areas.filter(p=>prop(p).level_id===f&&visible(p));
  const adjacent=edges.map(prop).filter(e=>e.src===chosen||e.dst===chosen);
  const neighbor=e=>e.src===chosen?e.dst:e.src;
@@ -31,7 +40,7 @@ function draw(){
  }
  let xs=points.map(p=>p[0]),ys=points.map(p=>-p[1]),left=Math.min(...xs),top=Math.min(...ys);
  el('map').setAttribute('viewBox',[left-5,top-5,Math.max(...xs)-left+10,Math.max(...ys)-top+10].join(' '));
- if(el('graph').checked){
+ if(!simple&&el('graph').checked){
   for(const a of edges){
    const e=prop(a),active=adjacent.includes(e);
    if(byId[e.src].level_id!==f&&byId[e.dst].level_id!==f)continue;
@@ -46,9 +55,14 @@ function draw(){
    paths+='<circle cx="'+x+'" cy="'+(-y)+'" r="'+(stairs.has(id(n))?1.4:.62)+'" fill="'+(stairs.has(id(n))?'#ff8065':'#fff2cf')+'" stroke="#12303a" stroke-width=".25"/>'
   }
  }
+ if(f===0)for(const {x,y,dx,dy,open,i} of leaves){
+  const u=x+.5,v=y+.5;
+  paths+='<line x1="'+u+'" y1="'+v+'" x2="'+(u+2.6*dx)+'" y2="'+(v+2.6*dy)+'" stroke-width="1.15" stroke-linecap="round" stroke="'+(open?'#55ceff':'#ff6149')+'"><title>P'+i+(open?' aperta':' chiusa')+'</title></line>'
+ }
  el('map').innerHTML=paths;
  el('focus').textContent=zoomed?'Intero piano':'Ingrandisci zona';
- el('info').innerHTML='<h2>'+chosen+' · '+r.form+'</h2><b>'+r.hypothesis+'</b>'+ (r.isolated?'<p>Zona isolata nella griglia</p>':'')+'<p>'+r.cells+' celle · quota '+r.z_min+' – '+r.z_max+'<br>Schermate '+r.screens+'</p>'+(window.parent!==window?'<button id="go">Schermata '+r.main_room+' in 3D ↗</button>':'')+'<hr><strong>Collegamenti · '+r.degree+'</strong>'+adjacent.map(e=>'<button data-key="'+neighbor(e)+'">'+kinds[e.kind]+' → '+neighbor(e)+'<br><small>'+e.steps+' passi tra i nodi</small></button>').join('');
+ el('info').innerHTML='<h2>'+chosen+' · '+r.form+'</h2><b>'+r.hypothesis+'</b>'+ (r.isolated?'<p>Zona isolata nella griglia</p>':'')+'<p class="technical">'+r.cells+' celle · quota '+r.z_min+' – '+r.z_max+'<br>Schermate '+r.screens+'</p>'+(window.parent!==window?'<button id="trip">Percorso dall’ingresso</button><button id="go">Schermata '+r.main_room+' in 3D ↗</button>':'')+'<hr><strong>Collegamenti · '+r.degree+'</strong>'+adjacent.map(e=>'<button data-key="'+neighbor(e)+'">'+kinds[e.kind]+' → '+neighbor(e)+'<br><small>'+e.steps+' passi tra i nodi</small></button>').join('');
+ if(el('trip'))el('trip').onclick=()=>parent.postMessage({journey:chosen},'*');
  if(el('go'))el('go').onclick=()=>parent.postMessage(r.main_room,'*')
 }
 el('legend').innerHTML=Object.entries({...colors,'selezione':'#ffcd72','nodo scala':'#ff8065'}).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('');

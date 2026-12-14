@@ -1,0 +1,6 @@
+Apri docs/index.html → Modello 3D → Motore · Canvas → Valuta prestazioni → Attiva Three.js. Per tornare al motore iniziale scegli Usa Canvas.
+Apri docs/index.html → Modello 3D → Abbazia unificata · sezioni 3D.
+Modello completo: models/United.glb. Biblioteca aperta: models/Library3D.glb.
+Apri docs/index.html → Modello 3D → Labirinto.
+Apri docs/index.html → Modello 3D → Biblioteca · Eco e gioco oppure Tetti ripidi.
+Tetti ripidi: models/Eco2.png, Eco2.glb, Eco2.blend. Falde basse: models/Eco1.*

@@ -1,0 +1,187 @@
+zone_id,form,hypothesis,spaces_isolated,anchors_initial,reached_initial,anchors_open,reached_open,scenarios_reached
+0-001,settore esteso,indeterminato,0,3263,3263,3263,3263,32
+0-002,settore esteso,indeterminato,0,923,923,923,923,32
+0-003,settore esteso,indeterminato,0,880,880,880,880,32
+0-004,sala,cortile possibile,0,460,460,460,460,32
+0-005,sala,chiostro possibile,0,405,405,405,405,32
+0-006,sala,chiostro possibile,0,393,393,393,393,32
+0-007,sala,chiostro possibile,0,342,342,342,342,32
+0-008,sala,cortile possibile,0,347,347,347,347,32
+0-009,sala,cortile possibile,0,291,291,291,291,32
+0-010,sala,cortile possibile,0,262,262,262,262,32
+0-011,sala,cortile possibile,0,258,258,258,258,32
+0-012,sala,cortile possibile,0,216,216,216,216,32
+0-013,sala,indeterminato,0,187,187,187,187,32
+0-014,sala,indeterminato,0,138,138,138,138,32
+0-015,sala,cappella possibile,0,169,169,169,169,32
+0-016,sala,indeterminato,0,159,159,159,159,32
+0-017,sala,indeterminato,0,118,118,118,118,32
+0-018,sala,indeterminato,0,132,132,132,132,32
+0-019,sala,indeterminato,0,107,102,107,102,32
+0-020,stanza,indeterminato,0,74,74,74,74,32
+0-021,stanza,indeterminato,0,89,89,85,85,32
+0-022,stanza,indeterminato,0,82,82,82,82,32
+0-023,stanza,cella possibile,0,79,0,77,77,16
+0-024,stanza,cella possibile,0,66,66,66,66,32
+0-025,stanza,cella possibile,0,56,56,56,56,32
+0-026,stanza,cappella possibile,0,53,53,53,53,32
+0-027,stanza,indeterminato,0,58,58,56,56,32
+0-028,corridoio,indeterminato,0,52,52,52,52,32
+0-029,stanza,indeterminato,0,53,53,53,53,32
+0-030,stanza,indeterminato,0,43,43,43,43,32
+0-031,stanza,indeterminato,0,50,50,50,50,32
+0-032,stanza,indeterminato,0,47,47,47,47,32
+0-033,stanza,indeterminato,0,40,0,40,40,16
+0-034,stanza,indeterminato,0,45,45,45,45,32
+0-035,corridoio,indeterminato,0,25,0,25,0,0
+0-036,corridoio,indeterminato,0,38,38,38,38,32
+0-037,corridoio,indeterminato,0,38,38,38,38,32
+0-038,corridoio,indeterminato,0,32,32,32,32,32
+0-039,corridoio,indeterminato,0,32,32,32,32,32
+0-040,stanza,indeterminato,0,26,26,28,28,32
+0-041,stanza,indeterminato,0,31,31,31,31,32
+0-042,stanza,indeterminato,0,24,24,24,24,32
+0-043,stanza,indeterminato,0,28,28,26,26,32
+0-044,stanza,indeterminato,0,28,28,28,28,32
+0-045,corridoio,indeterminato,0,19,19,19,19,32
+0-046,stanza,indeterminato,0,22,22,22,22,32
+0-047,corridoio,indeterminato,0,16,16,16,16,32
+0-048,stanza,indeterminato,0,26,26,26,26,32
+0-049,stanza,indeterminato,0,24,24,24,24,32
+0-050,stanza,indeterminato,0,27,27,27,27,32
+0-051,stanza,indeterminato,0,28,28,28,28,32
+0-052,stanza,indeterminato,0,23,23,23,23,32
+0-053,stanza,indeterminato,0,15,15,15,15,32
+0-054,stanza,indeterminato,0,14,14,14,14,32
+0-055,corridoio,indeterminato,1,18,0,18,0,0
+0-056,corridoio,indeterminato,1,13,0,13,0,0
+0-057,corridoio,indeterminato,1,13,0,13,0,0
+0-058,stanza,indeterminato,0,21,21,21,21,32
+0-059,stanza,indeterminato,0,19,19,19,19,32
+0-060,corridoio,indeterminato,1,11,0,11,0,0
+0-061,stanza,indeterminato,1,14,0,14,0,0
+0-062,stanza,indeterminato,0,11,11,11,11,32
+0-063,stanza,indeterminato,0,14,14,14,14,32
+0-064,corridoio,indeterminato,1,9,0,9,0,0
+0-065,stanza,indeterminato,0,12,12,12,12,32
+0-066,stanza,indeterminato,0,11,11,11,11,32
+0-067,stanza,indeterminato,1,10,0,10,0,0
+0-068,corridoio,indeterminato,1,7,0,7,0,0
+0-069,stanza,indeterminato,1,9,0,9,0,0
+0-070,stanza,indeterminato,0,9,9,9,9,32
+0-071,corridoio,indeterminato,1,0,0,0,0,0
+0-072,corridoio,indeterminato,1,7,0,7,0,0
+0-073,corridoio,indeterminato,1,6,0,6,0,0
+0-074,corridoio,indeterminato,1,6,0,6,0,0
+0-075,corridoio,indeterminato,1,6,0,6,0,0
+0-076,stanza,indeterminato,0,9,9,9,9,32
+0-077,corridoio,indeterminato,0,10,10,10,10,32
+0-078,corridoio,indeterminato,0,10,10,10,10,32
+0-079,corridoio,indeterminato,0,10,10,10,10,32
+0-080,corridoio,indeterminato,1,5,0,5,0,0
+0-081,corridoio,indeterminato,1,5,0,5,0,0
+0-082,stanza,indeterminato,1,6,0,6,0,0
+0-083,stanza,indeterminato,0,9,9,9,9,32
+0-084,stanza,indeterminato,1,6,0,6,0,0
+0-085,stanza,indeterminato,1,6,0,6,0,0
+0-086,stanza,indeterminato,1,6,0,6,0,0
+0-087,corridoio,indeterminato,1,5,0,5,0,0
+0-088,stanza,indeterminato,0,5,0,5,5,16
+0-089,corridoio,indeterminato,1,5,0,5,0,0
+0-090,stanza,indeterminato,1,6,0,6,0,0
+0-091,stanza,indeterminato,0,5,5,5,5,32
+0-092,corridoio,indeterminato,1,5,0,5,0,0
+0-093,stanza,indeterminato,0,8,8,8,8,32
+0-094,residuo,indeterminato,1,0,0,0,0,0
+0-095,residuo,indeterminato,0,6,6,6,6,32
+0-096,residuo,indeterminato,1,3,0,3,0,0
+0-097,residuo,indeterminato,1,3,0,3,0,0
+0-098,residuo,indeterminato,0,6,6,6,6,32
+0-099,residuo,zona letto,1,3,0,3,0,0
+0-100,residuo,indeterminato,1,3,0,3,0,0
+0-101,residuo,zona letto,1,3,0,3,0,0
+0-102,residuo,indeterminato,1,3,0,3,0,0
+0-103,residuo,indeterminato,1,3,0,3,0,0
+0-104,residuo,indeterminato,1,3,0,3,0,0
+0-105,residuo,indeterminato,1,3,0,3,0,0
+0-106,residuo,zona letto,1,3,0,3,0,0
+0-107,residuo,indeterminato,1,3,0,3,0,0
+0-108,residuo,indeterminato,1,0,0,0,0,0
+0-109,residuo,indeterminato,1,1,0,1,0,0
+0-110,residuo,indeterminato,1,1,0,1,0,0
+0-111,residuo,indeterminato,0,1,1,1,1,32
+0-112,residuo,indeterminato,1,0,0,0,0,0
+0-113,residuo,indeterminato,1,0,0,0,0,0
+0-114,residuo,indeterminato,1,0,0,0,0,0
+1-115,settore esteso,zona scriptorium,0,1110,1110,1110,1110,32
+1-116,sala,zona scriptorium,0,206,206,206,206,32
+1-117,sala,zona scriptorium,0,150,150,150,150,32
+1-118,sala,zona scriptorium,0,133,133,133,133,32
+1-119,sala,zona scriptorium,0,109,109,109,109,32
+1-120,stanza,zona scriptorium,0,108,108,108,108,32
+1-121,stanza,zona scriptorium,0,89,89,89,89,32
+1-122,stanza,zona scriptorium,0,79,79,79,79,32
+1-123,stanza,zona scriptorium,0,66,66,66,66,32
+1-124,stanza,zona scriptorium,1,0,0,0,0,0
+1-125,stanza,zona scriptorium,0,8,8,8,8,32
+1-126,stanza,zona scriptorium,0,50,50,50,50,32
+1-127,stanza,zona scriptorium,0,47,47,47,47,32
+1-128,stanza,zona scriptorium,1,0,0,0,0,0
+1-129,stanza,zona scriptorium,0,3,3,3,3,32
+1-130,corridoio,zona scriptorium,1,30,0,30,0,0
+1-131,stanza,zona scriptorium,0,33,33,33,33,32
+1-132,stanza,zona scriptorium,1,0,0,0,0,0
+1-133,corridoio,zona scriptorium,1,22,0,22,0,0
+1-134,corridoio,zona scriptorium,1,20,0,20,0,0
+1-135,stanza,zona scriptorium,0,25,25,25,25,32
+1-136,stanza,zona scriptorium,0,25,25,25,25,32
+1-137,corridoio,zona scriptorium,1,18,0,18,0,0
+1-138,stanza,zona scriptorium,0,20,20,20,20,32
+1-139,stanza,zona scriptorium,0,1,1,1,1,32
+1-140,stanza,zona scriptorium,1,14,0,14,0,0
+1-141,stanza,zona scriptorium,1,0,0,0,0,0
+1-142,stanza,zona scriptorium,1,13,0,13,0,0
+1-143,stanza,zona scriptorium,1,0,0,0,0,0
+1-144,corridoio,zona scriptorium,0,15,15,15,15,32
+1-145,stanza,zona scriptorium,1,12,0,12,0,0
+1-146,stanza,zona scriptorium,0,15,15,15,15,32
+1-147,stanza,zona scriptorium,0,11,11,11,11,32
+1-148,stanza,zona scriptorium,1,10,0,10,0,0
+1-149,stanza,zona scriptorium,1,10,0,10,0,0
+1-150,stanza,zona scriptorium,0,13,13,13,13,32
+1-151,stanza,zona scriptorium,0,10,10,10,10,32
+1-152,stanza,zona scriptorium,1,10,0,10,0,0
+1-153,stanza,zona scriptorium,1,10,0,10,0,0
+1-154,stanza,zona scriptorium,0,10,10,10,10,32
+1-155,stanza,zona scriptorium,1,10,0,10,0,0
+1-156,stanza,zona scriptorium,0,13,13,13,13,32
+1-157,stanza,zona scriptorium,1,0,0,0,0,0
+1-158,corridoio,zona scriptorium,1,0,0,0,0,0
+1-159,stanza,zona scriptorium,0,6,6,6,6,32
+1-160,stanza,zona scriptorium,1,6,0,6,0,0
+1-161,corridoio,zona scriptorium,1,5,0,5,0,0
+1-162,corridoio,zona scriptorium,1,0,0,0,0,0
+1-163,residuo,indeterminato,0,6,6,6,6,32
+2-164,settore esteso,zona biblioteca,0,1785,1785,1785,1785,32
+2-165,sala,zona biblioteca,0,107,107,107,107,32
+2-166,stanza,zona biblioteca,0,39,39,39,39,32
+2-167,stanza,zona biblioteca,0,34,34,34,34,32
+2-168,stanza,zona biblioteca,0,28,28,28,28,32
+2-169,corridoio,zona biblioteca,1,0,0,0,0,0
+2-170,stanza,zona biblioteca,0,21,21,21,21,32
+2-171,stanza,zona biblioteca,1,0,0,0,0,0
+2-172,corridoio,zona biblioteca,1,11,0,11,0,0
+2-173,stanza,zona biblioteca,1,15,0,15,0,0
+2-174,stanza,zona biblioteca,1,0,0,0,0,0
+2-175,corridoio,zona biblioteca,1,9,0,9,0,0
+2-176,stanza,zona biblioteca,1,10,0,10,0,0
+2-177,stanza,zona biblioteca,1,0,0,0,0,0
+2-178,stanza,zona biblioteca,1,0,0,0,0,0
+2-179,corridoio,zona biblioteca,0,7,7,7,7,32
+2-180,residuo,indeterminato,1,3,0,3,0,0
+2-181,residuo,indeterminato,1,0,0,0,0,0
+2-182,residuo,indeterminato,1,0,0,0,0,0
+2-183,residuo,indeterminato,1,1,0,1,0,0
+2-184,residuo,indeterminato,1,0,0,0,0,0
+2-185,residuo,indeterminato,1,0,0,0,0,0
+2-186,residuo,indeterminato,1,0,0,0,0,0

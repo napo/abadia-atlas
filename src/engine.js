@@ -1,0 +1,141 @@
+// The renderer is lazy. A detached WebGL surface is copied to the existing
+// 2D canvas so pointer interaction, door annotations and PNG export are shared.
+let gpu=null,threeActive=false,engRun=0,threeLib;
+function closeBenchmark(){
+ if(threeActive||!$('#engTest').disabled&&!gpu)return;
+ ++engRun;releaseEngine();$('#engTest').disabled=false;
+ $('#engResult').textContent='Ripeti la prova per attivare Three.js.'
+}
+function engineLabel(){
+ $('#engine').textContent=threeActive&&view===4?'Motore · Three.js':'Motore · Canvas';
+ $('#engine').hidden=view!==4;
+ $('#style').hidden=threeActive&&view===4
+}
+function releaseEngine(){
+ const old=gpu;gpu=null;threeActive=false;
+ if(old){old.clear();old.renderer.dispose();old.renderer.forceContextLoss()}
+ $('#engUse').disabled=true;engineLabel()
+}
+function engineError(message){
+ engRun++;releaseEngine();$('#engTest').disabled=false;
+ $('#engResult').textContent=message+' Canvas attivo.';
+ $('#engine').textContent='Canvas · verifica WebGL'
+}
+function selectEngine(on){
+ if(on&&(!gpu||$('#engUse').disabled))return;
+ engRun++;
+ if(!on){releaseEngine();$('#engResult').textContent='Canvas attivo. Ripeti la prova per usare Three.js.'}
+ else threeActive=true;
+ $('#engTest').disabled=false;engineLabel();$('#engDialog').close();render()
+}
+async function loadThree(){
+ if(threeLib)return threeLib;
+ const text=atob($('#threeCode').content.textContent.trim());
+ const bytes=Uint8Array.from(text,c=>c.charCodeAt(0));
+ const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+ try{return threeLib=await import(url)}finally{URL.revokeObjectURL(url)}
+}
+function makeEngine(T,surface,gl){
+ const renderer=new T.WebGLRenderer({canvas:surface,context:gl,alpha:true,antialias:true});
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.autoUpdate=false;
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,2200);
+ const sun=new T.DirectionalLight(0xffe6c6,2.25);
+ sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ sun.shadow.normalBias=.09;sun.shadow.bias=-.00015;
+ scene.add(sun,sun.target,new T.HemisphereLight(0xe4f2ff,0xd4b89b,1.7));
+ const meshes=[];let source=null;
+ function clear(){
+  for(const m of meshes){scene.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
+  meshes.length=0;source=null
+ }
+ function rebuildMesh(){
+  clear();
+  const buckets=new Map();
+  for(const t of tris){
+   const col=t[1];if(!buckets.has(col))buckets.set(col,[]);
+   buckets.get(col).push(t)
+  }
+  for(const [key,faces] of buckets){
+   const pos=new Float32Array(faces.length*9),tex=finishes[key],uv=tex?new Float32Array(faces.length*6):null;
+   let pi=0,ui=0;
+   for(const [,,p,q,r] of faces){
+    let project;
+    if(tex){
+     const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],i=r[0]-p[0],j=r[1]-p[1],k=r[2]-p[2];
+     project=projectUV(key,y*k-z*j,z*i-x*k,x*j-y*i)
+    }
+    for(const v of [p,r,q]){
+     pos[pi++]=v[0];pos[pi++]=-v[1];pos[pi++]=v[2];
+     if(tex){const [u,w]=project(v);uv[ui++]=u;uv[ui++]=w}
+    }
+   }
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.computeVertexNormals();
+   let map=null;
+   if(tex){
+    geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+    const pixels=new Uint8Array(128*128*4);
+    texture(key).pixels.forEach((v,i)=>pixels.set([v>>16,(v>>8)&255,v&255,255],i*4));
+    map=new T.DataTexture(pixels,128,128);map.wrapS=map.wrapT=T.RepeatWrapping;
+    map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=true;
+    map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true
+   }
+   const material=new T.MeshStandardMaterial({color:tex?0xffffff:parseInt(key,16),map,roughness:.92,side:T.DoubleSide});
+   material.shadowSide=T.DoubleSide;
+   const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
+  }
+  const extent=new T.Box3().setFromObject(scene),center=extent.getCenter(new T.Vector3()),radius=Math.max(8,extent.getSize(new T.Vector3()).length()*.53);
+  sun.target.position.copy(center);sun.position.copy(center).add(new T.Vector3(-.6,-.5,1).normalize().multiplyScalar(radius*2));
+  Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:.1,far:4*radius});sun.shadow.camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate=true;source=tris
+ }
+ function frame(angle,W,H){
+  if(gl.isContextLost())throw Error('context');
+  if(source!==tris)rebuildMesh();
+  const ratio=Math.min(1,Math.sqrt(1500000/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
+  if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false);
+  const s=zoom*Math.min(W/span,H/(span*.86)),A=Math.cos(angle),B=Math.sin(angle),C=Math.cos(b),D=Math.sin(b);
+  Object.assign(camera,{left:(-W/2-px)/s,right:(W/2-px)/s,top:(H/2+py)/s,bottom:(-H/2+py)/s});
+  camera.position.set(cx+1000*B*C,-cy-1000*A*C,cz+1000*D);
+  camera.up.set(-B*D,A*D,C);camera.lookAt(cx,-cy,cz);camera.updateProjectionMatrix();
+  renderer.render(scene,camera);return surface
+ }
+ return {renderer,frame,clear(){clear();sun.shadow.dispose()},gl}
+}
+async function benchEngine(){
+ const ticket=++engRun,report=$('#engResult'),use=$('#engUse');
+ const active=threeActive;
+ $('#engTest').disabled=true;use.disabled=true;report.textContent='Prova in corso sulla scena attuale…';
+ try{
+  if(!gpu){
+   const surface=document.createElement('canvas');
+   const gl=surface.getContext('webgl2',{alpha:true,antialias:true});
+   if(!gl)throw Error('webgl');
+   const T=await loadThree();
+   if(ticket!==engRun){gl.getExtension('WEBGL_lose_context')?.loseContext();return}
+   gpu=makeEngine(T,surface,gl);
+   surface.addEventListener('webglcontextlost',e=>{
+    if(gpu?.gl!==gl)return;e.preventDefault();engineError('Contesto WebGL perso.');render()
+   })
+  }
+  const gl=gpu.gl,W=canvas.clientWidth,H=canvas.clientHeight,probe=new Uint8Array(4);
+  if(!W||!H)throw Error('size');
+  const paint=i=>{
+   const surf=gpu.frame(a+.018*i,W,H);
+   gl.readPixels(surf.width>>1,surf.height>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,probe);
+   if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('render')
+  };
+  paint(0);
+  let cost=0,n=0;
+  while(n<20&&cost<1400){
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   if(ticket!==engRun)return;
+   const start=performance.now();paint(++n);cost+=performance.now()-start
+  }
+  const ms=cost/n;
+  report.textContent='WebGL 2 · '+gl.drawingBufferWidth+' × '+gl.drawingBufferHeight+' · '+tris.length.toLocaleString('it')+' triangoli · '+ms.toFixed(1)+' ms/fotogramma ('+n+' campioni). '+(ms<=33&&n>=8?'Consigliato Three.js.':ms<=55&&n>=8?'Three.js utilizzabile con possibili rallentamenti.':'Consigliato Canvas. Puoi provare Three.js comunque.');
+  use.disabled=false
+ }catch(e){if(ticket===engRun)engineError(e.message==='webgl'?'WebGL 2 non disponibile.':'Prova grafica non riuscita.')}
+ finally{if(ticket===engRun)$('#engTest').disabled=false;if(active)render()}
+}

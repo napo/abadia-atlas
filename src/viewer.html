@@ -1,48 +1,99 @@
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abadía Atlas · CPC · 3D</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10242e;color:#eff4ed;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;padding:15px 3%;background:#10242e}h1{font:30px Georgia;margin:0}small,label{font:12px system-ui;color:#a6cbc7;letter-spacing:1px}button,select{background:#23434f;color:white;border:1px solid #41606a;border-radius:6px;padding:9px;font:14px system-ui;cursor:pointer;max-width:100%}button:hover,.on{background:#efbf81;color:#142a30}main{display:grid;grid-template-columns:1fr 326px;height:calc(100dvh - 76px);min-height:530px}section{display:flex;flex-direction:column;min-width:0;background:radial-gradient(#294754,#091a23)}aside{background:#17323d;padding:18px;overflow:auto}canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}article{position:relative;flex:1;min-height:320px}section .row,footer{padding:10px 18px;font-size:13px;color:#c3d6da}aside select{width:100%;margin:5px 0 12px}a{color:#f3c887}p{line-height:1.55;font-size:14px}h2{font:24px Georgia;color:#f6cb90;margin:10px 0}hr{border:0;border-top:1px solid #42606a;margin:15px 0}iframe{width:100%;height:calc(100dvh - 80px);border:0}[hidden]{display:none!important}svg{width:100%;height:130px;background:#102732;border-radius:6px}#msg{color:#b4d7d0} @media(max-width:760px){main{display:block;height:auto}section{min-height:55vh}header{gap:12px}aside{overflow:visible}h1{font-size:25px}}
+@@UX@@
 </style>
-<header><h1>Abadía Atlas　<small>AMSTRAD CPC</small></h1><nav><button id="overview" onclick="mode(0)">Abbazia</button><button id="room" onclick="mode(1)">Schermata 3D</button><button id="catalog" onclick="mode(2)">82 tipi</button><button id="hall" onclick="mode(3)">Ingresso</button><button onclick="mode(4)">Modello globale</button></nav></header>
+<body class="explore">
+@@ENGINEPANEL@@
+<header><h1>Abadía Atlas<small>LA ABADÍA DEL CRIMEN</small></h1>
+<div class="workSwitch" role="group" aria-label="Modalità">
+<button id="exploreTab" aria-pressed="true" onclick="workspace(false)">Esplora</button>
+<button id="labTab" aria-pressed="false" onclick="workspace(true)">Laboratorio</button></div>
+<nav aria-label="Esplora l’abbazia"><button data-mode="4" onclick="mode(4)">Modello 3D</button><button data-mode="0" onclick="mode(0)">Mappa</button><button data-mode="5" onclick="mode(5)">Ambienti</button><button data-mode="1" onclick="mode(1)">Stanze</button><button data-mode="3" onclick="mode(3)">Ingresso</button><button class="labOnly" data-mode="2" onclick="mode(2)">82 blocchi</button></nav>
+<button id="doorButton" aria-controls="doorPanel" aria-expanded="false" onclick="panel($('#doorPanel').hidden)">Porte · <span id="doorTotal">0 / 5</span> ▾</button></header>
+@@LIBDIALOG@@
+<div id="doorPanel" hidden><div class="row"><strong>Porte del piano terra</strong><button onclick="panel(false)" style="margin-left:auto">Chiudi ×</button></div>
+<p>Seleziona un’anta per aprirla. Blu indica aperta, rosso chiusa. Le ultime due restano aperte. P1 è fuori dalla griglia rilevata, vicino alla schermata 56.</p>
+<div id="doorSet"></div><div class="chips"><button onclick="changeDoors(0)">Stato iniziale</button><button onclick="changeDoors(31)">Apri tutte</button></div>
+<label><input id="showDoors" type="checkbox" checked onchange="changeDoors(doorBits)">Mostra ante nelle viste spaziali</label></div>
 <iframe hidden title="Tre piani"></iframe>
-<main><section><div class="row"><select id="style" aria-label="Rendering" onchange="render()"><option>Pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button onclick="reset()">Ripristina</button><button onclick="zoom*=1.22;render()">+</button><button onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
+<main><section><div class="row"><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><select id="style" aria-label="Rendering" onchange="render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
 <article><canvas></canvas></article><footer>Trascina per ruotare · Rotella per lo zoom · Maiusc + trascina per spostare<p id="msg"></p></footer></section>
-<aside><small>93 SCHERMATE　/　2.493 BLOCCHI</small><h2 id="heading"></h2>
+<aside><h2 id="heading"></h2>
+<div id="entranceHelp" hidden><p>Studio dell’ingresso tra le schermate 23, 22 e 21. Trascina il modello per osservarlo da un altro lato.</p><div class="chips"><button onclick="jumpRoom(23)">Stanza 23</button><button onclick="jumpRoom(22)">Stanza 22</button><button onclick="jumpRoom(21)">Stanza 21</button></div><button onclick="mode(4);goExtent(5)">Ingresso nel modello completo</button></div>
+<div class="labOnly" id="labGuide" hidden><div class="labCard"><strong>Strumenti di analisi</strong><p>Confronta le superfici nelle stanze o isola un elemento del catalogo. In Ambienti puoi scaricare i dati geografici.</p><button onclick="mode(1)">Analizza stanza</button> <button onclick="mode(2)">Catalogo</button></div></div>
 <div id="globalPanel" hidden>
-<label>VISTA GLOBALE<select id="extent" onchange="globalModel(true)"><option>Esploso</option><option>Tre piani in quota</option><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option><option>Ingresso · 23 → 21</option><option>Scala A · 10 → 69</option><option>Scala B · 12 → 63</option><option>Scala C · 6 → 78</option><option>Scala D · 73 → 100</option><option>Finestre · dettaglio</option><option>Porticato · dettaglio</option><option>Porta · dettaglio</option></select></label>
-<label>Separazione aggiuntiva <output id="spacingText"></output><input id="spacing" type="range" min="0" max="60" value="34" onchange="globalModel(true)"></label>
-<p><label><input id="gwall" type="checkbox" checked onchange="globalModel(false)">Muri</label> <label><input id="gprops" type="checkbox" checked onchange="globalModel(false)">Oggetti</label></p>
-<label><input id="facades" type="checkbox" checked onchange="globalModel(false)">Pareti con aperture ipotizzate</label>
-<label><input id="optimized" type="checkbox" checked onchange="globalModel(false)">Ottimizzazione inversa</label>
-<label><input id="gmarks" type="checkbox" checked onchange="globalModel(false)">Controlli sui raccordi</label>
-<p id="gstats"></p><button onclick="obj()">Esporta vista OBJ</button>
-<p>Per controllare una scala scegli A–D e spegni i muri. Le quote coincidono sui due piani. La percorribilità nel gioco resta da verificare.</p>
-<p>L’OBJ include i colori diagnostici come superfici senza materiale. Disattiva i controlli e scegli Tre piani in quota per esportare la geometria assemblata.</p></div>
-<div id="parts"><label>TELECAMERA<select id="camera" onchange="reset()"><option>Libera</option><option>CPC · ancoraggio del motore</option><option>Precedente · confronto</option></select></label>
+@@UNITYHTML@@
+<div class="chips"><button class="primary" onclick="mazeOpen()">Labirinto</button><button onclick="libOpen()">Biblioteca · Eco e gioco</button><button onclick="ecoRoof(2)">Tetti ripidi</button><button onclick="ecoRoof(1)">Falde basse</button></div>
+<button class="primary" id="outsideBtn" onclick="goExtent(21)">Esterno · abbazia completa</button>
+<div id="exteriorPanel" hidden>
+<strong>Abbazia dall’esterno</strong>
+<label>Edificio · confronto<select id="ecoVersion" onchange="$('#pitch').checked=true;globalModel(false)">
+<option>Atlas · prima ipotesi</option><option>Eco · falde basse</option><option selected>Eco · tetti ripidi</option></select></label>
+<div class="chips"><button onclick="facadeView(2)">Inquadra l’Edificio</button><button onclick="facadeView(2);a=0;b=Math.PI/2;render()">Dall’alto</button></div>
+<details><summary>Gioco, romanzo e ipotesi</summary>
+<p><b>Gioco</b> · La biblioteca occupa 16 schermate su una griglia 5 × 5. Attiva la griglia per confrontare gli ingombri. Una schermata può comprendere più ambienti.</p>
+<p><b>Romanzo</b> · U. Eco, <i>Il nome della rosa</i>, Primo giorno, Prima. Corpo ottagonale, tre file di finestre e quattro torrioni a sette lati, di cui cinque sporgenti. Le varianti Eco applicano questi indizi solo all’Edificio.</p>
+<p><b>Ipotesi</b> · Proporzioni, orientamento, altezze, materiali e profilo dei tetti. Cambia variante a camera ferma per valutare la differenza. Le stanze interne restano quelle dell’Atlas.</p></details>
+<p>Studio ipotetico basato sulla griglia dei tre piani. Facciate, coperture e paesaggio sono interpretazioni.</p>
+<div class="chips"><button onclick="facadeView(0)">Panorama</button><button onclick="facadeView(1)">Portale</button><button onclick="facadeView(2)">Biblioteca</button><button onclick="facadeView(3)">Chiostro</button><button onclick="facadeView(4)">Pianta</button><button onclick="facadeView(5)">Retro</button></div>
+<p><label><input id="pitch" type="checkbox" checked onchange="globalModel(false)"> Tetti</label>
+<label><input id="land" type="checkbox" checked onchange="globalModel(false)"> Paesaggio</label>
+<label><input id="footprint" type="checkbox" onchange="globalModel(false);if(this.checked)facadeView(4)"> Griglia dei piani sovrapposta</label></p>
+<strong>Passa agli interni</strong>
+<div class="chips"><button onclick="goExtent(5)">Ingresso</button><button onclick="goExtent(1)">Tre piani</button><button onclick="goExtent(0)">Esploso</button></div>
+<p>Le aperture in facciata sono decorative. Per esplorare le porte e i percorsi seleziona Tre piani.</p>
+</div><div id="indoorPanel">
+<div class="exploreOnly destinations"><strong>Dove vuoi andare?</strong>
+<div class="chips"><button onclick="mode(3)">Ingresso</button><button onclick="goExtent(2)">Piano terra</button><button onclick="goExtent(3)">Scriptorium</button><button onclick="goExtent(4)">Biblioteca</button></div></div>
+<label>Inquadratura<select id="extent" onchange="globalModel(true)"><option>Esploso</option><option>Tre piani in quota</option><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option><option>Ingresso · 23 → 21</option><option>Scala A · 10 → 69</option><option>Scala B · 12 → 63</option><option>Scala C · 6 → 78</option><option>Scala D · 73 → 100</option><option>Finestre · dettaglio</option><option>Porticato · dettaglio</option><option>Vano con architrave</option><option>Campata · dettaglio</option></select></label>
+<button hidden id="quickDoor" onclick="changeDoors(doorBits^(1<<($('#extent').selectedIndex-14)))"></button>
+<div class="chips"><button onclick="goExtent(0)">Esploso</button><button onclick="goExtent(1)">Assemblato</button><button class="labOnly" onclick="goExtent(5)">Ingresso</button><button onclick="goExtent(10)">Finestre</button><button onclick="goExtent(11)">Porticato</button><button onclick="goExtent(13)">Volte</button></div>
+<p><label><input id="gwall" type="checkbox" checked onchange="globalModel(false)">Muri</label> <label><input id="gprops" type="checkbox" checked onchange="globalModel(false)">Oggetti</label></p><label class="labOnly"><input id="evidence" type="checkbox" checked onchange="globalModel(false)">Superfici per schermata</label>
+<label>Coperture ipotetiche<select id="roof" onchange="globalModel(false)"><option>Nessuna</option><option>Volte a botte</option><option>Volte e tetti</option></select></label><label id="separation">Distanza tra i piani <output id="spacingText"></output><input id="spacing" type="range" min="0" max="60" value="34" onchange="globalModel(true)"></label><details id="routePanel"><summary>Trova un percorso</summary>
+<div class="exploreOnly"><p>Parti dall’ingresso e scegli una meta. Puoi anche selezionarla in <button class="inline" onclick="mode(5)">Ambienti</button>.</p>
+<div class="chips"><button onclick="journey('1-115')">Scriptorium</button><button onclick="journey('2-164')">Biblioteca</button><button onclick="journey('0-023')">Cella ipotizzata · P2</button></div></div>
+<label>Partenza<select id="origin" onchange="clearRoute()"></select></label>
+<label>Arrivo<select id="destination" onchange="clearRoute()"></select></label>
+
+<div class="labOnly"><button onclick="setDoors(false)">Porte iniziali</button> <button onclick="setDoors(true)">Tutte aperte</button></div>
+<p><button class="primary" onclick="findRoute()">Calcola percorso</button> <button onclick="clearRoute()">Cancella</button> <button class="labOnly" id="saveRoute" disabled onclick="saveRoute()">GeoJSON</button></p>
+<b id="routeStatus" aria-live="polite"></b>
+<p>Verde partenza · corallo arrivo · giallo percorso. Ante blu aperte, rosse chiuse. Calcolo statico tra le celle più vicine per numero di passi. La vista libera il percorso da muri e oggetti.</p>
+</details>
+<details class="labOnly"><summary>Geometria e controlli</summary><label><input id="facades" type="checkbox" checked onchange="globalModel(false)">Pareti con aperture ipotizzate</label><label><input id="optimized" type="checkbox" checked onchange="globalModel(false)">Ottimizzazione inversa</label><label><input id="gmarks" type="checkbox" checked onchange="globalModel(false)">Controlli sui raccordi</label><label><input id="carved" type="checkbox" checked onchange="globalModel(false)"> Capitelli e fusti scanalati</label><label><input id="ao" type="checkbox" checked onchange="render()"> Ombre ambientali</label></details>
+</div><details class="labOnly"><summary>Scarica modello</summary><button onclick="exportGLB()">GLB con materiali</button> <button onclick="obj()">OBJ</button><p>Esporta la vista corrente. Per i piani in quota scegli Assemblato.</p></details>
+<p class="labOnly" id="gstats"></p><div class="exploreOnly callout">Cerchi le misure o i file 3D? <button class="inline" onclick="workspace(true)">Apri Laboratorio</button></div></div>
+<div id="selectors"><div class="row"><button aria-label="Precedente" onclick="step(-1)">←</button><button aria-label="Successiva" onclick="step(1)">→</button><a id="link" target="_blank">Vista CPC ↗</a></div>
+<p></p><label for="rooms">Numero schermata</label><select id="rooms" onchange="choose(+this.value)"></select>
+<div class="labOnly"><label for="types">Tipo di blocco</label><select id="types" onchange="pick(+this.value)"></select>
+<label for="instances">Occorrenza</label><select id="instances" onchange="selectOne(+this.value)"></select></div>
+</div><div id="parts"><button onclick="focusRoom()" class="primary">Inquadra nel modello 3D</button>
+<div class="labOnly"><details><summary>Confronto del pavimento</summary><p id="floorReport"></p></details><label>Telecamera<select id="camera" onchange="reset()"><option>Libera</option><option>CPC · ancoraggio del motore</option><option>Precedente · confronto</option></select></label>
 <label><input id="tilegrid" type="checkbox" onchange="render()">Griglia 16 × 20</label>
-<p id="readout"></p><label><input id="projectOne" type="checkbox" onchange="rebuild()">Isola ipotesi calibrata</label><p></p><label>RIPROIEZIONE · SCHERMATA / ORDINE<select id="results" onchange="inspectFit(this.value)"></select></label><label>DETTAGLI IN SCENA<select id="method" onchange="rebuild()"><option>Solo candidate</option><option>Metodo precedente</option><option>Solo selezione · sperimentale</option></select></label>
-<label for="area">ESTENSIONE DEL MODELLO</label>
+<p id="readout"></p><details><summary>Verifica della proiezione</summary><label><input id="projectOne" type="checkbox" onchange="rebuild()">Isola ipotesi calibrata</label><p></p><label>RIPROIEZIONE · SCHERMATA / ORDINE<select id="results" onchange="inspectFit(this.value)"></select></label><label>DETTAGLI IN SCENA<select id="method" onchange="rebuild()"><option>Solo candidate</option><option>Metodo precedente</option><option>Solo selezione · sperimentale</option></select></label>
+</details></div><label for="area">Area visibile</label>
 <select id="area" onchange="rebuild();reset()"><option>Schermata singola</option><option>Schermate vicine · 3 × 3</option><option>Piano intero</option></select>
-<div class="row"><label><input id="detail" type="checkbox" checked onchange="rebuild()">Architettura</label>
+<div class="labOnly"><div class="row"><label><input id="detail" type="checkbox" checked onchange="rebuild()">Architettura</label>
 <label><input id="columns" type="checkbox" checked onchange="rebuild()">Colonne</label>
 <label><input id="rails" type="checkbox" checked onchange="rebuild()">Parapetti</label>
 <label><input id="arches" type="checkbox" onchange="rebuild()">Archi ipotetici</label></div>
 <label><input id="decor" type="checkbox" checked onchange="rebuild()">Dettagli stimati dai blocchi</label><p><label>Altezza muri <output id="value">5</output> <input type="range" min="2" max="9" value="5" id="height" onchange="rebuild()"></label></p>
 <button onclick="obj()">Esporta OBJ</button>
-<p id="stats"></p><hr></div><div id="selectors"><div class="row"><button onclick="step(-1)">←</button><button onclick="step(1)">→</button><a id="link" target="_blank">Vista CPC ↗</a></div>
-<p></p><label for="rooms">SCHERMATA</label><select id="rooms" onchange="choose(+this.value)"></select>
-<label for="types">TIPO DI BLOCCO</label><select id="types" onchange="pick(+this.value)"></select>
-<label for="instances">OCCORRENZA</label><select id="instances" onchange="selectOne(+this.value)"></select>
-<div id="model"><button onclick="showPlaced()">Proietta nella schermata</button><p></p><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Calibrato per tipo</option><option>Prototipo iniziale</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><div id="info"></div><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
-<p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
-<a href="https://github.com/ibaca/la-abadia-del-crimen" target="_blank">Motore Java ↗</a></aside></main>
+<p id="stats"></p><hr></div></div><div id="roomHelp" class="exploreOnly" hidden><button onclick="laboratory(1)">Analizza questa stanza</button></div><div id="inspect" class="labOnly"><div id="model"><button onclick="showPlaced()">Proietta nella schermata</button><p></p><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Calibrato per tipo</option><option>Prototipo iniziale</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><details><summary>Misure del blocco</summary><div id="info"></div></details><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
+<details class="labOnly"><summary>Metodo e fonti</summary><p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
+<a href="https://github.com/ibaca/la-abadia-del-crimen" target="_blank">Motore Java ↗</a></details></aside></main>
 <script>
 const $=s=>document.querySelector(s),data=@@INSTANCES@@,[rooms,maps]=@@MAPS@@,entrance=@@ENTRANCE@@,canvas=$('canvas'),ctx=canvas.getContext('2d');
 const types=[...new Set(data.map(r=>r[0]))].sort((a,b)=>a-b),list=rooms.map(r=>r[3]).sort((a,b)=>a-b),planes=['Piano terra','Scriptorium','Biblioteca'];
 let view=1,id=23,index=data.findIndex(r=>r[1]===23&&r[0]===9),tris=[],a,b,zoom,req=false,drag,px,py,cx,cy,cz,span;
 const opt=(v,s)=>'<option value="'+v+'">'+s+'</option>';
 $('#rooms').innerHTML=list.map(n=>opt(n,n+' · '+planes[rooms.find(r=>r[3]===n)[0]])).join('');
-function mode(m){view=m;document.querySelectorAll('nav button').forEach((el,i)=>el.className=i===m?'on':'');$('iframe').hidden=m!==0;$('main').hidden=!m;if(!m){if(!$('iframe').srcdoc)$('iframe').srcdoc=@@OVERVIEW@@;return}update()}
-window.addEventListener('message',e=>{if(e.source===$('iframe').contentWindow&&list.includes(e.data)){view=1;choose(e.data);mode(1)}})
+@@WORKSPACE@@
+function panel(open){$('#doorPanel').hidden=!open;$('#doorButton').setAttribute?.('aria-expanded',String(open))}
+function goExtent(i){$('#extent').selectedIndex=i;if(i===13){$('#roof').selectedIndex=1;$('#gwall').checked=true}globalModel(true)}
+function mode(m){if(m===2&&!inLab)workspace(true);showTools(m);panel(false);$('aside').scrollTop=0;view=m;engineLabel();document.querySelectorAll('nav button').forEach((el,i)=>{const current=Number(el.dataset.mode)===m;el.classList.toggle('on',current);el.setAttribute('aria-pressed',String(current))});$('iframe').hidden=m!==0&&m!==5;$('main').hidden=!m||m===5;if(!m||m===5){$('iframe').srcdoc=m===5?@@SPACES@@:@@OVERVIEW@@;return}update()}
+window.addEventListener('message',e=>{if(e.source!==$('iframe').contentWindow)return;if(list.includes(e.data))jumpRoom(e.data);else if(view===5&&typeof e.data?.journey==='string')journey(e.data.journey)})
 function step(d){choose(list[(list.indexOf(id)+d+list.length)%list.length])}
 function choose(n){id=n;let i=data.findIndex(r=>r[1]===n&&r[0]===data[index][0]);if(i<0)i=data.findIndex(r=>r[1]===n&&[9,10].includes(r[0]));index=i>=0?i:data.findIndex(r=>r[1]===n);update()}
 function pick(t){let i=data.findIndex(r=>r[0]===t&&r[1]===id);selectOne(i<0?data.findIndex(r=>r[0]===t):i)}
@@ -59,11 +110,18 @@ let point=(i,d)=>[x+r*Math.cos(i*Math.PI/6),y+r*Math.sin(i*Math.PI/6),z+d];for(l
 const labels=@@LABELS@@;
 @@COMPARE@@
 @@GEOMETRY_UI@@
+@@CRAFT@@
 @@GLOBAL@@
+@@SURFACE@@
+@@EXTERIOR@@
+@@UNITYJS@@
+@@ENGINEJS@@
+@@LIBJS@@
 let coarse=[];const lookup=maps.map(m=>new Map(m.map(([x,y,h])=>[x+256*y,h])));
 function rebuild(){
+ doorPins=[];
  const [f,rx,ry]=rooms.find(r=>r[3]===id),area=$('#area').selectedIndex;
- let cfg={height:Number($('#height').value)};
+ let cfg={floorMap:(x,y)=>patternMap[f].get(tileKey(x,y)),height:Number($('#height').value)};
  for(let key of ['detail','columns','rails','arches','decor'])cfg[key]=$('#'+key).checked;
  $('#value').textContent=cfg.height;
  const selected=rooms.filter(([p,x,y])=>p===f&&(area===2||Math.max(Math.abs(x-rx),Math.abs(y-ry))<=area));
@@ -72,6 +130,8 @@ function rebuild(){
  const parts=architecture({box,quad,column},cfg);
  for(let room of selected)parts.build(room,lookup[f],data.filter(i=>i[1]===room[3]),(room[1]-rx)*16,(room[2]-ry)*16);
  const one=$('#projectOne').checked;
+ if(f===0&&!one)drawDoors((x,y)=>selected.some(([,u,v])=>x>=16*u-3&&x<16*u+19&&y>=16*v-3&&y<16*v+19),rx*16,ry*16);
+ if(cfg.decor&&cfg.detail&&!one)addEdges(f,0,(x,y)=>selected.some(([,u,v])=>u===(x>>4)&&v===(y>>4)),rx*16,ry*16,false,true);
  if(one)cfg.columns=false;
  const estimates=!one&&cfg.detail&&$('#decor').checked?fitted(selected,rx,ry):null;
  if(one)geometricModel(data[index],true);
@@ -106,8 +166,8 @@ function obj(){
  let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/plain'}));el.download=view===4?'Atlas-global-'+$('#extent').selectedIndex+'.obj':'Atlas-'+(view===2?'tipo-'+data[index][0]+'-':'')+id+'-'+$('#area').selectedIndex+'.obj';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000);
 }
 function update(){
- $('#globalPanel').hidden=view!==4;
- if(view===4){$('#heading').textContent='Modello globale';for(let key of ['#parts','#selectors','#model'])$(key).hidden=true;$('#note').textContent='Scala verticale × 0,6. I muri sono ricavati dagli ostacoli. Nessun passaggio viene aperto automaticamente.';globalModel(true);return}
+ $('#inspect').hidden=view!==1&&view!==2;$('#globalPanel').hidden=view!==4;
+ if(view===4){$('#heading').textContent='Modello 3D';for(let key of ['#parts','#selectors','#model'])$(key).hidden=true;$('#note').textContent='Scala verticale × 0,6. I muri sono ricavati dagli ostacoli. Le ante del motore sono distinte dai vani ricostruiti.';globalModel(true);return}
   $('#parts').hidden=view!==1;$('#model').hidden=view!==2;
 let [t,n,f,o,c,x,y,p,q,h,count,cells]=data[index],same=data.filter(r=>r[0]===t),local=data.filter(r=>r[1]===n),col=t===9||t===10;
 $('#selectors').hidden=view===3;$('#rooms').value=n;$('#link').href='https://visor.abadiadelcrimenextensum.com/#room='+n+'&floor='+f+'&tileset=0&map=0';
@@ -117,6 +177,8 @@ $('#heading').textContent=view===1?'Schermata '+n:view===2?'Tipo '+t:'23 → 22 
 $('#switcher').textContent=view===1?'Isola il blocco 3D':'Apri la schermata 3D';
 let xx=cells.map(r=>r[0]),yy=cells.map(r=>r[1]),X=Math.min(...xx),Y=Math.min(...yy),w=Math.max(...xx)-X+1,d=Math.max(...yy)-Y+1;
 $('#info').innerHTML='<p>'+same.length+' istanze in '+new Set(same.map(r=>r[1])).size+' schermate<br>Camera '+c+' · quota grafica '+(h??'assente')+'<br>Origine ('+x+', '+y+') · parametri '+p+' / '+q+'</p><svg viewBox="'+[X-1,Y-1,w+2,d+2].join(' ')+'">'+cells.map(([i,j])=>'<rect x="'+i+'" y="'+j+'" width=".94" height=".94" fill="#83d4c3"/>').join('')+'<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".29" fill="#f49653"/></svg><p>'+w+' × '+d+' celle · '+cells.length+' posizioni · '+count+' disegni. Punto arancio = origine.</p>';
+const [original,projected,overlap,priorHits,hits]=spatial.floorCheck[n];
+$('#floorReport').textContent=overlap?'Motivo concorde su '+hits.toLocaleString('it')+' di '+overlap.toLocaleString('it')+' pixel comuni ('+percent(hits/overlap)+'). Copertura del riferimento '+percent(overlap/original)+'. Confronto della sola superficie, senza occlusioni.':'Nessun campione sovrapposto.';
 $('#results').value=n+'-'+o;
 $('#info').innerHTML=(view===2?'':overlay(data[index]))+geometryInfo(data[index])+$('#info').innerHTML;
 $('#note').textContent=view===3?'Ingresso interpretato manualmente.':labels[t][2]+' · Confidenza '+({A:'alta',M:'media',B:'bassa'})[labels[t][1]]+' sul riconoscimento visivo. Posizione e misure restano ipotesi.';
@@ -132,7 +194,7 @@ else{
  $('#parts').hidden=false;
  rebuild()}
  reset()}
-function reset(){a=view===3?.86:view===2?.35:-.52;b=view===2?.32:.72;px=py=0;zoom=1;render()}
+function reset(){if(united()){unityView(0);return}if(outside()){facadeView();return}a=view===3?.86:view===2?.35:-.52;b=view===2?.32:.72;px=py=0;zoom=1;render()}
 function save(){let el=document.createElement('a');el.download='Atlas-'+view+'-'+id+'-'+index+'.png';el.href=canvas.toDataURL();el.click()}
 function render(){if(!req){req=true;requestAnimationFrame(draw)}}
 function draw(){
@@ -146,11 +208,21 @@ function proj([x,y,z]){
   return [x0+(u-(locked===2?8:0))*unit,y0+(v-(locked===2?4:0))*unit,P+Q+z/.6]
  }
  x-=cx;y-=cy;z-=cz;return [W/2+px+s*(x*A-y*B),H/2+py+s*((x*B+y*A)*D-z*C),(x*B+y*A)*C+z*D]}
+if(threeActive&&view===4&&W&&H){
+ try{ctx.drawImage(gpu.frame(a,W,H),0,0,W,H);doorOverlay(proj);return}
+ catch(e){engineError('Rendering interrotto.')}
+}
 let style=$("#style").selectedIndex;for(let [l,col,p,q,r] of (drag&&(view===1||view===4)&&coarse.length?coarse:tris)){
  
  let [x,y,z]=proj(p),[u,v,w]=proj(q),[i,j,k]=proj(r),det=(u-x)*(j-y)-(i-x)*(v-y);
  if(Math.abs(det)<.001)continue;
  let [m,n,o]=q.map((d,h)=>d-p[h]),[e,f,g]=r.map((d,h)=>d-p[h]),X=n*g-o*f,Y=o*e-m*g,Z=m*f-n*e,L=.45+.55*Math.abs((X*-.45+Y*.35+Z*.82)/Math.hypot(X,Y,Z)),rgb=parseInt(col,16);
+ const mat=style===4&&finishes[col]?texture(col):null;
+ let uv0,du,dv;
+ if(mat){
+  const uv=projectUV(col,X,Y,Z);
+  uv0=uv(p);du=uv(q).map((v,j)=>v-uv0[j]);dv=uv(r).map((v,j)=>v-uv0[j])
+ }
  if(style===1)rgb=0xeee7d9;
  if(style===2){rgb=rgb>>16>180?(Z===0?0xe5721c:0xffe6a3):0x159d9e;L=Math.round(L*4)/4}
  if(style===3){let frac=Math.min(1,Math.max(0,((p[2]+q[2]+r[2])/3-cz)/span*2+.5));rgb=(Math.floor(40+215*frac)<<16)+(178<<8)+Math.floor(220-150*frac)}
@@ -159,9 +231,15 @@ let style=$("#style").selectedIndex;for(let [l,col,p,q,r] of (drag&&(view===1||v
  let U=((t-x)*(j-y)-(i-x)*(h-y))/det,V=((u-x)*(h-y)-(t-x)*(v-y))/det;
  if(U<-.00001||V<-.00001||U+V>1.00001)continue;
  let idx=h*W+t,d=z+U*(w-z)+V*(k-z);if(dep[idx]>d)continue;dep[idx]=d;idx*=4;
+ if(mat){
+  const a=(uv0[0]+U*du[0]+V*dv[0])*128,b=(uv0[1]+U*du[1]+V*dv[1])*128;
+  rgb=mat.pixels[(Math.floor(a)&127)+128*(Math.floor(b)&127)];
+  if(s<24||drag)rgb=mat.avg
+ }
  pix[idx]=(rgb>>16)*L;pix[idx+1]=((rgb>>8)&255)*L;pix[idx+2]=(rgb&255)*L;pix[idx+3]=255
  }}
-ctx.putImageData(im,0,0);
+if(style===4&&!drag&&$('#ao').checked)occlude(pix,dep,W,H,s);
+ctx.putImageData(im,0,0);if(!locked)doorOverlay(proj);
 if(locked){
  const w=256*unit,h=160*unit;
  ctx.clearRect(0,0,W,y0);ctx.clearRect(0,y0+h,W,H);
@@ -176,5 +254,8 @@ if(locked){
 }
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,a,b,px,py]};
 canvas.onpointermove=e=>{if(drag){if(e.shiftKey||(view===1&&$('#camera').selectedIndex)){px=drag[4]+e.clientX-drag[0];py=drag[5]+e.clientY-drag[1];render();return}a=drag[2]+(e.clientX-drag[0])*.009;b=Math.min(Math.PI/2,Math.max(.05,drag[3]+(e.clientY-drag[1])*.007));render()}};
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;render()};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render()};window.onresize=render;mode(4)
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;render()};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render()};window.onresize=render;
+window.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
+window.addEventListener('pointerdown',e=>{if(!e.target.closest('#doorPanel,#doorButton'))panel(false)});
+mode(4)
 </script></html>

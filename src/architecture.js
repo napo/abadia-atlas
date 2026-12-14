@@ -83,7 +83,7 @@ function architecture({box,quad,column},cfg){
    if(h>=14){
     z=cfg.height+Math.max(0,...adj.filter(v=>v<14).map(v=>v*.6));
     wall(X,Y,z);
-   }else floor(X,Y,z,f,pattern(x+.5,y+.5,h));
+   }else floor(X,Y,z,f,cfg.decor&&cfg.floorMap?cfg.floorMap(baseX+x,baseY+y):pattern(x+.5,y+.5,h));
    dirs.forEach(([dx,dy],i)=>{
     let v=adj[i];
     if(h>=14&&v<14)edge(X,Y,dx,dy,z,v*.6,'wall');

@@ -1,0 +1,7 @@
+<g id="mazeMap" pointer-events="none" style="display:none" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="mazeCross" stroke="#9ffbfe" stroke-width=".44"/>
+<polyline id="mazeLine" stroke="#ff8569" stroke-width=".72"/>
+<path id="mazeGate" d="M32 96V112" stroke="#ffcf50" stroke-width=".94"/>
+<circle id="mazeDot" r="1.15" fill="#ff8569" stroke="#fff" stroke-width=".3"/>
+<circle cx="95.5" cy="38.5" r=".9" fill="#fff"/>
+</g>

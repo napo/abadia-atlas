@@ -1,0 +1,15 @@
+<button class="primary" onclick="unityOpen()">Abbazia unificata · sezioni 3D</button>
+<div id="unityPanel" hidden>
+<label>Livello visibile<select id="uLevel" onchange="globalModel(false)">
+<option>Complesso con tetti</option><option>Biblioteca a cielo aperto</option><option>Scriptorium</option><option>Piano terra</option></select></label>
+<div class="chips"><button onclick="unityView(0)">Panorama</button><button onclick="unityView(1)">Edificio</button><button onclick="unityView(2)">Dall’alto</button></div>
+<label>Copertura dell’Edificio<select id="uRoof" onchange="$('#uLevel').selectedIndex=0;$('#uSkin').checked=true;globalModel(false)"><option>Ripida</option><option>Bassa</option></select></label>
+<label><input type="checkbox" checked id="uSkin" onchange="globalModel(false)"> Involucro esterno</label>
+<label><input type="checkbox" checked id="uJoin" onchange="globalModel(false)"> Raccordi ipotetici su griglia</label>
+<label>Traccia in biblioteca<select id="uPath" onchange="globalModel(false)"><option>Nessuna</option><option>Scale → 114 · specchio</option><option>Scale → 115 · ipotesi</option></select></label>
+<div class="chips"><button onclick="unityOpen(1,114);unityView(3)">Specchio</button><button onclick="unityOpen(1,114);unityView(4)">Scala</button></div>
+<label>Sezione verticale<select id="uAxis" onchange="globalModel(false)"><option>Intera</option><option>Taglia lungo X</option><option>Taglia lungo Y</option></select></label>
+<label>Posizione del taglio<input type="range" min="5" max="100" step="1" value="50" id="uCut" onchange="globalModel(false)"></label>
+<p>Le facciate sono ipotetiche. Pareti e pavimenti possono oltrepassarne il profilo. Le sezioni tagliano anche il percorso. La traccia si ferma all’ingresso della schermata.</p>
+<div class="chips"><button onclick="goExtent(1)">Interni</button><button onclick="goExtent(0)">Esploso</button></div>
+</div>
