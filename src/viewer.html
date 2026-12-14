@@ -2,12 +2,24 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10242e;color:#eff4ed;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;padding:15px 3%;background:#10242e}h1{font:30px Georgia;margin:0}small,label{font:12px system-ui;color:#a6cbc7;letter-spacing:1px}button,select{background:#23434f;color:white;border:1px solid #41606a;border-radius:6px;padding:9px;font:14px system-ui;cursor:pointer;max-width:100%}button:hover,.on{background:#efbf81;color:#142a30}main{display:grid;grid-template-columns:1fr 326px;height:calc(100dvh - 76px);min-height:530px}section{display:flex;flex-direction:column;min-width:0;background:radial-gradient(#294754,#091a23)}aside{background:#17323d;padding:18px;overflow:auto}canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}article{position:relative;flex:1;min-height:320px}section .row,footer{padding:10px 18px;font-size:13px;color:#c3d6da}aside select{width:100%;margin:5px 0 12px}a{color:#f3c887}p{line-height:1.55;font-size:14px}h2{font:24px Georgia;color:#f6cb90;margin:10px 0}hr{border:0;border-top:1px solid #42606a;margin:15px 0}iframe{width:100%;height:calc(100dvh - 80px);border:0}[hidden]{display:none!important}svg{width:100%;height:130px;background:#102732;border-radius:6px}#msg{color:#b4d7d0} @media(max-width:760px){main{display:block;height:auto}section{min-height:55vh}header{gap:12px}aside{overflow:visible}h1{font-size:25px}}
 </style>
-<header><h1>Abadía Atlas　<small>AMSTRAD CPC</small></h1><nav><button id="overview" onclick="mode(0)">Abbazia</button><button id="room" onclick="mode(1)">Schermata 3D</button><button id="catalog" onclick="mode(2)">82 tipi</button><button id="hall" onclick="mode(3)">Ingresso</button></nav></header>
+<header><h1>Abadía Atlas　<small>AMSTRAD CPC</small></h1><nav><button id="overview" onclick="mode(0)">Abbazia</button><button id="room" onclick="mode(1)">Schermata 3D</button><button id="catalog" onclick="mode(2)">82 tipi</button><button id="hall" onclick="mode(3)">Ingresso</button><button onclick="mode(4)">Modello globale</button></nav></header>
 <iframe hidden title="Tre piani"></iframe>
-<main><section><div class="row"><select id="style" aria-label="Rendering" onchange="render()"><option>Pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option></select><button onclick="a=0;b=Math.PI/2;render()">Pianta</button><button onclick="reset()">Ripristina</button><button onclick="zoom*=1.22;render()">+</button><button onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
+<main><section><div class="row"><select id="style" aria-label="Rendering" onchange="render()"><option>Pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button onclick="reset()">Ripristina</button><button onclick="zoom*=1.22;render()">+</button><button onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
 <article><canvas></canvas></article><footer>Trascina per ruotare · Rotella per lo zoom · Maiusc + trascina per spostare<p id="msg"></p></footer></section>
 <aside><small>93 SCHERMATE　/　2.493 BLOCCHI</small><h2 id="heading"></h2>
-<div id="parts">
+<div id="globalPanel" hidden>
+<label>VISTA GLOBALE<select id="extent" onchange="globalModel(true)"><option>Esploso</option><option>Tre piani in quota</option><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option><option>Ingresso · 23 → 21</option><option>Scala A · 10 → 69</option><option>Scala B · 12 → 63</option><option>Scala C · 6 → 78</option><option>Scala D · 73 → 100</option><option>Finestre · dettaglio</option><option>Porticato · dettaglio</option><option>Porta · dettaglio</option></select></label>
+<label>Separazione aggiuntiva <output id="spacingText"></output><input id="spacing" type="range" min="0" max="60" value="34" onchange="globalModel(true)"></label>
+<p><label><input id="gwall" type="checkbox" checked onchange="globalModel(false)">Muri</label> <label><input id="gprops" type="checkbox" checked onchange="globalModel(false)">Oggetti</label></p>
+<label><input id="facades" type="checkbox" checked onchange="globalModel(false)">Pareti con aperture ipotizzate</label>
+<label><input id="optimized" type="checkbox" checked onchange="globalModel(false)">Ottimizzazione inversa</label>
+<label><input id="gmarks" type="checkbox" checked onchange="globalModel(false)">Controlli sui raccordi</label>
+<p id="gstats"></p><button onclick="obj()">Esporta vista OBJ</button>
+<p>Per controllare una scala scegli A–D e spegni i muri. Le quote coincidono sui due piani. La percorribilità nel gioco resta da verificare.</p>
+<p>L’OBJ include i colori diagnostici come superfici senza materiale. Disattiva i controlli e scegli Tre piani in quota per esportare la geometria assemblata.</p></div>
+<div id="parts"><label>TELECAMERA<select id="camera" onchange="reset()"><option>Libera</option><option>CPC · ancoraggio del motore</option><option>Precedente · confronto</option></select></label>
+<label><input id="tilegrid" type="checkbox" onchange="render()">Griglia 16 × 20</label>
+<p id="readout"></p><label><input id="projectOne" type="checkbox" onchange="rebuild()">Isola ipotesi calibrata</label><p></p><label>RIPROIEZIONE · SCHERMATA / ORDINE<select id="results" onchange="inspectFit(this.value)"></select></label><label>DETTAGLI IN SCENA<select id="method" onchange="rebuild()"><option>Solo candidate</option><option>Metodo precedente</option><option>Solo selezione · sperimentale</option></select></label>
 <label for="area">ESTENSIONE DEL MODELLO</label>
 <select id="area" onchange="rebuild();reset()"><option>Schermata singola</option><option>Schermate vicine · 3 × 3</option><option>Piano intero</option></select>
 <div class="row"><label><input id="detail" type="checkbox" checked onchange="rebuild()">Architettura</label>
@@ -20,7 +32,7 @@
 <p></p><label for="rooms">SCHERMATA</label><select id="rooms" onchange="choose(+this.value)"></select>
 <label for="types">TIPO DI BLOCCO</label><select id="types" onchange="pick(+this.value)"></select>
 <label for="instances">OCCORRENZA</label><select id="instances" onchange="selectOne(+this.value)"></select>
-<div id="model"><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Componente interpretato</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><div id="info"></div><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
+<div id="model"><button onclick="showPlaced()">Proietta nella schermata</button><p></p><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Calibrato per tipo</option><option>Prototipo iniziale</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><div id="info"></div><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
 <p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
 <a href="https://github.com/ibaca/la-abadia-del-crimen" target="_blank">Motore Java ↗</a></aside></main>
 <script>
@@ -41,9 +53,13 @@ function box(x,y,z,X,Y,Z,col){
 function column(x,y,z,h){
 for(let [l,u,r] of [[0,.22,.52],[.22,.42,.42],[.42,h-.43,.31],[h-.43,h-.2,.43],[h-.2,h,.53]]){
 let point=(i,d)=>[x+r*Math.cos(i*Math.PI/6),y+r*Math.sin(i*Math.PI/6),z+d];for(let i=0;i<12;i++){quad('ecd5a4',point(i,l),point(i+1,l),point(i+1,u),point(i,u));tris.push([0,'f8dfaf',[x,y,z+u],point(i,u),point(i+1,u)])}}}
+@@CAMERA@@
 @@ARCH@@
 @@COMPONENTS@@
 const labels=@@LABELS@@;
+@@COMPARE@@
+@@GEOMETRY_UI@@
+@@GLOBAL@@
 let coarse=[];const lookup=maps.map(m=>new Map(m.map(([x,y,h])=>[x+256*y,h])));
 function rebuild(){
  const [f,rx,ry]=rooms.find(r=>r[3]===id),area=$('#area').selectedIndex;
@@ -52,9 +68,13 @@ function rebuild(){
  $('#value').textContent=cfg.height;
  const selected=rooms.filter(([p,x,y])=>p===f&&(area===2||Math.max(Math.abs(x-rx),Math.abs(y-ry))<=area));
  tris=[];
+ if($('#projectOne').checked){cfg.columns=false;cfg.arches=false}
  const parts=architecture({box,quad,column},cfg);
  for(let room of selected)parts.build(room,lookup[f],data.filter(i=>i[1]===room[3]),(room[1]-rx)*16,(room[2]-ry)*16);
- const estimates=cfg.detail&&$('#decor').checked?placeDetails(selected,rx,ry):null;
+ const one=$('#projectOne').checked;
+ if(one)cfg.columns=false;
+ const estimates=!one&&cfg.detail&&$('#decor').checked?fitted(selected,rx,ry):null;
+ if(one)geometricModel(data[index],true);
  coarse=[];
  if(area===2){
   let detailed=tris;tris=[];
@@ -70,9 +90,10 @@ function rebuild(){
  const bounds=axis=>{let a=selected.map(r=>(r[axis]-(axis===1?rx:ry))*16);return [(Math.min(...a)+Math.max(...a))/2+8,Math.max(...a)-Math.min(...a)+16]};
  let [x,w]=bounds(1),[y,h]=bounds(2);
  cx=x;cy=y;cz=4;span=Math.max(28,Math.hypot(w,h)*1.12);
- const metrics=parts.count;$('#stats').textContent=(estimates?metrics.motivi+' celle con motivo · '+estimates[0]+' dettagli stimati · '+estimates[1]+' esclusi per quota o ingombro. ':'')+selected.length+' schermate · '+tris.length.toLocaleString('it')+' triangoli';
+ const metrics=parts.count;$('#stats').textContent=(estimates?metrics.motivi+' celle con motivo · '+estimates[0]+' dettagli stimati · '+estimates[1]+' non mostrati. ':'')+selected.length+' schermate · '+tris.length.toLocaleString('it')+' triangoli';
  let k=parts.count;
  $('#msg').textContent=cfg.detail?k.colonne+' colonne stimate · '+k.archi+' archi ipotetici · '+k.parapetti+' tratti di parapetto · '+k.gradini+' bordi di gradino. Geometrie indicative.':'Griglia di movimento. Ostacoli 14 e 15 ad altezza convenzionale 5. Quote locali × 0,6.';
+ if(one)$('#msg').textContent='Arancio · tipo '+data[index][0]+', ordine '+data[index][3]+'. '+(data[index][9]===null?'Quota mancante, ipotesi zero.':'Quota grafica usata come base ipotetica.')+' Posizione sperimentale, possibili intersezioni.';
  render()
 }
 function obj(){
@@ -82,9 +103,12 @@ function obj(){
   for(let pt of [p,q,r])out.push('v '+pt.map(v=>v.toFixed(5)).join(' '));
   out.push('f '+i+' '+(i+1)+' '+(i+2));i+=3;
  }
- let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/plain'}));el.download='Atlas-'+(view===2?'tipo-'+data[index][0]+'-':'')+id+'-'+$('#area').selectedIndex+'.obj';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000);
+ let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/plain'}));el.download=view===4?'Atlas-global-'+$('#extent').selectedIndex+'.obj':'Atlas-'+(view===2?'tipo-'+data[index][0]+'-':'')+id+'-'+$('#area').selectedIndex+'.obj';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000);
 }
-function update(){ $('#parts').hidden=view!==1;$('#model').hidden=view!==2;
+function update(){
+ $('#globalPanel').hidden=view!==4;
+ if(view===4){$('#heading').textContent='Modello globale';for(let key of ['#parts','#selectors','#model'])$(key).hidden=true;$('#note').textContent='Scala verticale × 0,6. I muri sono ricavati dagli ostacoli. Nessun passaggio viene aperto automaticamente.';globalModel(true);return}
+  $('#parts').hidden=view!==1;$('#model').hidden=view!==2;
 let [t,n,f,o,c,x,y,p,q,h,count,cells]=data[index],same=data.filter(r=>r[0]===t),local=data.filter(r=>r[1]===n),col=t===9||t===10;
 $('#selectors').hidden=view===3;$('#rooms').value=n;$('#link').href='https://visor.abadiadelcrimenextensum.com/#room='+n+'&floor='+f+'&tileset=0&map=0';
 $('#types').innerHTML=types.filter(v=>view===2||local.some(r=>r[0]===v)).map(v=>opt(v,v+' · '+labels[v][2]+' · '+data.filter(r=>r[0]===v).length+' istanze')).join('');$('#types').value=t;
@@ -93,13 +117,16 @@ $('#heading').textContent=view===1?'Schermata '+n:view===2?'Tipo '+t:'23 → 22 
 $('#switcher').textContent=view===1?'Isola il blocco 3D':'Apri la schermata 3D';
 let xx=cells.map(r=>r[0]),yy=cells.map(r=>r[1]),X=Math.min(...xx),Y=Math.min(...yy),w=Math.max(...xx)-X+1,d=Math.max(...yy)-Y+1;
 $('#info').innerHTML='<p>'+same.length+' istanze in '+new Set(same.map(r=>r[1])).size+' schermate<br>Camera '+c+' · quota grafica '+(h??'assente')+'<br>Origine ('+x+', '+y+') · parametri '+p+' / '+q+'</p><svg viewBox="'+[X-1,Y-1,w+2,d+2].join(' ')+'">'+cells.map(([i,j])=>'<rect x="'+i+'" y="'+j+'" width=".94" height=".94" fill="#83d4c3"/>').join('')+'<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".29" fill="#f49653"/></svg><p>'+w+' × '+d+' celle · '+cells.length+' posizioni · '+count+' disegni. Punto arancio = origine.</p>';
+$('#results').value=n+'-'+o;
+$('#info').innerHTML=(view===2?'':overlay(data[index]))+geometryInfo(data[index])+$('#info').innerHTML;
 $('#note').textContent=view===3?'Ingresso interpretato manualmente.':labels[t][2]+' · Confidenza '+({A:'alta',M:'media',B:'bassa'})[labels[t][1]]+' sul riconoscimento visivo. Posizione e misure restano ipotesi.';
 tris=[];cx=cy=8;cz=3;span=27;
 if(view===3){tris=entrance;cx=136;cy=155;cz=2;span=55;$('#msg').textContent='Studio di dettaglio dell’ingresso. La geometria è stata interpretata manualmente.'}
 else if(view===2){
- if(!$('#repr').selectedIndex){prototype(t,p,q);frameModel()}
+ if(!$('#repr').selectedIndex){geometricModel(data[index]);frameModel()}
+ else if($('#repr').selectedIndex===1){prototype(t,p,q);frameModel()}
  else{for(let [i,j] of cells)box(i-X,0,Y-j,i-X+.96,.55,Y-j+.96,'7ec0b4');cx=w/2;cy=0;cz=1-d/2;span=Math.max(w,d)*1.45+1}
- $('#msg').textContent=$('#repr').selectedIndex?'Celle effettivamente disegnate, con spessore convenzionale.':'Modello parametrico indicativo. Le varianti speculari condividono la stessa geometria di base.'}
+ $('#msg').textContent=$('#repr').selectedIndex===2?'Celle effettivamente disegnate, con spessore convenzionale.':'Modello parametrico. La sovrapposizione misura la sagoma proiettata, non la profondità reale.'}
 
 else{
  $('#parts').hidden=false;
@@ -110,8 +137,16 @@ function save(){let el=document.createElement('a');el.download='Atlas-'+view+'-'
 function render(){if(!req){req=true;requestAnimationFrame(draw)}}
 function draw(){
 req=false;let W=canvas.width=canvas.clientWidth,H=canvas.height=canvas.clientHeight,im=ctx.createImageData(W,H),pix=im.data,dep=new Float32Array(W*H).fill(-1e5),A=Math.cos(a),B=Math.sin(a),C=Math.cos(b),D=Math.sin(b),s=zoom*Math.min(W/span,H/(span*.86));
-function proj([x,y,z]){x-=cx;y-=cy;z-=cz;return [W/2+px+s*(x*A-y*B),H/2+py+s*((x*B+y*A)*D-z*C),(x*B+y*A)*C+z*D]}
-let style=$("#style").selectedIndex;for(let [l,col,p,q,r] of (drag&&view===1&&coarse.length?coarse:tris)){
+const locked=view===1?$('#camera').selectedIndex:0,cam=data[index][4],unit=Math.min(W/256,H/160)*zoom;
+const x0=(W-256*unit)/2+px,y0=(H-160*unit)/2+py;
+$('#readout').textContent=locked?'Camera '+cam+' · 256 × 160 px · Trascina per spostare. La vista usa la geometria stimata.':'';
+function proj([x,y,z]){
+ if(locked){
+  const [u,v]=cpcPixel(x,y,z/.6,cam),[P,Q]=cpcAxes(x,y,cam);
+  return [x0+(u-(locked===2?8:0))*unit,y0+(v-(locked===2?4:0))*unit,P+Q+z/.6]
+ }
+ x-=cx;y-=cy;z-=cz;return [W/2+px+s*(x*A-y*B),H/2+py+s*((x*B+y*A)*D-z*C),(x*B+y*A)*C+z*D]}
+let style=$("#style").selectedIndex;for(let [l,col,p,q,r] of (drag&&(view===1||view===4)&&coarse.length?coarse:tris)){
  
  let [x,y,z]=proj(p),[u,v,w]=proj(q),[i,j,k]=proj(r),det=(u-x)*(j-y)-(i-x)*(v-y);
  if(Math.abs(det)<.001)continue;
@@ -126,8 +161,20 @@ let style=$("#style").selectedIndex;for(let [l,col,p,q,r] of (drag&&view===1&&co
  let idx=h*W+t,d=z+U*(w-z)+V*(k-z);if(dep[idx]>d)continue;dep[idx]=d;idx*=4;
  pix[idx]=(rgb>>16)*L;pix[idx+1]=((rgb>>8)&255)*L;pix[idx+2]=(rgb&255)*L;pix[idx+3]=255
  }}
-ctx.putImageData(im,0,0)}
+ctx.putImageData(im,0,0);
+if(locked){
+ const w=256*unit,h=160*unit;
+ ctx.clearRect(0,0,W,y0);ctx.clearRect(0,y0+h,W,H);
+ ctx.clearRect(0,0,x0,H);ctx.clearRect(x0+w,0,W,H);
+ ctx.strokeStyle='#edc693';ctx.strokeRect(x0,y0,w,h);
+ if($('#tilegrid').checked){
+ ctx.strokeStyle='rgba(255,255,255,.32)';ctx.beginPath();
+ for(let i=1;i<16;i++){ctx.moveTo(x0+i*16*unit,y0);ctx.lineTo(x0+i*16*unit,y0+h)}
+ for(let i=1;i<20;i++){ctx.moveTo(x0,y0+i*8*unit);ctx.lineTo(x0+w,y0+i*8*unit)}
+ ctx.stroke()}
+}
+}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,a,b,px,py]};
-canvas.onpointermove=e=>{if(drag){if(e.shiftKey){px=drag[4]+e.clientX-drag[0];py=drag[5]+e.clientY-drag[1];render();return}a=drag[2]+(e.clientX-drag[0])*.009;b=Math.min(Math.PI/2,Math.max(.05,drag[3]+(e.clientY-drag[1])*.007));render()}};
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;render()};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render()};window.onresize=render;mode(1)
+canvas.onpointermove=e=>{if(drag){if(e.shiftKey||(view===1&&$('#camera').selectedIndex)){px=drag[4]+e.clientX-drag[0];py=drag[5]+e.clientY-drag[1];render();return}a=drag[2]+(e.clientX-drag[0])*.009;b=Math.min(Math.PI/2,Math.max(.05,drag[3]+(e.clientY-drag[1])*.007));render()}};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;render()};canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render()};window.onresize=render;mode(4)
 </script></html>

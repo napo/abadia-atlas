@@ -1,5 +1,20 @@
 # Abadía Atlas
 
+**Walls release.** [Wall reconstruction](WALLS.md) · [Openings](docs/Openings.csv) · [Wall runs](docs/WallRuns.csv) · [Nodes](docs/WallNodes.csv). Choose **Modello globale** and toggle **Pareti con aperture ipotizzate**.
+
+**Inverse release.** [Method and results](INVERSE.md) · [Pose scores](docs/Inverse.csv). Toggle **Ottimizzazione inversa** in **Modello globale** to compare poses.
+
+**Spatial release.** Open [the atlas](docs/index.html) in **Modello globale**. See [spatial constraints](SPATIAL.md) and [placement decisions](docs/Placements.csv).
+
+**Geometry release.** [Per-type calibration](GEOMETRY.md) · [Interactive comparison](docs/Geometry.html) · [82 parameter sets](docs/Geometry.csv) · [2,493 instances](docs/GeometryInstances.csv). Choose **82 tipi** to compare the fitted and original prototypes. The separate placement test for 97 items remains available.
+
+
+[Camera calibration](CALIBRATION.md) · [Paired results](docs/Calibration.csv)
+
+
+**Reprojection release.** Install Node.js 20+ before building (tested with Node 24). Check with `node --version`. No npm packages are needed for the build. See [method, thresholds and results](REPROJECTION.md) and [docs/Reprojection.csv](docs/Reprojection.csv). Use `python3 build.py` to regenerate the complete site. The Python script runs the solver in `src/fit.js` through `tools/solve.py`.
+
+
 How much of a building can we recover from an isometric game? Abadía Atlas explores the abbey in *La Abadía del Crimen* (1987) through the Amstrad CPC version’s movement grid and drawing instructions.
 
 Start with screen 23. The game marks two narrow strips near the entrance as obstacles. Its drawing instructions suggest two pairs of columns. Switch between the grid and the architectural interpretation to see what each source contributes.
@@ -48,22 +63,25 @@ The atlas covers **93 screens** across three floors (61, 16 and 16). Each screen
 
 The 30 families have 51 high-confidence (A), 28 medium-confidence (M) and 3 low-confidence (B) **type labels**. These are expert judgements based on visual inspection, not calibrated probabilities. Types 28, 42 and 87 are tentative. Mirrored variants share prototype geometry. Dimensions and placement have separate uncertainties.
 
-The automatic model projects floor motifs 13–16 onto candidate cells and estimates column locations. The optional detail pass considers types 19, 20, 30–32, 59–61, 69, 70, 74, 76 and 77. Only 5 of 97 candidates currently have an explicit depth and a compatible footprint on level ground in the same screen. The other 92 remain in the catalogue. A successful fit does not prove a correct placement. Toggle **Dettagli stimati dai blocchi** for comparison. The overview and the manual entrance study use separate geometry.
+The automatic model projects floor motifs 13–16 onto candidate cells and estimates column locations. The optional detail pass considers types 19, 20, 30–32, 59–61, 69, 70, 74, 76 and 77. The reprojection experiment displays 8 of 97 hypotheses by default. A successful fit does not prove a correct placement. Toggle **Dettagli stimati dai blocchi** for comparison. The overview and the manual entrance study use separate geometry.
 
 ## Reproduce the build
 
-The site runs directly from the included HTML. Rebuilding it requires Python 3.10+ and a JDK with the Java source launcher. Tested on Linux with Python 3.12 and OpenJDK 21. All commands below run from the project root.
+The site runs directly from the included HTML. Rebuilding it requires Python 3.11+ and a JDK with the Java source launcher. Tested on Linux with Python 3.12 and OpenJDK 21. All commands below run from the project root.
 
 The two Java files and the CPC disk are external inputs. Use the exact revision [0ff7824](https://github.com/ibaca/la-abadia-del-crimen/tree/0ff782451ff2ee513b7195d647ab95d69868ec66) of the Java port. Place an authorised copy of its matching disk image at `input/abadia.dsk`. The disk and the upstream Java files are excluded from this package. The optional fetch script retrieves only the two Java files. Alternatively copy them manually from `src/main/java/com/lavacablasa/ladc/abadia/` into `input/`, preserving the bytes.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 python3 tools/fetch.py
 sha256sum -c SHA256SUMS
 python3 build.py
 sha256sum -c checksums.txt
 ```
 
-The build verifies input hashes before launching the instrumented Java source. It reads CPC tracks, decodes the three height tables and the screen instructions, then records each drawing operation before clipping. It regenerates all six files in `docs/`. The temporary `work/` directory contains local intermediate data and should stay out of version control. The interpreter patch is specific to the pinned source revision. If you change annotations or geometry, output checksums will change.
+The build verifies input hashes before launching the instrumented Java source. It reads CPC tracks, decodes the three height tables and the screen instructions, then records each drawing operation before clipping. It regenerates all nineteen files in `docs/`. The temporary `work/` directory contains local intermediate data and should stay out of version control. The interpreter patch is specific to the pinned source revision. If you change annotations or geometry, output checksums will change.
 
 | File | Purpose |
 | --- | --- |
@@ -96,6 +114,9 @@ For offline rendering tests, install Node.js and run the following commands. The
 npm install --no-save @napi-rs/canvas@0.1.100
 node tests/check.cjs
 node tests/prototypes.cjs
+node tests/geometry.cjs
+python3 tests/stats.py
+node tests/reprojection.cjs
 ```
 
 ## Sources and credits

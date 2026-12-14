@@ -82,10 +82,10 @@ function frameModel(){
 }
 // Guess a support point from the lower envelope of each occupied tile column.
 // Do not fill missing depth or move a feature into a neighbouring room.
-function placeDetails(selected,rx,ry){
+function placeDetails(selected,rx,ry,records=data){
  let placed=0,skipped=0;
  for(let [f,X,Y,n] of selected){
-  for(let [t,num,,,cam,,,p,q,h,,cells] of data){
+  for(let [t,num,,,cam,,,p,q,h,,cells] of records){
    if(num!==n||![19,20,30,31,32,59,60,61,69,70,74,76,77].includes(t))continue;
    if(h===null){skipped++;continue}
    let bottom=new Map();

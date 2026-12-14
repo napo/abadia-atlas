@@ -1,6 +1,7 @@
-const fs=require('fs'),c=require('@napi-rs/canvas').createCanvas(700,500),els={canvas:c},document={querySelector:s=>els[s]??(els[s]={selectedIndex:0,checked:true,value:'5'}),querySelectorAll:s=>[]},window={addEventListener(){}},requestAnimationFrame=f=>f();c.clientWidth=700;c.clientHeight=500;
+const fs=require('fs'),c=require('@napi-rs/canvas').createCanvas(700,500),els={canvas:c},document={querySelector:s=>els[s]??(els[s]={selectedIndex:0,checked:s!=='#projectOne',value:'5'}),querySelectorAll:s=>[]},window={addEventListener(){}},requestAnimationFrame=f=>f();c.clientWidth=700;c.clientHeight=500;
 const code=fs.readFileSync('docs/index.html','utf8').split('<script>').slice(1).join('<script>').split('</script>')[0];
 eval(code+`
+mode(1);
 function snap(i){fs.writeFileSync(require('path').join(require('os').tmpdir(),'atlas-'+i)+'.png',canvas.toBuffer('image/png'))}
 snap(0);choose(22);snap(1);choose(21);snap(2);$('#area').selectedIndex=1;rebuild();snap(3);
 $('#area').selectedIndex=0;choose(65);snap(4);choose(103);snap(5);

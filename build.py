@@ -117,11 +117,20 @@ with open('docs/Tipi.csv','w',newline='') as fp:
 from src.entrance import T
 geo=compact([rooms,maps])
 overview=P('src/overview.html').read_text().replace('@@MAPS@@',geo)
+from tools.solve import calculate
+fits=calculate(compact(instances),geo,compact(labels))
+with open('src/previous.csv') as old,open('docs/Calibration.csv','w',newline='') as report:
+    writer=csv.writer(report)
+    writer.writerow('screen order type old_iou new_iou delta old_status new_status'.split())
+    for row in csv.DictReader(old):
+        fit=fits[row['screen']+'-'+row['order']]
+        fit['prior']=float(row['iou'])
+        writer.writerow([fit['n'],fit['o'],fit['t'],fit['prior'],fit['score'],round(fit['score']-fit['prior'],5),row['status'],fit['status']])
 html=P('src/viewer.html').read_text()
-for name,value in dict(MAPS=geo,OVERVIEW=compact(overview).replace('</','<\\/'),INSTANCES=compact(instances),ENTRANCE=compact(T),ARCH=P('src/architecture.js').read_text(),COMPONENTS=P('src/components.js').read_text(),LABELS=compact(labels)).items():
+for name,value in dict(CAMERA=P("src/camera.js").read_text(),COMPARE=P("src/compare.js").read_text().replace("@@FITS@@",compact(fits)),MAPS=geo,OVERVIEW=compact(overview).replace('</','<\\/'),INSTANCES=compact(instances),ENTRANCE=compact(T),ARCH=P('src/architecture.js').read_text(),COMPONENTS=P('src/components.js').read_text(),LABELS=compact(labels)).items():
     assert '@@'+name+'@@' in html
     html=html.replace('@@'+name+'@@',value)
-P('docs/index.html').write_text(html)
+
 print('OK',collections.Counter(v[1] for v in labels.values()),len(set(v[0] for v in labels.values())),'families')
 # Reproduce the analytical evidence for manual review without saving game sprites.
 bank=tracks(1,17)[0x4000:0x8000][::-1]
@@ -136,11 +145,13 @@ def inspect_block(ops):
             if k!=(1 if n>=128 else 2):
                 visible[(x*16+i%16,y*8+i//16)]=k
     return visible
+targets={}
 with open('docs/Evidenze.csv','w',newline='') as stream:
     writer=csv.writer(stream)
     writer.writerow('tipo stanza ordine pixel0 pixel1 pixel2 pixel3 area_bbox larghezza_px altezza_px'.split())
     for r in instances:
         vis=inspect_block(trace[r[1]][r[3]-1][1])
+        targets[str(r[1])+'-'+str(r[3])]=sorted({(x//4-4*r[5],y//2-4*r[6]) for x,y in vis})
         freq=collections.Counter(vis.values())
         w=h=0
         if vis:
@@ -148,3 +159,14 @@ with open('docs/Evidenze.csv','w',newline='') as stream:
             w=max(x)-min(x)+1;h=max(y)-min(y)+1
         writer.writerow([r[0],r[1],r[3],*[freq[i] for i in range(4)],w*h,w,h])
 import runpy;runpy.run_path('tools/review.py')
+
+from tools.geometry import run
+geometry=run(targets)
+html=html.replace('@@GEOMETRY_UI@@',P('src/geometry-ui.js').read_text().replace('@@GEOMETRY@@',compact(geometry)))
+from tools.spatial import solve
+spatial=solve(rooms,maps,instances,geometry)
+from tools.walls import run as fit_walls
+fit_walls(rooms,spatial,instances,targets)
+html=html.replace('@@GLOBAL@@',P('src/global.js').read_text().replace('@@SPATIAL@@',compact(spatial)))
+P('docs/index.html').write_text(html)
+runpy.run_path('tools/report.py')
