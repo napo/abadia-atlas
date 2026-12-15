@@ -13,14 +13,17 @@ function walkAnchor(f,x,y){
   if(l===f&&walkOK(i)&&d<dist){dist=d;id=i}
  });return id
 }
-function tourScene(f){
+function tourScene(f,landing=null){
  const old=[tris,coarse,doorPins,masonry,stoneDetail],flags=['#gprops','#facades','#showDoors'];
  const state=flags.map(k=>$(k).checked);
  try{
   masonry=true;for(const k of flags)$(k).checked=true;
+  if(landing)joinLanding(landing);else{
   globalModel(false,f,true);
-  if(tour.envelope)walkShell(f);
+  if(tour.envelope){walkShell(f);if(stoneStairs&&f<2){stairOutlook(f);if(joinedLandings)for(const g of flights())if(g.f===f)landingReturns(g)}}
   if(interiorLight.enabled){lightGrid();visitCandles(f)}
+  }
+  tour.joint=landing?.x;
   tour.mesh=tris;tour.layer=f;tour.mask=doorBits;
   tour.tiles=new Map();
   for(const tri of tris){
@@ -30,7 +33,7 @@ function tourScene(f){
      const k=x+256*y;if(!tour.tiles.has(k))tour.tiles.set(k,[]);tour.tiles.get(k).push(tri)
     }
   }
-  tour.candles=spatial.ceilings.filter(p=>p[0]===f).map(([l,t,x,y,w,d,g])=>[x+(t?d/2:.45),y+(t?.45:d/2),g+6.6*l,0]);
+  tour.candles=spatial.ceilings.filter(p=>landing?(p[0]===landing.f||p[0]===landing.f+1):p[0]===f).map(([l,t,x,y,w,d,g])=>[x+(t?d/2:.45),y+(t?.45:d/2),g+6.6*l,0]);
  }finally{
   [tris,coarse,doorPins,masonry,stoneDetail]=old;flags.forEach((k,i)=>$(k).checked=state[i])
  }
@@ -47,11 +50,18 @@ function tourPlan(){
  return tour.path
 }
 function tourJump(place){
- const dest={desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
- const i=dest[place];
+ const dest={flight:walkAnchor(0,28,107),west:walkAnchor(0,24,38),east:walkAnchor(0,94,100),books:walkAnchor(1,95,40),desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
+ let i=dest[place];
+ const court=courts.find(c=>place==='court'+c[0]);
+ if(court)i=walkAnchor(0,court[1]+Math.floor(court[3]/2)-1,court[2]+court[4]-3);
+ if(place==='cloister')i=walkAnchor(0,55,81);
+ if(place==='cloisterSide')i=walkAnchor(0,47,73);
  if(!walkOK(i))return;
- tour.node=i;tour.step=null;tour.auto=false;tour.keys.clear();tour.pitch=place==='desk'?-.19:place==='shelf'?-.12:place==='bed'?-.11:place==='windows'?-.12:place==='vault'?.35:place==='stairs'?-.24:place==='start'?.07:-.065;tour.err=0;tour.message='';
- tour.yaw=({desk:2.76,shelf:2.94,bed:-1.57,windows:.82,start:-Math.PI/2,vault:Math.PI/2,door:Math.PI,stairs:-Math.PI/2,script:-2.58,library:Math.PI,route:-Math.PI/2})[place];
+ tour.node=i;tour.step=null;tour.auto=false;tour.keys.clear();tour.pitch=place==='books'?.22:place==='east'||place==='west'?.16:place==='flight'?.05:place==='desk'?-.19:place==='shelf'?-.12:place==='bed'?-.11:place==='windows'?-.12:place==='vault'?.35:place==='stairs'?-.24:place==='start'?.07:-.065;tour.err=0;tour.message='';
+ tour.yaw=({west:-1.45,east:Math.PI,books:-Math.PI/2,flight:-Math.PI/2,desk:2.76,shelf:2.94,bed:-1.57,windows:.82,start:-Math.PI/2,vault:Math.PI/2,door:Math.PI,stairs:-Math.PI/2,script:-2.58,library:Math.PI,route:-Math.PI/2})[place];
+ if(court||place==='cloister'||place==='cloisterSide'){
+  tour.yaw=place==='cloisterSide'?-.29:place==='cloister'?-1.42:-1.45;tour.pitch=.04
+ }
  $('#walkPlace').value=place;tourPlan();
  if(place==='route'&&tour.path.length>1)tour.yaw=walkDirection(i,tour.path[1]);
  tourPaint()
@@ -168,7 +178,8 @@ function tourRaster(g,W,H,eye){
   const x=p[0]-eye.x,y=p[1]-eye.y,z=p[2]-eye.z,f=co*x+si*y;
   return [co*y-si*x,z*cp-f*sp,f*cp+z*sp]
  }
- for(const [,key,p,q,r] of nearby){
+ for(const [label,key,p,q,r] of nearby){
+  const surfaceFloor=tour.joint===undefined?tour.layer:ageLayer(label);
   let poly=[project(p),project(q),project(r)];
   if(poly.every(v=>v[2]<.075)||poly.every(v=>v[2]>38)||poly.every(v=>v[0]*scale>v[2]*W/2)||poly.every(v=>v[0]*scale< -v[2]*W/2)||poly.every(v=>v[1]*scale>v[2]*H/2)||poly.every(v=>v[1]*scale< -v[2]*H/2))continue;
   const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],u=r[0]-p[0],v=r[1]-p[1],w=r[2]-p[2];
@@ -206,10 +217,10 @@ function tourRaster(g,W,H,eye){
     }
     if(wearType||lighting){
      const right=(h-W/2)*d/scale,up=(H/2-j)*d/scale,front=d*cp-up*sp;
-     const Xw=eye.x+front*co-right*si,Yw=eye.y+front*si+right*co,Zw=eye.z+up*cp+d*sp-6.6*tour.layer;
-     if(wearType)rgb=agedColor(rgb,wearType,tour.layer,Xw,Yw,Zw);
+     const Xw=eye.x+front*co-right*si,Yw=eye.y+front*si+right*co,Zw=eye.z+up*cp+d*sp-6.6*surfaceFloor;
+     if(wearType)rgb=agedColor(rgb,wearType,surfaceFloor,Xw,Yw,Zw);
      if(lighting){
-      const value=key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,tour.layer,eye.hour,L,lighting);
+      const value=key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,surfaceFloor,eye.hour,L,lighting);
       const haze=fade*(eye.hour===2?.35:.68);
       pix[k*4]=(value>>16)*(1-haze)+(fog>>16)*haze;
       pix[k*4+1]=((value>>8)&255)*(1-haze)+((fog>>8)&255)*haze;
@@ -236,7 +247,11 @@ function tourPaint(){
   return f>eye.floor&&walkOK(i)&&(x-X)*Math.cos(tour.yaw)+(y-Y)*Math.sin(tour.yaw)>.5
  });
  const layer=eye.floor+Number(!tour.envelope&&ascending);
- if(!tour.mesh||layer!==tour.layer||tour.mask!==doorBits)tourScene(layer);
+ const nearbyFlight=landingAt(eye),landing=joinedLandings?nearbyFlight:null;
+ $('#joinLevels').disabled=!stoneStairs||!tour.envelope;
+ $('#otherLanding').hidden=!nearbyFlight;
+ if(!tour.mesh||tour.joint!==landing?.x||(!landing&&layer!==tour.layer)||tour.mask!==doorBits)tourScene(layer,landing);
+ tour.layer=layer;
  eye.mesh=tour.mesh;eye.lamps=tour.candles.slice().sort((p,q)=>Math.hypot(p[0]-eye.x,p[1]-eye.y)-Math.hypot(q[0]-eye.x,q[1]-eye.y));
  const w=el.clientWidth||800,h=el.clientHeight||480;
  const ratio=Math.min(1,Math.sqrt((threeActive?1500000:tour.step||tour.keys.size||tour.drag?165000:510000)/(w*h)));

@@ -44,6 +44,25 @@ def fit(sp):
         else:continue
         if limits.get(p,0)>cap:continue
         roof[p]=(cap,rule)
+    # Lower discontinuous upper-storey soffits to a shared datum. Each pass
+    # crosses one shared edge only, never a wall, stair or known vault.
+    original=dict(roof)
+    for axis in [DIR[::2],DIR[1::2]]:
+        for _ in range(6):
+            next_roof=dict(roof)
+            for p,(cap,rule) in roof.items():
+                f,x,y=p
+                if not f:continue
+                minimum=max(round(ground[p]+3.6,3),limits.get(p,0))
+                candidates=[roof[q][0] for dx,dy in axis if (q:=(f,x+dx,y+dy)) in roof
+                            and minimum<=roof[q][0]<cap]
+                if candidates:next_roof[p]=(min(candidates),'soffit')
+            roof=next_roof
+    def changes(data):
+        return sum(z!=data[q][0] for (f,x,y),(z,_) in data.items() if f
+                   for dx,dy in DIR[:2] if (q:=(f,x+dx,y+dy)) in data)
+    print('Upper ceiling steps',changes(original),changes(roof))
+    assert changes(roof)<=changes(original)
     rows=[];edges=[]
     for p,(cap,rule) in roof.items():
         f,x,y=p
@@ -55,7 +74,7 @@ def fit(sp):
             elif q not in ground and q not in walking and p not in stairs:
                 lo=ground[p];kind='boundary'
             else:continue
-            if kind=='change':lo=max(lo,round(ground[p]+2.4,3))
+            if kind=='change' and p in walking and q in walking:lo=max(lo,round(ground[p]+2.4,3))
             if lo>=cap:continue
             X=x+int(dx==1);Y=y+int(dy==1)
             edges.append([f,X,Y,abs(dy),abs(dx),lo,cap,kind])

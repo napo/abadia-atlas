@@ -17,6 +17,7 @@ function lightGrid(){
  for(const [f,x,y,w,d] of spatial.shellPanels)mark(f,x,y,w,d);
  for(const [f,t,x,y,w,d] of spatial.ceilings)mark(f,x,y,t?d:w,t?w:d);
  for(const [f,x,y] of spatial.stairs)for(const l of [f,f+1])mark(l,x-2,y-2,5,5);
+ if(showCourts)courtLight(floor,cover);
  for(const [x,y,d,t] of routing.doors)for(const dir of [d,d+t]){
   const [u,v]=[[1,0],[0,-1],[-1,0],[0,1]][(4+dir)%4];
   for(let i=0;i<3;i++){const k=lightIndex(0,x+i*u,y+i*v);solid[k]=0;floor[k]=1;cover[k]=1}
@@ -103,13 +104,26 @@ function sunPatch(x,y,z,hour){
  }
  return light
 }
+function gardenSun(x,y,z,hour){
+ if(!showCourts||hour===2||x<48||x>64||y<64||y>80||z>5.6)return 0;
+ const a=hour===0?.68:-1.22,b=hour===0?.37:.55,depth=5.38-z;
+ const edge=Math.min(6-Math.abs(x-56-a*depth),6-Math.abs(y-72-b*depth));
+ if(edge<=0)return 0;
+ let light=Math.min(1,edge*3);
+ if(z<1.6)for(const u of [53,59])for(const v of [69,75]){
+  const t=Math.max(0,Math.min(3.35,((x-u)*a+(y-v)*b)/(a*a+b*b)));
+  const d=Math.hypot(x-u-t*a,y-v-t*b);
+  light*=.19+.81*Math.min(1,Math.max(0,(d-.48+.075*t)*6))
+ }
+ return light*.38
+}
 function litPixel(rgb,x,y,z,f,hour,normal,grid){
  const sky=lightSample(grid,f,x,y,0),contact=lightSample(grid,f,x,y,1);
  const daylight=lightSample(grid,f,x,y,2),flame=lightSample(grid,f,x,y,3);
  const ground=aging.field[4*lightIndex(f,Math.floor(x),Math.floor(y))]*.6||0;
  const height=Math.abs(z-ground);
  const occlusion=1-contact*(.08+.41*Math.exp(-1.9*height));
- const sun=f===0&&daylight>.012?sunPatch(x,y,z,hour):0;
+ const sun=f===0?(daylight>.012?sunPatch(x,y,z,hour):0)+gardenSun(x,y,z,hour):0;
  const ambient=(.48+.38*sky+.29*daylight)*normal;
  const warmth=flame*(hour===0?.46:hour===1?1.26:1.75)/(1+.19*(height-1.42)**2);
  const r=ambient*(hour===0?.99:hour===1?1.08:.73)+warmth*1.65+sun*1.22;
@@ -139,8 +153,8 @@ function bakedLight(T){
   centers:{value:new Float32Array(interiorLight.windows.map(p=>p[4]+p[6]/2))}}
 }
 function installLight(shader,bake){
- Object.assign(shader.uniforms,{atlasIrradiance:{value:bake.texture},atlasLightOn:bake.enabled,atlasHour:bake.hour,atlasCenters:bake.centers});
- shader.fragmentShader='uniform sampler2D atlasIrradiance; uniform float atlasLightOn,atlasHour,atlasCenters[6];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ Object.assign(shader.uniforms,{courtOn:{get value(){return Number(showCourts)}},atlasIrradiance:{value:bake.texture},atlasLightOn:bake.enabled,atlasHour:bake.hour,atlasCenters:bake.centers});
+ shader.fragmentShader='uniform sampler2D atlasIrradiance; uniform float courtOn,atlasLightOn,atlasHour,atlasCenters[6];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
  if(atlasLightOn>.5){
   vec2 atlasCoord=vec2(ageXYZ.x,ageXYZ.y+ageType.y*256.)/vec2(256.,768.);
   vec4 lightGridSample=texture2D(atlasIrradiance,atlasCoord);
@@ -160,6 +174,17 @@ function installLight(shader,bake){
      beam=max(beam,clamp(min(min((widthAtHeight-d)*10.,(d-.045)*13.),(t-2.)*6.),0.,1.));
     }
    }
+  }
+  if(courtOn>.5&&ageType.y<.5&&atlasHour<1.5&&ageXYZ.z<5.6&&abs(ageXYZ.x-56.)<8.&&abs(ageXYZ.y-72.)<8.){
+   vec2 slope=atlasHour<.5?vec2(.68,.37):vec2(-1.22,.55);
+   vec2 edge=6.-abs(ageXYZ.xy-vec2(56.,72.)-slope*(5.38-ageXYZ.z));
+   float garden=.38*clamp(min(edge.x,edge.y)*3.,0.,1.);
+   if(ageXYZ.z<1.6)for(int j=0;j<4;j++){
+    vec2 delta=ageXYZ.xy-vec2(j<2?53.:59.,(j==0||j==2)?69.:75.);
+    float t=clamp(dot(delta,slope)/dot(slope,slope),0.,3.35);
+    garden*=.19+.81*clamp((length(delta-slope*t)-.48+.075*t)*6.,0.,1.);
+   }
+   beam+=garden;
   }
   outgoingLight=(ambient*outgoingLight+diffuseColor.rgb*(vec3(1.7,.67,.2)*warm+vec3(2.,1.45,.85)*beam))*ao;
  }

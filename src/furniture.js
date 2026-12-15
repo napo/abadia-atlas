@@ -1,5 +1,9 @@
 // Floor, source screen, object, centre, local ground height and direction towards the reader.
 const furnishingPlan=[
+ [1,64,'desk',66,97,0,0,1],
+ [1,76,'desk',64,93.48,4.8,0,-1],
+ [1,75,'desk',69.49,73,1.2,-1,0],
+ [1,76,'desk',69.49,77,1.2,-1,0],
  [1,77,'desk',70.46,101,2.4,1,0],
  [1,78,'desk',79.54,101,2.4,-1,0],
  [1,67,'desk',32.46,64,4.8,1,0],

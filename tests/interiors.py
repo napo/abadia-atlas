@@ -27,3 +27,14 @@ assert not bad
 for key,name in [('shellPanels','InteriorPanels'),('shellEdges','InteriorEdges')]:
     with open('docs/'+name+'.csv') as stream:
         assert len(list(csv.DictReader(stream)))==len(s[key])
+# The inferred soffit may lower a ceiling, never raise it through the floor above.
+for f,x,y,w,d,z,r in s['shellPanels']:
+    if r!='soffit':continue
+    for i in range(w):
+        for j in range(d):
+            assert f>0 and z<=G.get((f+1,x+i,y+j),100)-.3199
+print('Upper floor step count',sum(abs(z-H[q])>.001 for (f,x,y),z in H.items() if f for q in [(f,x+1,y),(f,x,y+1)] if q in H))
+for f,x,y,dx,dy,z,Z,k in s['shellEdges']:
+    if k!='change':continue
+    a,b=(f,x,y),(f,x-dy,y-dx)
+    if a not in P or b not in P:assert abs(z-min(H[a],H[b]))<.001

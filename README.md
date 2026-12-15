@@ -154,4 +154,34 @@ Open **Modello 3D → Visita in prima persona** and select **Banco dell’amanue
 
 ![Scribe’s desk in the interactive viewer](screenshots/desk.png)
 
-[Download the furniture alone](models/Furniture.glb) for nine individually selectable assemblies. The [detailed abbey](models/Facades.glb) already includes them.
+[Download the furniture alone](models/Furniture.glb) for thirteen individually selectable assemblies. The [detailed abbey](models/Facades.glb) already includes them.
+
+## Interior continuity
+
+In **Visita in prima persona**, choose **Scriptorium** or **Biblioteca** with **Interni ricostruiti** enabled. Upper-floor ceilings share heights where clearance permits. Stair heads meet adjacent ceiling panels, and four more writing desks replace generic blocks at the scriptorium.
+
+![Matching views before and after the interior revision](screenshots/junctions.png)
+
+## Stone stairs
+
+Select **Visita in prima persona → Rampa dello scriptorium**. Compare the same camera with **Scale in pietra** disabled and enabled. The detailed geometry includes sloped parapets, worn nosings and vaulted transitions. The four flights share the original route anchors.
+
+![Scriptorium stairs before and after](screenshots/stairs.png)
+
+[Four flights in a separate GLB](models/Stairs.glb)
+
+## Continuous landings
+
+In **Visita in prima persona**, choose **Rampa dello scriptorium**, **Scala della biblioteca**, **Scala orientale** or **Scala occidentale**. With **Interni ricostruiti**, **Scale in pietra** and **Piani continui** enabled, walk up or down and turn around on the stairs. **Altro pianerottolo** jumps to the opposite end of the same flight. The paired scene is local to the approach and stairwell.
+
+![Views from opposite landings of the same scriptorium stairs](screenshots/landings.png)
+
+Open the local GLB sections separately in Blender. [Scriptorium](models/Landing-flight.glb) · [Library](models/Landing-books.glb) · [East](models/Landing-east.glb) · [West](models/Landing-west.glb)
+
+## Cloister and inner courts
+
+Select **Visita in prima persona → Chiostro del pozzo**. Follow the surrounding gallery or choose **Galleria del chiostro** for a second angle. Switch between morning, vespers and night. **Chiostro e cortili** toggles the new geometry and sky exposure.
+
+![Cloister seen from the south gallery](screenshots/cloister.png)
+
+The cloister is a proposed interpretation of a square gap in the map. The original routes remain on its perimeter. Six other courts have covered arcades. [Download the seven courtyard assemblies](models/Courts.glb).

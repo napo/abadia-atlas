@@ -1,6 +1,6 @@
 # Reproducing Abadía Atlas
 
-Use AbadiaAtlas-Arredi.zip or substitute AbadiaAtlas-Arredi-Source.zip below. Only the full package includes checksums.txt for all 46 outputs. The optional online reference comparison is separate from the offline build.
+Use AbadiaAtlas-Chiostro.zip or substitute AbadiaAtlas-Chiostro-Source.zip below. Only the full package includes checksums.txt for all 46 outputs. The optional online reference comparison is separate from the offline build.
 
 ## 1. Prepare a clean workspace
 
@@ -15,7 +15,7 @@ python3 --version
 From the directory containing the archive, extract it into a new folder. The archive has no enclosing project directory.
 
 ```bash
-unzip AbadiaAtlas-Arredi.zip -d abadia-atlas
+unzip AbadiaAtlas-Chiostro.zip -d abadia-atlas
 cd abadia-atlas
 mkdir -p input
 ```
@@ -334,3 +334,31 @@ tools/spaces.py maps the same 186 zones as Spaces.csv to neutral stone, outdoor 
 Run `node tests/furniture.cjs` after the build. It renders four views and a comparison, checks floor support and wall cells, tests nearby route segments against each footprint and exports work/Furniture.glb with one named node per assembly in atlas coordinates. Copy it into models/. Run `node tests/facades.cjs` for the furnished assembly.
 
 The layout in src/furniture.js uses the screen numbers of reconstructed furniture as anchors. It moves the detailed models to platform edges to keep the graph clear. The bench and second bookcase are interpretive additions. The code creates the pages, markings, bindings, quills, inkwells and candleholders procedurally. The markings do not reproduce manuscript text. GLB exports use static colours and do not include the viewer's candle lighting. Furniture.glb is a separate subset of the furnished assembly. Do not overlay both files.
+
+## Interior continuity
+
+The soffit rule in tools/interiors.py propagates lower ceiling heights across up to six adjacent covered cells along each axis on the upper floors. It keeps 3.6 units of clearance, respects the recorded object bounds and never raises a ceiling through the floor above. The original upper rule remains in effect wherever the underside is unchanged. Run python tests/interiors.py and node tests/furniture.cjs to verify the result. In the first-person view src/interiors.js adds coved joints and connects the stair head to the adjacent ceilings. These inferred details belong to the visit. The detailed assembly and furniture exports include the revised scriptorium furniture.
+
+Where a ceiling step borders a non-walkable cell, the vertical joint spans the full difference in height. Between two walkable cells the clearance safeguard takes priority. The edge checks in tests/interiors.py verify both conditions.
+
+## Stone stairs
+
+Open Modello 3D → Visita in prima persona → Rampa dello scriptorium. Keep Interni ricostruiti enabled for the stair vault. Toggle Scale in pietra for the original profile. The four flights group 13 strips by elevation and direction. Nine risers of 0.2 units preserve the three 0.6-unit transitions. The landing, barrel vault, sloping underside, mouldings and weathering are interpretive. The visit shows a simplified preview of the next floor beyond the landing before switching levels. The original route graph remains authoritative.
+
+Run node tests/stairs.cjs to check the nine tread heights, reverse and forward edges on the four flights, and paired camera views. Copy work/Stairs.glb to models/. This standalone subset uses the same coordinates as the furnished model. Avoid overlaying both. Run node tests/facades.cjs to regenerate the complete assembly.
+
+## Continuous landings
+
+Select Visita in prima persona and Rampa dello scriptorium. Leave Interni ricostruiti, Scale in pietra and Piani continui on. Altro pianerottolo moves the camera to the opposite end and turns it around. Walking still follows the original floor graph.
+
+The viewer joins the actual two floor meshes locally, clipping triangles against the vertical section at each flight. A single staircase bridges the section. Surface shading follows the source floor even after the route node changes. The adjoining space is bounded for performance. Outside the stair approach the viewer resumes ordinary single-floor rendering. The stone returns and blind arcades are hypotheses. The two-level sections are local studies, not whole buildings.
+
+Run node tests/landings.cjs. It verifies that the same mesh survives both crossing directions, compares Canvas pixels at identical midpoint poses, and writes four Landing-*.glb files and matching PNG views under work/. Copy the four GLBs to models/. They are separate cutaways with overlapping coordinates, intended to be opened individually.
+
+## Cloister and inner courts
+
+Choose Modello 3D → Visita in prima persona → Chiostro del pozzo or Galleria del chiostro. Keep Interni ricostruiti and Luce interna enabled. Toggle Chiostro e cortili to compare the same view. Six additional destinations use the original zone IDs.
+
+The central garden occupies the unassigned square [48,64) × [64,80) between covered galleries. It has no new navigation nodes. Visitors stay on the original perimeter. The three possible cloister zones 0-005 through 0-007 retain their upper floors. The six other porticoes use level subareas of the possible courts 0-004 and 0-008 through 0-012. src/courts.js records their coordinates. The landscaping, roof slopes, open sky and two directional daylight presets are interpretive. The shadows are approximate.
+
+Run node tests/courts.cjs after building. The test checks upper-floor exclusions, clearance of solid objects from the route grid, repeatable views and the lighting toggle. Copy work/Courts.glb into models/. It contains the garden and six porticoes in atlas coordinates without surrounding rooms. The full model exported by node tests/facades.cjs includes these details. The viewer computes light at runtime. The static GLB uses material colours.

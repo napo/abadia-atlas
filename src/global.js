@@ -61,7 +61,7 @@ function focusBeam(){
  cx=x+1;cy=y+1;cz=l*6.6+z-1.6;span=13;zoom=1;px=py=0;a=-1.24;b=.48;render()
 }
 function globalModel(refit,joined=-1){
- const walking=arguments[2]===true;
+ const walking=arguments[2]===true,landing=arguments[3];
  if(joined<0){
  const both=united();$("#unityPanel").hidden=!both;
  const exterior=outside();$('#exteriorPanel').hidden=!exterior;$('#indoorPanel').hidden=exterior;$('#outsideBtn').hidden=exterior;$('#heading').textContent=exterior?'Abbazia · esterno':'Modello 3D';
@@ -76,7 +76,7 @@ function globalModel(refit,joined=-1){
  const levels=walking?[joined]:joined>=0?[0,1,2].slice(0,joined+1):area>=10?[0]:area<2?[0,1,2]:area<5?[area-2]:area===5?[0]:[area===9?1:0,area===9?2:1];
  const gates=[[24,35],[27.5,103],[91,99.5],[94.5,38],[169,65],[37,84],[43,35],[89,120],...doorLines().map(p=>[p.x+.5,p.y+.5])];
  let [ox,oy]=area>=6?gates[area-6]:area===5?[136,152]:area===3||area===4?[56,72]:[112,96];
- const visible=(x,y)=>bay?(x>=bay[2]-(bay[1]?0:1)&&x<bay[2]+(bay[1]?bay[5]:bay[4]+1)&&y>=bay[3]-(bay[1]?1:0)&&y<bay[3]+(bay[1]?bay[4]+1:bay[5])):area>=14?Math.abs(x-ox)<5&&Math.abs(y-oy)<5:area===13?Math.abs(x-ox)<10&&Math.abs(y-oy)<7:area>=10?Math.abs(x-ox)<9&&Math.abs(y-oy)<5:area<5||Math.abs(x-ox)<(area===5?16:11)&&Math.abs(y-oy)<(area===5?25:11);
+ const visible=(x,y)=>landing?Math.abs(x-landing.x)<=48&&Math.abs(y-landing.y)<=48:bay?(x>=bay[2]-(bay[1]?0:1)&&x<bay[2]+(bay[1]?bay[5]:bay[4]+1)&&y>=bay[3]-(bay[1]?1:0)&&y<bay[3]+(bay[1]?bay[4]+1:bay[5])):area>=14?Math.abs(x-ox)<5&&Math.abs(y-oy)<5:area===13?Math.abs(x-ox)<10&&Math.abs(y-oy)<7:area>=10?Math.abs(x-ox)<9&&Math.abs(y-oy)<5:area<5||Math.abs(x-ox)<(area===5?16:11)&&Math.abs(y-oy)<(area===5?25:11);
  const pos=f=>6.6*f+explode*f;
  const lines=(x,y,X,Y,z,Z,col)=>quad(col,[x,y,z],[X,Y,z],[X,Y,Z],[x,y,Z]);
  const top=(x,y,w,d,h,col)=>quad(col,[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]);
@@ -101,6 +101,8 @@ function globalModel(refit,joined=-1){
   }
   if(f===0&&masonry&&showWalls)leafRecesses(faces);
   if(walking&&tour.envelope)stairFaces(f,faces);
+  const useStairs=stoneStairs&&!bay&&area<14;
+  if(useStairs)stairCuts(f,faces,visible);
   if(f===0)drawDoors(visible);
   addEdges(f,base,visible,0,0,$('#gprops').checked,showWalls&&area<14);
   const visited=new Set(),edges=[];
@@ -165,6 +167,16 @@ function globalModel(refit,joined=-1){
   }
   if(furnished&&$('#gprops').checked)for(const plan of furnishingPlan){
    if(plan[0]===f&&visible(plan[3],plan[4])){renderFurniture(plan,base);num++}
+  }
+  if(useStairs)for(const g of flights()){
+   const upper=f===g.f+1;
+   if(!visible(g.x,g.y)||!(f===g.f||upper&&(walking||explode||!levels.includes(g.f))))continue;
+   if(landing&&landing.x===g.x&&landing.y===g.y)continue;
+   buildFlight(g,explode*f,showWalls&&(walking?tour.envelope:$('#roof').selectedIndex===3||masonry))
+  }
+  if(!f&&showCourts&&showWalls&&!bay&&area<14)for(const court of courts){
+   const [,x,y,w,d]=court;
+   if(visible(x+w/2,y+d/2))drawCourt(court)
   }
   const beamStart=tris.length;
   if(inferredBeam&&showWalls&&area<14)for(const [l,x,y,z,h] of spatial.beams){
