@@ -4,7 +4,7 @@ const walkPoints=routing.points;
 function walkOK(i,mask=doorBits){return !!(walkPoints[i]?.[5]&(1<<mask))}
 function walkNext(i,dx,dy,mask=doorBits){
  const [,x,y]=walkPoints[i];
- return walkPoints[i][6].find(j=>walkOK(j,mask)&&walkPoints[j][1]===x+dx&&walkPoints[j][2]===y+dy)
+ return walkPoints[i][6].find(j=>walkOK(j,mask)&&!mealBlocked(walkPoints[i],walkPoints[j])&&walkPoints[j][1]===x+dx&&walkPoints[j][2]===y+dy)
 }
 function walkAnchor(f,x,y){
  let id,dist=Infinity;
@@ -50,8 +50,15 @@ function tourPlan(){
  return tour.path
 }
 function tourJump(place){
- const dest={flight:walkAnchor(0,28,107),west:walkAnchor(0,24,38),east:walkAnchor(0,94,100),books:walkAnchor(1,95,40),desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
+ const dest={folio:walkAnchor(1,24,98),gallery:walkAnchor(1,18,99),copyists:walkAnchor(1,37,51),archive:walkAnchor(2,19,38),stacks:walkAnchor(2,19,108),hall:walkAnchor(0,151,57),table:walkAnchor(0,160,56),kitchen:walkAnchor(0,152,41),hearth:walkAnchor(0,152,36),pantry:walkAnchor(0,154,38),church:walkAnchor(0,136,83),choir:walkAnchor(0,135,72),altar:walkAnchor(0,136,67),ribs:walkAnchor(0,136,78),aisle:walkAnchor(0,141,83),flight:walkAnchor(0,28,107),west:walkAnchor(0,24,38),east:walkAnchor(0,94,100),books:walkAnchor(1,95,40),desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
  let i=dest[place];
+ const number=place.startsWith('rubric')?+place.slice(6):0,sign=rubrics[number-100];
+ if(sign){
+  const [x,y,a,b]=sign,d=3;
+  i=walkAnchor(2,Math.floor(x+a*d),y+b*d);
+  literary=true;mirrorOpen=number===115;tour.changed=true;tour.mesh=null;
+  $('#walkSymbols').checked=$('#modelSymbols').checked=true;$('#symbolControls').hidden=false
+ }
  const court=courts.find(c=>place==='court'+c[0]);
  if(court)i=walkAnchor(0,court[1]+Math.floor(court[3]/2)-1,court[2]+court[4]-3);
  if(place==='cloister')i=walkAnchor(0,55,81);
@@ -62,6 +69,9 @@ function tourJump(place){
  if(court||place==='cloister'||place==='cloisterSide'){
   tour.yaw=place==='cloisterSide'?-.29:place==='cloister'?-1.42:-1.45;tour.pitch=.04
  }
+ const churchCamera={folio:[-1.25,-0.28],gallery:[-0.25,0.04],copyists:[-0.82,0.05],archive:[-2.94,0.06],stacks:[2.78,0.06],hall:[0,0.03],table:[-1.98,-0.21],kitchen:[-1.5,0.01],hearth:[-1.43,-0.1],pantry:[-0.16,0.05],church:[-1.57,.22],choir:[-1.45,.21],altar:[-1.57,.15],ribs:[-1.57,1.22],aisle:[-1.50,.22]}[place];
+ if(churchCamera)[tour.yaw,tour.pitch]=churchCamera;
+ if(sign){tour.yaw=Math.atan2(-sign[3],-sign[2]);tour.pitch=number===114?.29:.39}
  $('#walkPlace').value=place;tourPlan();
  if(place==='route'&&tour.path.length>1)tour.yaw=walkDirection(i,tour.path[1]);
  tourPaint()
@@ -126,6 +136,7 @@ function tourTick(now){
     tour.message=to===undefined?'Passaggio bloccato.':''
    }
   }
+  if(mirrorEdge(tour.node,to)){tour.auto=false;tour.message='Usa Rivela passaggio per attraversare lo specchio.';to=undefined}
   if(to!==undefined)tour.step={to,t:0}
  }
  if(tour.step){
@@ -220,7 +231,7 @@ function tourRaster(g,W,H,eye){
      const Xw=eye.x+front*co-right*si,Yw=eye.y+front*si+right*co,Zw=eye.z+up*cp+d*sp-6.6*surfaceFloor;
      if(wearType)rgb=agedColor(rgb,wearType,surfaceFloor,Xw,Yw,Zw);
      if(lighting){
-      const value=key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,surfaceFloor,eye.hour,L,lighting);
+      const value=churchGlass.includes(key)&&eye.hour!==2?rgb:key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,surfaceFloor,eye.hour,L,lighting);
       const haze=fade*(eye.hour===2?.35:.68);
       pix[k*4]=(value>>16)*(1-haze)+(fog>>16)*haze;
       pix[k*4+1]=((value>>8)&255)*(1-haze)+((fog>>8)&255)*haze;
@@ -262,6 +273,7 @@ function tourPaint(){
  if(!threeActive)tourRaster(g,W,H,eye);
  tourMap(eye);
  const door=tourNearby(),room=screenIndex.get(eye.floor*256+Math.floor(eye.x/16)+16*Math.floor(eye.y/16));
+ symbolUpdate(room);
  $('#where').textContent=vaultFloors[eye.floor]+(room===undefined?'':' · Stanza '+room)+' · '+(threeActive?'Three.js':'Canvas');
  $('#walkDoor').disabled=door<0;$('#walkDoor').textContent=door<0?'Porta · E':((doorBits&(1<<door))?'Chiudi':'Apri')+' P'+door+' · E';
  $('#guideBtn').disabled=tour.path.length<2;$('#guideBtn').textContent=tour.auto?'Pausa':'Segui percorso';

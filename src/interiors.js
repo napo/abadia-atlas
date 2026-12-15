@@ -13,17 +13,18 @@ function walkShell(f,joining=false){
  const start=tris.length,heights=new Map();
  for(const [l,x,y,w,d,h,rule] of spatial.shellPanels){
   if(f!==l)continue;
+  if(!f&&churchArea(x,y)&&x+w<=144&&y+d<=86)continue;
   const col=rule==='upper'&&!f?'a87449':'d6b38d';
   if(f||!showCourts||!courtCeiling(x,y,w,d,h,col))quad(col,[x,y,h],[x,y+d,h],[x+w,y+d,h],[x+w,y,h]);
   for(let i=0;i<w;i++)for(let j=0;j<d;j++)heights.set(x+i+256*(y+j),h)
  }
  for(const [l,x,y,dx,dy,lo,hi,kind] of spatial.shellEdges){
-  if(f===l&&(f||!courtEdge(x,y,dx,dy)))quad(kind==='boundary'?'b06c48':'c9a783',[x,y,lo],[x+dx,y+dy,lo],[x+dx,y+dy,hi],[x,y,hi])
+  if(f===l&&(f||!churchArea(x,y))&&(f||!courtEdge(x,y,dx,dy)))quad(kind==='boundary'?'b06c48':'c9a783',[x,y,lo],[x+dx,y+dy,lo],[x+dx,y+dy,hi],[x,y,hi])
  }
  // A coved plaster return along the inside of long wall/ceiling joints.
  const joints=new Map();
  for(const [l,x,y,dx,dy,lo,hi,kind] of spatial.shellEdges){
-  if(l!==f||(!f&&courtEdge(x,y,dx,dy))||hi-lo<.55||kind==='change')continue;
+  if(l!==f||(!f&&churchArea(x,y))||(!f&&courtEdge(x,y,dx,dy))||hi-lo<.55||kind==='change')continue;
   const sign=heights.get(x+256*y)===hi?1:-1;
   const key=[dx,dx?y:x,hi,sign].join('/');
   if(!joints.has(key))joints.set(key,[]);

@@ -11,7 +11,51 @@ function changeAge(v){
  for(const id of ['#finishAge','#visitAge'])$(id).value=String(v);
  if(tour.open)tourPaint();else render()
 }
+// Nearest combustion source in each cell. Store sub-cell offsets and local elevation.
+// Marks stay in place when illumination or the time of day changes.
+function depositField(){
+ const out=new Uint8Array(256*768*4),dist=new Float32Array(256*768).fill(100);
+ function mark(f,x,y,z,w=1){
+  for(let i=Math.floor(x)-3;i<=x+3;i++)for(let j=Math.floor(y)-3;j<=y+3;j++){
+   const k=lightIndex(f,i,j),u=x-i-.5,v=y-j-.5,d=(u*u+v*v)/(w*w);
+   if(d>=dist[k]||d>6)continue;
+   dist[k]=d;
+   out.set([Math.round(128+u*32),Math.round(128+v*32),Math.round(16*z),Math.round(96*w)],4*k)
+  }
+ }
+ for(const [x,y,z,,f] of interiorLight.lamps)mark(f,x,y,z-6.6*f+1.38);
+ if(furnished)for(const [f,,kind,x,y,h,dx,dy] of furnishingPlan){
+  if(kind==='desk')mark(f,x-1.12*dy-.12*dx,y+1.12*dx-.12*dy,h+1.61);
+  if(kind==='shelf')mark(f,x+.1*dx,y+.1*dy,h+2.94)
+ }
+ if(showMeals){
+  for(const x of tables)for(const y of rows)mark(0,x,y,3);
+  for(const x of [151.55,152.5,153.45])mark(0,x,32.55,1.82,1.85)
+ }
+ if(showChurch)for(const x of [134.5,137.5])mark(0,x,63.66,4.35);
+ return out
+}
+function deposits(){
+ const key=Number(furnished)+2*Number(showMeals)+4*Number(showChurch);
+ if(aging.key!==key){
+  if(!interiorLight.lamps.length)lightGrid();
+  aging.soot=depositField();aging.key=key
+ }
+ return aging.soot
+}
+function sootAt(k,x,y,z,n,m){
+ const data=aging.soot,w=data[k+3]/96;
+ if(!w)return 0;
+ const rise=z-data[k+2]/16;
+ if(rise<0||rise>5)return 0;
+ const u=x-Math.floor(x)-.5-(data[k]-128)/32+.21*(m-.5);
+ const v=y-Math.floor(y)-.5-(data[k+1]-128)/32+.15*(n-.5);
+ const radius=w*(.32+.25*rise);
+ return Math.max(0,1-(u*u+v*v)/(radius*radius))*Math.min(1,rise*2,5-rise)*(.8+.4*n)
+}
+
 function ageFields(){
+ deposits();
  if(aging.field)return aging;
  const packed=atob(spatial.wear),field=new Uint8Array(256*768*4);
  let k=0;
@@ -84,10 +128,11 @@ function agedColor(rgb,type,f,x,y,z){
   }
   R+=(L-R)*mix;G+=(A-G)*mix;B+=(C-B)*mix
  }
- const tint=1+.22*(n-.5)+.055*dust;
+ const heat=f===0&&showMeals?Math.max(0,1-((x-152.5)**2+(y-32.5)**2)/10):0;
+ const tint=1+.29*(n-.5)+.055*dust;
  let r=R*tint,g=G*tint,b=B*tint;
  if(type===1||type===6){
-  const base=z-.6*field[k],wet=Math.min(1,Math.max(0,(.58+1.33*m-base)*.92));
+  const base=z-.6*field[k],wet=(1-heat)*Math.min(1,Math.max(0,(.58+1.33*m-base)*.92));
   const lime=Math.min(1,Math.max(0,(n+.15*m-.53-.24*wet)*7))*.78;
   r=(r+(211+15*dust-r)*lime)*(1-.41*wet);
   g=(g+(191+14*dust-g)*lime)*(1-.33*wet);
@@ -99,7 +144,27 @@ function agedColor(rgb,type,f,x,y,z){
  }else if(type===3){
   const rust=Math.max(0,(n-.59)*1.6);r+=68*rust;g+=7*rust;b*=1-.56*rust
  }else if(type===4){
-  const stain=.7+.3*m;r*=stain;g*=stain;b*=stain
+  const streak=Math.sin(30*(x+.83*y)+4*n+.6*m);
+  const stain=.57+.38*m+.07*streak,scuff=Math.max(0,(n-.6)*2)*(.6+dust*.4);
+  r=r*stain+66*scuff;g=g*stain+53*scuff;b=b*stain+39*scuff
+ }
+ if(type===1||type===6||type===7||type===8){
+  const above=z-.6*field[k],wet=(1-heat)*Math.min(1,Math.max(0,(.72+.82*n+.45*m-above)*1.6));
+  const crust=Math.min(1,Math.max(0,(.35-n+.09*dust)*8));
+  const chip=crust*(.38+.35*wet),soot=sootAt(k,x,y,z,n,m);
+  const scale=1-.52*soot;
+  r=(r*(1-chip)+137*chip)*(1-.32*wet)*scale;
+  g=(g*(1-chip)+106*chip)*(1-.23*wet)*scale;
+  b=(b*(1-chip)+78*chip)*(1-.31*wet)*scale
+ }else if(type===2){
+  const polish=lightSample(field,f,x,y,1);
+  const edge=1-.23*(1-polish)*(.48+.65*m);
+  r=(r+(183-r)*.36*polish)*edge;
+  g=(g+(169-g)*.36*polish)*edge;
+  b=(b+(146-b)*.36*polish)*edge
+ }else if(type===4){
+  const scale=1-.45*sootAt(k,x,y,z,n,m);
+  r*=scale;g*=scale;b*=scale
  }
  return Math.min(255,R+(r-R)*amount)<<16|Math.min(255,G+(g-G)*amount)<<8|Math.min(255,B+(b-B)*amount)
 }
@@ -110,16 +175,16 @@ function ageTextures(T){
   if(repeat){t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true}
   t.needsUpdate=true;return t
  }
- return {field:texture(field,256,768,false),grain:texture(grain,512,512,true)}
+ return {soot:texture(aging.soot,256,768,false),field:texture(field,256,768,false),grain:texture(grain,512,512,true)}
 }
 function weatherShader(mat,maps,bake){
- mat.customProgramCacheKey=()=> 'atlas-weather-1';
+ mat.customProgramCacheKey=()=> 'atlas-weather-2';
  mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{roomFinish,ageAmount:aging.amount,ageField:{value:maps.field},ageGrain:{value:maps.grain}});
+  Object.assign(shader.uniforms,{hearthOn:{get value(){return Number(showMeals)}},roomFinish,ageAmount:aging.amount,sootField:{value:maps.soot},ageField:{value:maps.field},ageGrain:{value:maps.grain}});
   shader.vertexShader='attribute vec3 ageInfo; varying vec3 ageXYZ; varying vec2 ageType;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   ageXYZ=vec3(position.x,-position.y,position.z-ageInfo.z);
   ageType=ageInfo.xy;`);
-  shader.fragmentShader='uniform float ageAmount,roomFinish; uniform sampler2D ageField, ageGrain; varying vec3 ageXYZ; varying vec2 ageType;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  shader.fragmentShader='uniform float hearthOn,ageAmount,roomFinish; uniform sampler2D ageField, ageGrain, sootField; varying vec3 ageXYZ; varying vec2 ageType;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
   if((ageAmount>0.0||roomFinish>.5) && ageType.x>0.5){
    vec4 localData=texture2D(ageField,vec2(ageXYZ.x,ageXYZ.y+256.0*ageType.y)/vec2(256.0,768.0));vec3 grid=localData.rgb;
    vec2 fields=ageXYZ.xy+vec2(0.,.73*ageXYZ.z);
@@ -157,9 +222,11 @@ function weatherShader(mat,maps,bake){
     }
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(max(vec3(0.),vec3(L,A,C)/255.),vec3(2.2)),blend);
    }
+   vec2 hearthDelta=ageXYZ.xy-vec2(152.5,32.5);
+   float dry=ageType.y<.5?hearthOn*max(0.,1.-dot(hearthDelta,hearthDelta)/10.):0.;
    vec3 aged=diffuseColor.rgb*(1.0+.42*(grit.r-.5)+.09*(grit.b-.5));
    if(ageType.x<1.5||(ageType.x>5.5&&ageType.x<6.5)){
-    float wet=clamp((.58+1.33*grit.g-ageXYZ.z+153.0*grid.r)*.92,0.,1.);
+    float wet=(1.-dry)*clamp((.58+1.33*grit.g-ageXYZ.z+153.0*grid.r)*.92,0.,1.);
     float lime=.78*smoothstep(.53,.68,grit.r+.15*grit.g-.24*wet);
     aged=mix(aged,vec3(.65,.52,.33)+.09*(grit.b-.5),lime)*(1.-vec3(.65,.55,.63)*wet);
     roughnessFactor=mix(roughnessFactor,.57,wet*ageAmount);
@@ -171,7 +238,31 @@ function weatherShader(mat,maps,bake){
     float oxide=smoothstep(.59,.95,grit.r);
     aged=mix(aged,vec3(.31,.09,.028),oxide);
     roughnessFactor=mix(roughnessFactor,.9,oxide*ageAmount);
-   }else if(ageType.x<4.5)aged*=.49+.51*grit.g;
+   }else if(ageType.x<4.5){
+    float streak=sin(30.*(ageXYZ.x+.83*ageXYZ.y)+4.*grit.r+.6*grit.g);
+    float stain=.57+.38*grit.g+.07*streak;
+    aged=aged*stain*stain+vec3(.18,.12,.07)*max(0.,grit.r-.6);
+   }
+   bool mineral=ageType.x<1.5||ageType.x>5.5;
+   if(mineral){
+    float wet=(1.-dry)*clamp((.72+.82*grit.r+.45*grit.g-ageXYZ.z+153.*grid.r)*1.6,0.,1.);
+    float chip=clamp((.35-grit.r+.09*(grit.b-.5))*8.,0.,1.)*(.38+.35*wet);
+    aged=mix(aged,vec3(.25,.145,.075),chip)*(1.-vec3(.53,.41,.52)*wet);
+    roughnessFactor=mix(roughnessFactor,.62,wet*ageAmount);
+   }else if(ageType.x<2.5){
+    float polish=grid.g*grid.b;
+    aged=mix(aged,vec3(.48,.40,.29),.36*polish)*(1.-.4*(1.-polish)*(.48+.65*grit.g));
+   }
+   if(mineral||(ageType.x>3.5&&ageType.x<4.5)){
+    vec4 src=255.*texture2D(sootField,vec2(ageXYZ.x,ageXYZ.y+256.*ageType.y)/vec2(256.,768.));
+    float rise=ageXYZ.z-src.z/16.;
+    if(src.w>0.&&rise>0.&&rise<5.){
+     vec2 offset=fract(ageXYZ.xy)-.5-(src.xy-128.)/32.+vec2(.21,.15)*(grit.gr-.5);
+     float radius=src.w/96.*(.32+.25*rise);
+     float soot=max(0.,1.-dot(offset,offset)/(radius*radius))*min(1.,min(rise*2.,5.-rise))*(.8+.4*grit.r);
+     aged*=pow(1.-.5*soot,2.);
+    }
+   }
    diffuseColor.rgb=mix(diffuseColor.rgb,aged,ageAmount);
   }`)
   installLight(shader,bake)

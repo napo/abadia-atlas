@@ -152,7 +152,7 @@ function globalModel(refit,joined=-1){
    if(detailed&&kind==='window'&&n===44)continue;
    if(f!==floor||!$('#gprops').checked||!visible((bb[0]+bb[3])/2,(bb[1]+bb[4])/2))continue;
    const row=data.find(r=>r[1]===n&&r[3]===o),[,X,Y]=rooms.find(r=>r[3]===n),start=tris.length;
-   if(furnished&&kind==='furniture'&&furnishingPlan.some(p=>p[0]===f&&p[1]===n&&(p[2]==='bed'?row[0]===30:[69,70].includes(row[0]))))continue;
+  if(furnished&&kind==='furniture'&&furnishingPlan.some(p=>p[0]===f&&p[1]===n&&(p[2]==='bed'?row[0]===30:[69,70].includes(row[0]))))continue;
    const [dx,dy,dz,s,x,y,z]=shift;
    stoneDetail=masonry||$('#carved').checked;
    geometricModel(row,true);stoneDetail=false;
@@ -165,6 +165,7 @@ function globalModel(refit,joined=-1){
    if(kind==="furniture"&&$("#evidence").checked)dressFurniture(row,bb,explode*f);
    num++
   }
+  if(f===2&&literary&&!bay)symbolMesh(base);
   if(furnished&&$('#gprops').checked)for(const plan of furnishingPlan){
    if(plan[0]===f&&visible(plan[3],plan[4])){renderFurniture(plan,base);num++}
   }
@@ -178,6 +179,8 @@ function globalModel(refit,joined=-1){
    const [,x,y,w,d]=court;
    if(visible(x+w/2,y+d/2))drawCourt(court)
   }
+  if(!f&&showMeals&&showWalls&&!bay&&area<14&&(visible(165,57)||visible(152,39)))mealMesh(walking?tour.envelope:masonry||$("#roof").selectedIndex===3);
+  if(!f&&showChurch&&showWalls&&!bay&&area<14&&visible(136,75))churchMesh(walking?tour.envelope:$('#roof').selectedIndex===3||masonry);
   const beamStart=tris.length;
   if(inferredBeam&&showWalls&&area<14)for(const [l,x,y,z,h] of spatial.beams){
    if(f===l&&visible(x,y)&&visible(x+1,y+1)){box(x,y,base+z,x+2,y+2,base+h,'25e1cc');quad('158779',[x,y,base+z],[x,y+2,base+z],[x+2,y+2,base+z],[x+2,y,base+z])}

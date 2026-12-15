@@ -39,7 +39,9 @@ function lightGrid(){
  }
  const lamps=[];
  interiorLight.desk=deskLight;
- if(deskLight)for(const [f,,kind,x,y,,dx,dy] of furnishingPlan){
+ if(deskLight)for(const [f,source,kind,x,y,,dx,dy] of furnishingPlan){
+  if(kind==='desk'&&source>=200)windowSeeds.push(lightIndex(f,Math.floor(x),Math.floor(y)));
+  if(kind==='shelf')fireSeeds.push(lightIndex(f,Math.floor(x+dx),Math.floor(y+dy)));
   if(kind==='desk')fireSeeds.push(lightIndex(f,Math.floor(x-1.12*dy-.12*dx),Math.floor(y+1.12*dx-.12*dy)))
  }
  for(const [f,a,x,y,w,d,g] of spatial.ceilings){
@@ -72,6 +74,8 @@ function lightGrid(){
    }
   }
  }
+ if(showMeals)mealLights(fireSeeds);
+ if(showChurch)churchLight(fireSeeds,windowSeeds);
  spread(skySeeds,0,4.7);spread(windowSeeds,2,3.8);spread(fireSeeds,3,2.1);
  // Give wall faces the illumination of their neighbouring rooms.
  for(let k=0;k<size;k++)if(solid[k]){

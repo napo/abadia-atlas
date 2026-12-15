@@ -122,6 +122,7 @@ function makeEngine(T,surface,gl,quality=0){
     if(kind==='oak'||kind==='limestone')material.color.setHex(parseInt(key,16)).lerp(new T.Color(0xffffff),.67)
    }
    if(historic){geo.setAttribute('ageInfo',new T.BufferAttribute(info,3));weatherShader(material,wearMaps,bake)}
+   if(churchGlass.includes(key)){material.emissive.setHex(parseInt(key,16));material.emissiveIntensity=.58}
    if(key==='ffef98'){material.emissive.setHex(0xffbb52);material.emissiveIntensity=2}
    material.shadowSide=T.DoubleSide;
    const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
@@ -144,6 +145,9 @@ function makeEngine(T,surface,gl,quality=0){
    if(bake.revision!==interiorLight.revision){
     bake.texture.image.data=field;bake.texture.needsUpdate=true;bake.revision=interiorLight.revision
    }
+  }
+  if(wearMaps.soot.image.data!==deposits()){
+   wearMaps.soot.image.data=aging.soot;wearMaps.soot.needsUpdate=true
   }
   if(source!==meshData)rebuildMesh(meshData,!!eye);
   if(quality){
@@ -179,7 +183,7 @@ function makeEngine(T,surface,gl,quality=0){
  return {renderer,frame,quality,clear(){
   clear();sun.shadow.dispose();rig?.dispose();
   for(const entry of cache.values())for(const t of Object.values(entry))t.dispose();
-  bake.texture.dispose();cache.clear();wearMaps.field.dispose();wearMaps.grain.dispose()
+  bake.texture.dispose();cache.clear();wearMaps.soot.dispose();wearMaps.field.dispose();wearMaps.grain.dispose()
  },gl}
 }
 async function benchEngine(){

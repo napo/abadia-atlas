@@ -12,6 +12,8 @@ function mazeOpen(){libOpen();mazeMode(true)}
 function mazeShow(n){
  const d=mazeData.paths[n],sealed=$('#mazeSeal').checked,blocked=sealed&&+n===115;
  $('#mazeDest').value=n;
+ const overlaps=libRows.filter(r=>r.screens.split(' ').includes(String(n))).map(r=>r.id);
+ $('#readingInfo').textContent=symbolLabel(+n)+' · Vani della pianta letteraria sovrapposti alla schermata '+(overlaps.join(', ')||'assenti')+'. La sovrapposizione è geometrica.';
  const p=blocked?mazeData.paths[114].path:d.path;
  const last=p[p.length-1];
  $('#mazeLine').setAttribute('points',p.join(' '));

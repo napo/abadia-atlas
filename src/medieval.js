@@ -2,9 +2,9 @@
 const surfacesByColor=new Map();
 for(const [kind,colors] of Object.entries({
  masonry:'b06c48 a4563c a45840 c2ab8b b38b63 86533c',
- limestone:'e3b57f d7b688 efd5a2 f6d79e dfb47b c08051 ecd5a4 cfaa78 eccb93 dcb584 ebc697 f2d5a1 b58a54 e8c694 c99b66 dab17e ffdfa4 edd09b e4bc83 d1a878 deb581 a87852 a77553 bd9565 99704c e3b57f cda77f edc891 c9a783 d6b38d f6d69d dfae72 f5ce90 c8965c',
- oak:'8d5130 a9693b 945733 6c4a26 a87449 b47b50 c69262 815234 78452f 583323',
- iron:'434047 514841 352e2b',
+ limestone:'dfc8a4 ba9877 d7b995 ac8e6e b39471 c4a583 ccb18e c8ac89 ad8a68 e3b57f d7b688 efd5a2 f6d79e dfb47b c08051 ecd5a4 cfaa78 eccb93 dcb584 ebc697 f2d5a1 b58a54 e8c694 c99b66 dab17e ffdfa4 edd09b e4bc83 d1a878 deb581 a87852 a77553 bd9565 99704c e3b57f cda77f edc891 c9a783 d6b38d f6d69d dfae72 f5ce90 c8965c',
+ oak:'925831 66381f bb824d 765035 543521 8d5130 a9693b 945733 6c4a26 a87449 b47b50 c69262 815234 78452f 583323',
+ iron:'373433 434047 514841 352e2b',
  clay:'934d38 d8c6a9 bd8660 bc6a42',
  flagstone:'509497 8bbfb0 95b7d2 51757b'
 }))for(const key of colors.split(' '))surfacesByColor.set(key,kind);
@@ -34,8 +34,8 @@ function patina(kind,N){
    const U=u*cols+(kind!=='clay'?hash(64,j%rows)*.8:0)+.035*noise(u,v,17),k=Math.floor(U);
    const gap=Math.min(U-k,1-U+k,V-j,1-V+j);
    const rim=Math.max(0,Math.min(1,(gap-.002)*39)),cell=hash(k%cols+20,j%rows+1);
-   tone=mix(.89+.06*fine+.12*fog,tone+.16*(cell-.5),rim);
-   bump=mix(.51,bump+.05*cell,rim);ao=.91+.09*rim;rough+=.07*(1-rim)
+   tone=mix(.946+.04*fine+.09*fog,tone+.082*(cell-.5),rim);
+   bump=mix(.56,bump+.028*cell,rim);ao=.956+.044*rim;rough+=.07*(1-rim)
   }else if(kind==='oak'){
    const vein=noise(u,v,18,3),ring=Math.sin(6.2831853*(u*46+vein*2+noise(u,v,7,2)));
    tone+=.28*(vein-.5)+.095*ring+.15*(noise(u,v,160,6)-.5);

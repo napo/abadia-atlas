@@ -16,7 +16,7 @@ function shortest(source,target,mask){
    const path=[i];while(prev[i]!==i){i=prev[i];path.push(i)}
    return {path:path.reverse(),source,target,mask}
   }
-  for(const j of points[i][6])if(prev[j]<0&&ok(j)){prev[j]=i;q.push(j)}
+  for(const j of points[i][6])if(prev[j]<0&&ok(j)&&!mealBlocked(points[i],points[j])){prev[j]=i;q.push(j)}
  }
  return {error:'Nessun collegamento con queste porte.'}
 }

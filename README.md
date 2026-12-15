@@ -185,3 +185,61 @@ Select **Visita in prima persona → Chiostro del pozzo**. Follow the surroundin
 ![Cloister seen from the south gallery](screenshots/cloister.png)
 
 The cloister is a proposed interpretation of a square gap in the map. The original routes remain on its perimeter. Six other courts have covered arcades. [Download the seven courtyard assemblies](models/Courts.glb).
+
+## Abbey church
+
+![Nave](screenshots/church.png)
+
+Select **Visita in prima persona → Chiesa · navata centrale** to explore the nave, side aisles, timber choir, raised sanctuary and ribbed vaults. The proposed church extends from the possible chapel in zone 0-015. Its placement and decoration are interpretive. The **Chiesa abbaziale** switch lets you compare the reconstruction with the underlying model.
+
+[Standalone church model](models/Church.glb) · [Four viewpoints](screenshots/church-views.png)
+
+## Refectory and kitchens
+
+The interpretation of sector 0-002 uses the connected halls at elevation 1.2. Their original function is uncertain. Open Visita in prima persona and select Refettorio · sala or Cucina · focolare. Enable Interni ricostruiti for the trusses. Refettorio e cucine toggles furnishings and their navigation constraints. Recalculate active map routes after toggling. The original spatial data are unchanged.
+
+Run `node tests/meals.cjs` after the build to render the five views and test the path with and without furniture. Copy work/Refectory.glb to models/ for the isolated study. Run `node tests/facades.cjs` for the integrated model. Lighting is simulated in the viewer.
+
+![Refectory](screenshots/refectory.png)
+
+## Scriptorium and labyrinth library
+
+Open Visita in prima persona and select Scriptorium · miniatura, galleria or copisti, or Biblioteca · armadi or raccolte. Toggle Arredi medievali to compare with the base reconstruction. The paired lancets are inset decorative panels. They simulate daylight without cutting openings through the outer walls. New furnishing IDs 200–217 mark interpretive placements on existing floor cells. Shelf marks are illustrative.
+
+Run `node tests/books.cjs` after rebuilding. It checks floor support and route clearances and writes Furniture.glb, Scriptorium.glb and Armaria.glb under work/. Copy these to models/ along with Facades.glb from `node tests/facades.cjs`. The two study files isolate furnishings by floor at local elevation. Open the viewer for dynamic lighting and the surrounding rooms.
+
+![Scriptorium and library](screenshots/scriptorium-views.png)
+
+## Symbolic library
+
+Open Labirinto, select a screen and press Visita in 3D. Each entry lists the rooms intersecting that screen in the existing literary overlay. This is a geometric comparison only. The sixteen Latin words, colour bands, drapery and emblems are original Atlas interpretations. Screen 115 is a candidate for the Finis Africae.
+
+The optional Labirinto · lettura letteraria layer starts off. In the first-person view select Biblioteca · specchio. Use Rivela passaggio to remove the stylised mirror screen across the nine crossing edges. A direct jump to 115 opens it automatically. The mirror has painted highlights, not real-time reflections. The map's separate boundary exclusion is analytical. The underlying route graph is unchanged and automatic walking pauses at a closed mirror.
+
+Run `node tests/symbols.cjs` and `node tests/maze.cjs` after building. Copy work/Symbols.glb into models/ for distribution. It contains the optional layer alone at local library elevation, with the mirror closed. The standard assembly is unchanged.
+
+![Library inscriptions and passage](screenshots/symbols.png)
+
+## Manuscript lettering
+
+The optional library signs use an original Gothic-inspired broad-nib alphabet with painted initials. The words are unchanged. The strokes are geometry shared by Canvas, Three.js and Symbols.glb. No system font or online asset is required. Edit bookHands and writeRubric in src/symbols.js, rebuild and run `node tests/symbols.cjs`. Generate the lettering proof with `node tests/lettering.cjs`.
+
+![Sixteen rubrics](screenshots/iscrizioni.png)
+
+## Pigments on plaster
+
+The literary layer replaces all suspended signs with proposed stone arches and lime plaster. The strokes follow the crown of the arch. Each opening has its own fixed seed for flaking, fine fissures and pigment variation. These are interpretive portals, not documented historical fabric. The original route graph remains unchanged. The lettering sheet is a flat reference for the alphabet.
+
+Run `node tests/symbols.cjs` after rebuilding to check the 16 centre crossings and camera destinations, render all screens and export work/Symbols.glb. Copy it to models/ for the optional layer. In the first-person tour open Biblioteca · specchio and select Rivela passaggio.
+
+![Painted arches](screenshots/intonaco.png)
+
+## Weathering throughout the abbey
+
+Use the age selector in the first-person visit or the medieval material view. Compare Senza patina, Patina lieve, Patina naturale (default) and Patina intensa. Room finishes and lighting are independent controls. Senza patina retains the underlying material grain and painted inscriptions.
+
+Wall damp, lime losses, stone polish, wood grain and deposits above flame sources use fixed world coordinates. Traffic is an estimate based on the existing wear grid. Surface aging is an interpretive runtime effect, not a reconstruction of historical damage. Standalone GLBs retain their base materials.
+
+Run `node tests/aging.cjs` after rebuilding for comparisons of seven locations on all three levels. Run `node tests/medieval.cjs` for Three.js scene and shader checks and `node tests/medieval-browser.cjs` with a WebGL-enabled Chromium for browser rendering. The left column shows the underlying materials, the right shows natural weathering.
+
+![Before and after](screenshots/patina-abbazia.jpg)

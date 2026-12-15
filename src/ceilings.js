@@ -19,7 +19,7 @@ function bayCamera(row,below=false){
  span=Math.max(w+4,d*.82,(h+r-g+2+d*Math.abs(Math.sin(b)))*1.31);
  px=py=0;zoom=1;render()
 }
-function ceilingMesh(row,base,part=1){
+function ceilingMesh(row,base,part=1,segments=24){
  const [f,t,x,y,w,d,g,h,r,s,kind]=row;
  const point=(u,v,z)=>[x+(t?v:u),y+(t?u:v),base+h+z];
  const arch=p=>Math.sqrt(Math.max(0,1-(2*p-1)**2));
@@ -52,8 +52,8 @@ function ceilingMesh(row,base,part=1){
   return
  }
  if(masonry&&kind==='groin'){
-  for(const flip of [false,true])for(let i=0;i<24&&i/24<part;i++){
-   const A=i/24,B=Math.min(part,(i+1)/24);
+  for(const flip of [false,true])for(let i=0;i<segments&&i/segments<part;i++){
+   const A=i/segments,B=Math.min(part,(i+1)/segments);
    const p=(q,t)=>point(Math.min(w,Math.max(0,w*(flip?1-q:q)+.095*Math.cos(t*Math.PI/4))),d*q,r*arch(q)-.155*Math.sin(t*Math.PI/4));
    for(let j=0;j<4;j++)quad(dressedStone?'edc891':i%2?'f5ce90':'c8965c',p(A,j),p(B,j),p(B,j+1),p(A,j+1))
   }
@@ -75,7 +75,7 @@ function ceilingMesh(row,base,part=1){
    }
   }
  }
- const n=24,m=kind==='groin'?n:Math.ceil(d/1.5);
+ const n=segments,m=kind==='groin'?n:Math.ceil(d/1.5);
  for(let j=0;j<m&&j/m<part;j++){
   const v=d*j/m,V=Math.min(last,d*(j+1)/m);
   for(let i=0;i<n;i++){
