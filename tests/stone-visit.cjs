@@ -1,0 +1,21 @@
+const fs=require('fs'),c=require('@napi-rs/canvas').createCanvas(1200,900),els={canvas:c},document={querySelector:s=>els[s]??(els[s]={selectedIndex:0,checked:s!=='#projectOne',value:'5'}),querySelectorAll:s=>[]},window={addEventListener(){}},requestAnimationFrame=f=>f();c.clientWidth=1200;c.clientHeight=900;
+const code=fs.readFileSync('docs/index.html','utf8').split('<script>').slice(1).join('<script>').split('</script>')[0];
+document.createElement=()=>require('@napi-rs/canvas').createCanvas(128,128);
+const check=require('node:assert/strict'),make=require('@napi-rs/canvas').createCanvas;
+els['#eye']=make(800,480);els['#radar']=make(360,360);
+els['#tour']={showModal(){}};let queue=[];
+new Function('require','fs','document','window','requestAnimationFrame','cancelAnimationFrame','check','queue',code+`
+$('#style').selectedIndex=4;$('#spacing').value=34;$('#gmarks').checked=false;$('#contactMap').checked=false;$('#bayPart').value=100;mode(4);
+const original=tris;const testFrame=()=>{const fn=queue.shift();if(fn)fn(1)};testFrame();
+tourOpen();
+tourJump('windows');
+const nodeBefore=tour.node;
+for(const on of [false,true]){
+ dressStone(on);check.equal(nodeBefore,tour.node);
+ console.log('Dressed',on,tour.mesh.length);
+ fs.writeFileSync('work/gallery-'+on+'.png',$('#eye').toBuffer('image/png'));
+ tour.node=walkAnchor(0,168,62);tour.yaw=1.14;tour.pitch=.15;tourPaint();
+ fs.writeFileSync('work/detail-'+on+'.png',$('#eye').toBuffer('image/png'));
+ tourJump('windows')
+}
+`)(require,fs,document,window,f=>queue.push(f),()=>{},check,queue)

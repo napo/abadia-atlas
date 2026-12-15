@@ -151,6 +151,10 @@ P('docs/Spaces.html').write_text(plan)
 export()
 from tools.continuity import reconstruct
 reconstruct(spatial)
+from tools.interiors import fit as fit_interior
+fit_interior(spatial)
+from tools.weather import fit as fit_weather
+fit_weather(spatial)
 html=html.replace('@@SPACES@@',compact(plan).replace('</','<\\/'))
 html=html.replace('@@GLOBAL@@',P('src/global.js').read_text().replace('@@SPATIAL@@',compact(spatial)))
 html=html.replace("function globalModel(refit,joined=-1){",P("src/routes.js").read_text()+"\nfunction globalModel(refit,joined=-1){")
@@ -170,9 +174,9 @@ html=html.replace('@@UNITYHTML@@',P('src/unified.html').read_text()).replace('@@
 import base64
 three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
-html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
+html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
 html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
-html=html.replace('@@PANJS@@',P('src/pan.js').read_text()).replace('@@VISIT@@',P('src/visit.html').read_text()).replace('@@VISITJS@@',P('src/visit.js').read_text())
+html=html.replace('@@PANJS@@',P('src/pan.js').read_text()).replace('@@VISIT@@',P('src/visit.html').read_text()).replace('@@VISITJS@@',(P('src/interiors.js').read_text()+'\n'+P('src/visit.js').read_text()))
 from html import escape as escape_notice
 notice='Abadía Atlas · original software · SPDX-License-Identifier: AGPL-3.0-or-later\nSee the accompanying release ZIP for corresponding source and build instructions. Third-party works and derived data are excluded from this grant.\n\nThree.js\n'+P('vendor/THREE-LICENSE.txt').read_text()+'\n'+P('LICENSE').read_text()
 html=html.replace('@@NOTICES@@',escape_notice(notice))

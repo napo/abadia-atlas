@@ -24,11 +24,11 @@ function texture(key){
   u%=1;v%=1;
   let k=chess?(i+j)%2:((37*i+17*j+13*i*j)%19)/20;
   if(rose)k=Math.abs(u-.5)+Math.abs(v-.5)<.28?.92:.18;
-  let color=blend(A,B,k),noise=((x*7+y*41+x*y*3)%29)/29;
+  let color=blend(A,B,rose||roof?k:.5+(k-.5)*.52),noise=((x*7+y*41+x*y*3)%29)/29;
   if(rose&&Math.abs(u-.5)+Math.abs(v-.5)<.1)color=0xdbb57b;
-  if(u<cols/128||v<rows/128)color=M;
+  if(u<cols/128||v<rows/128)color=blend(color,M,roof?.55:.23);
   else if(roof)color=blend(color,0x48251b,.33*(.5+.5*Math.cos(u*6.283)));
-  else if(u<cols/64||v<rows/64)color=blend(color,0xffefd5,.2);
+  else if(u<cols/64||v<rows/64)color=blend(color,0xffefd5,.05);
   pixels[x+y*128]=blend(color,noise>.5?0xffffff:0,Math.abs(noise-.5)*.09)
  }
  return tileCache[key]={pixels,s,t,avg:blend(A,B,.5)}
@@ -58,7 +58,7 @@ function carvedColumn(x,y,z,h){
  const bands=[[0,.5],[.13,.5],[.19,.43],[.24,.46],[.32,.37],[.39,.31],[h-.66,.275],[h-.6,.33],[h-.53,.31],[h-.26,.47],[h-.18,.48],[h-.16,.52],[h,.52]];
  const point=(i,j)=>{
   const [a,r]=bands[j],theta=i*Math.PI/12;
-  const radius=r*((j===5||j===6)&&i%2?.91:1);
+  const radius=dressedStone?r*(1+.012*Math.sin(3*theta+x+y)):r*((j===5||j===6)&&i%2?.91:1);
   return [x+radius*Math.cos(theta),y+radius*Math.sin(theta),z+a]
  };
  for(let i=0;i<24;i++){
@@ -67,7 +67,7 @@ function carvedColumn(x,y,z,h){
  }
  for(const i of [-1,1])for(const j of [-1,1]){
   const X=x+i*.27,Y=y+j*.27;
-  box(X-.088,Y-.088,z+h-.42,X+.088,Y+.088,z+h-.18,'ecd5a4')
+  stoneBlock(X-.088,Y-.088,z+h-.42,X+.088,Y+.088,z+h-.18,'ecd5a4')
  }
 }
 function cover(row,base,roof){

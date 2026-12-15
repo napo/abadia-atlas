@@ -19,7 +19,7 @@
 <div id="doorSet"></div><div class="chips"><button onclick="changeDoors(0)">Stato iniziale</button><button onclick="changeDoors(31)">Apri tutte</button></div>
 <label><input id="showDoors" type="checkbox" checked onchange="changeDoors(doorBits)">Mostra ante nelle viste spaziali</label></div>
 <iframe hidden title="Tre piani"></iframe>
-<main><section><div class="row"><button class="primary" id="visitBtn" onclick="tourOpen()">Visita in prima persona</button><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><button id="realBtn" onclick="chooseMedieval()">Realistico medievale</button><select hidden id="daylight" aria-label="Luce" onchange="render()"><option>Mattino</option><option selected>Vespro</option><option>Notte</option></select><select id="style" aria-label="Rendering" onchange="medievalPreview=false;engineLabel();render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button id="panBtn" aria-pressed="false" onclick="panToggle()" title="Trascina per spostare la vista">PAN</button><button onclick="panCenter()" title="Azzera solo lo spostamento">Ricentra</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
+<main><section><div class="row"><button class="primary" id="visitBtn" onclick="tourOpen()">Visita in prima persona</button><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><select id="finishAge" title="Invecchiamento dei materiali" aria-label="Invecchiamento dei materiali" onchange="changeAge(this.value)"><option value="0">Senza patina</option><option value="0.35">Patina lieve</option><option value="0.68" selected>Patina naturale</option><option value="1">Patina intensa</option></select><label id="lightControl"><input id="modelLight" type="checkbox" checked onchange="setInteriorLight(this.checked)"> Luce interna</label><button id="realBtn" onclick="chooseMedieval()">Realistico medievale</button><select hidden id="daylight" aria-label="Luce" onchange="render()"><option>Mattino</option><option selected>Vespro</option><option>Notte</option></select><select id="style" aria-label="Rendering" onchange="medievalPreview=false;engineLabel();render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button id="panBtn" aria-pressed="false" onclick="panToggle()" title="Trascina per spostare la vista">PAN</button><button onclick="panCenter()" title="Azzera solo lo spostamento">Ricentra</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
 <article><canvas></canvas></article><footer><a style="color:#94ebdf" download="AbadiaAtlas-source.zip" href="data:application/zip;base64,@@SOURCES@@">Codice sorgente · AGPL 3+</a> · Trascina per ruotare · Rotella per lo zoom · PAN, Maiusc o tasto centrale per spostare · Due dita per spostare e ingrandire<p id="msg"></p></footer></section>
 <aside><h2 id="heading"></h2>
 <div id="entranceHelp" hidden><p>Studio dell’ingresso tra le schermate 23, 22 e 21. Trascina il modello per osservarlo da un altro lato.</p><div class="chips"><button onclick="jumpRoom(23)">Stanza 23</button><button onclick="jumpRoom(22)">Stanza 22</button><button onclick="jumpRoom(21)">Stanza 21</button></div><button onclick="mode(4);goExtent(5)">Ingresso nel modello completo</button></div>
@@ -53,6 +53,8 @@
 <details id="openingTools"><summary>Facciate interne · 45 aperture</summary>
 <div class="chips"><button onclick="openPortal('round')">Tutto sesto</button><button onclick="openPortal('segmental')">Ribassato</button><button onclick="openPortal('pointed')">Ogiva</button><button onclick="openPortal('lintel')">Portale</button></div>
 <label>Apertura<select id="openingId" onchange="openPortal()"></select></label>
+<label><input id="modelFinish" type="checkbox" checked onchange="setFinishes(this.checked)"> Finiture per ambiente</label>
+<label><input id="modelStone" type="checkbox" checked onchange="dressStone(this.checked)"> Pietra lavorata</label>
 <label><input id="rich" type="checkbox" onchange="setMasonry(this.checked);globalModel(false)">Dettagli architettonici</label>
 <small id="openingRead">Seleziona un’apertura. Le forme e le finiture sono ipotetiche.</small>
 <div class="chips"><button onclick="locatePortal()">Nel modello</button><button onclick="timberView()">Anta P0</button><button onclick="setMasonry(true);openBay('groin');lookUnder()">Costoloni</button></div>
@@ -232,6 +234,11 @@ if(threeActive&&view===4&&W&&H){
 const med=view===4&&medievalPreview,light=med?previewLights(proj):null,hour=med?$('#daylight').selectedIndex:0;
 const time=timesOfDay[hour],tint=[[1.07,1,.92],[1.16,.88,.68],[.57,.72,1.05]][hour];
 let style=med?5:$("#style").selectedIndex;
+const localLight=view===4&&interiorLight.enabled&&useInteriorField()&&(style===4||med)&&!drag?lightGrid():null;
+if(localLight)ageFields();
+const agingOn=view===4&&(aging.amount.value>0||roomFinish.value)&&(style===4||med)&&!drag;
+if(agingOn)ageFields();
+const spacingAge=$('#extent').selectedIndex===0?Number($('#spacing').value):0;
 const sceneMesh=drag&&(view===1||view===4)&&coarse.length?coarse:tris;
 for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):sceneMesh)){
  
@@ -239,6 +246,7 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
  if(Math.abs(det)<.001)continue;
  let [m,n,o]=q.map((d,h)=>d-p[h]),[e,f,g]=r.map((d,h)=>d-p[h]),X=n*g-o*f,Y=o*e-m*g,Z=m*f-n*e,L=.45+.55*Math.abs((X*-.45+Y*.35+Z*.82)/Math.hypot(X,Y,Z)),rgb=parseInt(col,16);
  const kind=med&&surfacesByColor.get(col);
+ const wearType=(agingOn||localLight)?ageSurface(surfacesByColor.get(col),X,Y,Z):0,wearFloor=wearType?ageLayer(l):0;
  if(med){
   const [dx,dy,dz]=time.dir;
   L=[.56,.42,.26][hour]+[.57,.55,.29][hour]*Math.abs(X*dx-Y*dy+Z*dz)/(Math.hypot(X,Y,Z)*Math.hypot(dx,dy,dz))
@@ -261,6 +269,11 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
   const size=kind?256:128,a=(uv0[0]+U*du[0]+V*dv[0])*size,b=(uv0[1]+U*du[1]+V*dv[1])*size;
   rgb=mat.pixels[(Math.floor(a)&(size-1))+size*(Math.floor(b)&(size-1))];
   if(s<24||drag)rgb=mat.avg
+ }
+ if(wearType)rgb=agedColor(rgb,wearType,wearFloor,p[0]+U*m+V*e,p[1]+U*n+V*f,p[2]+U*o+V*g-wearFloor*(6.6+spacingAge));
+ if(localLight&&wearType){
+  const v=litPixel(rgb,p[0]+U*m+V*e,p[1]+U*n+V*f,p[2]+U*o+V*g-wearFloor*(6.6+spacingAge),wearFloor,hour,L,localLight);
+  pix[idx]=v>>16;pix[idx+1]=(v>>8)&255;pix[idx+2]=v&255;pix[idx+3]=255;continue
  }
  if(med){
   let fire=0;

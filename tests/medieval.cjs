@@ -23,6 +23,15 @@ document.createElement=()=>require('@napi-rs/canvas').createCanvas(128,128);
    const scene=currentScene();check(scene instanceof T.Scene);
    const models=scene.children.filter(m=>m.isMesh);
    check(models.length);
+   const aged=models.find(m=>m.geometry.getAttribute('ageInfo'));
+   check(aged);
+   const shader={...T.ShaderLib.standard,uniforms:{}};
+   aged.material.onBeforeCompile(shader);
+   check(shader.fragmentShader.includes('vec3 aged=')&&shader.vertexShader.includes('ageXYZ=vec3'));
+   check(shader.fragmentShader.includes('lightGridSample'));
+   check.equal(shader.uniforms.ageAmount,aging.amount);
+   check.equal(shader.uniforms.roomFinish,roomFinish);
+   check.equal(aged.geometry.getAttribute('ageInfo').count,aged.geometry.getAttribute('position').count);
    if(level){
     const material=models.find(m=>m.material.aoMap).material;
     check.equal(material.bumpMap.image.width,[0,256,512,1024][level]);

@@ -44,8 +44,8 @@ function wallStrips(edges,emit){
    const start=cells[i++];
    while(i<cells.length&&cells[i]===cells[i-1]+1)i++;
    const end=cells[i-1]+1;
-   if(+dx)emit(+fixed,start,+fixed,end,+lo,+hi,col);
-   else emit(start,+fixed,end,+fixed,+lo,+hi,col);
+   if(+dx)emit(+fixed,start,+fixed,end,+lo,+hi,col,+dx,+dy);
+   else emit(start,+fixed,end,+fixed,+lo,+hi,col,+dx,+dy);
    count++;
   }
  }
@@ -100,6 +100,7 @@ function globalModel(refit,joined=-1){
    openings++;
   }
   if(f===0&&masonry&&showWalls)leafRecesses(faces);
+  if(walking&&tour.envelope)stairFaces(f,faces);
   if(f===0)drawDoors(visible);
   addEdges(f,base,visible,0,0,$('#gprops').checked,showWalls&&area<14);
   const visited=new Set(),edges=[];
@@ -122,7 +123,7 @@ function globalModel(refit,joined=-1){
     lines(i,j,i+Math.abs(dy),j+Math.abs(dx),lo,h,wall?wallKey(f,x,y):'51757b');
    }
   }
-  saved+=edges.length-wallStrips(edges,lines);
+  saved+=edges.length-wallStrips(edges,masonry&&dressedStone?stoneWall:lines);
   if(joined<0&&showWalls&&$('#contactMap').checked){
    for(const [l,n,m,x,y,dx,dy,a,b,k] of spatial.contacts){
     if(f!==l||!visible(x,y)||!visible(x+dx,y+dy))continue;

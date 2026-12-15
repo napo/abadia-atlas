@@ -111,3 +111,39 @@ In **Modello 3D**, click **Visita in prima persona**. Use WASD to walk, drag to 
 ![Entrance, vaulted hall and door P0 in Canvas](screenshots/visit.png)
 
 Use **PAN** on the drawing toolbar, Shift-drag or hold the middle mouse button. On the main canvas, use two fingers to move and pinch to zoom. **Ricentra** clears translation while keeping zoom and orientation. Mappa and Ambienti have their own PAN controls. First-person dragging always turns the camera.
+
+## Interior continuity
+
+In **Visita in prima persona**, toggle **Interni ricostruiti** to compare the inferred ceilings, wall junctions and stair transitions. The view defaults to the reconstructed interior. The new stone and terracotta finishes use thinner, lower-contrast joints in both views. The screenshot compares the previous release on the left with the new one on the right, with the same Canvas camera and morning light.
+
+![Entrance before and after the revised materials and interior shell](screenshots/interiors.png)
+
+See [the panel inventory](docs/InteriorPanels.csv), [the edge inventory](docs/InteriorEdges.csv) and INSTRUCTION.md for assumptions. The inferred shell does not change the routing graph.
+
+## Surface weathering
+
+In **Modello 3D** or **Visita in prima persona**, choose **Senza patina**, **Patina lieve**, **Patina naturale** or **Patina intensa**. The choice carries over between the two views. The default is **Patina naturale**.
+
+![Entrance without weathering and with the natural finish](screenshots/patina.png)
+
+Both frames use the same Canvas camera and morning light. The damp band follows local floor heights. Worn limewash, timber stains and oxidation are illustrative. Floor wear uses [simulated route counts](docs/Wear.csv). See INSTRUCTION.md for the assumptions.
+
+## Interior lighting
+
+Choose **Modello 3D → Visita in prima persona → Galleria delle finestre**. Compare morning, vespers and night from the same position. **Luce interna** toggles the effect independently of surface wear. Daylight follows the reconstructed window shapes. The sun angles and candle positions are interpretive.
+
+![Canvas gallery at morning, vespers and night](screenshots/lighting.png)
+
+![Entrance with lighting disabled and enabled](screenshots/lighting-compare.png)
+
+## Dressed stone
+
+In **Visita in prima persona → Galleria delle finestre**, toggle **Pietra lavorata** to compare the original profiles with chamfered sills, moulded jambs and revised columns. The detailed model also adds shallow relief to long walls and supports under vault ribs. The comparison uses the same Canvas camera and morning light.
+
+![Window detail with the option off and on](screenshots/stone.png)
+
+## Room finishes
+
+In **Visita in prima persona** select **Scriptorium** and toggle **Finiture per ambiente**. The gallery below compares the same view with this option off and on. Limewash, limestone, oak and polished floor areas follow the room hypotheses and simulated paths. Unclassified zones use a neutral finish. The procedural treatment is specific to the interactive viewer.
+
+![Scriptorium before and after the room finishes](screenshots/finishes.png)

@@ -28,7 +28,7 @@ function portalDetail(refit){
 function stonePortal(row,base){
  const [,f,k,t,x,y,w,d,s,l,c,h,j,e,style]=row;
  const P=(u,v,z)=>[x+(t?v:u),y+(t?u:v),base+z];
- const block=(u,U,v,V,z,Z,col)=>box(...P(u,v,z),...P(U,V,Z),col);
+ const block=(u,U,v,V,z,Z,col)=>stoneBlock(...P(u,v,z),...P(U,V,Z),col);
  const stone=['cfaa78','eccb93','dcb584','ebc697'];
  const n=k==='door'?1:24,mid=w/2,r=mid-j,rise=c-l;
  // Circular segments through spring and crown. Pointed arcs have mirrored centres.
@@ -61,17 +61,17 @@ function stonePortal(row,base){
   block(u,u+j,0,d,l,h,'b06c48');
   for(const face of [0,d]){
    const dir=face?1:-1;
-   const band=(a,b,z,Z,dep,col)=>block(a,b,Math.min(face,face+dir*dep),Math.max(face,face+dir*dep),z,Z,col);
+   const band=(a,b,z,Z,dep,col)=>dressedStone&&dep<.06?jambFace(P,a,b,z,Z,face,dir,dep,col):block(a,b,Math.min(face,face+dir*dep),Math.max(face,face+dir*dep),z,Z,col);
    const count=Math.ceil((l-s)/.48);
    for(let i=0;i<count;i++)band(u,u+j,s+i*(l-s)/count,s+(i+1)*(l-s)/count,.055,stone[i%4]);
    band(u-.06,u+j+.06,s,s+.17,.16,'b58a54');
    band(u-.075,u+j+.075,l-.13,l+.025,.18,'f2d5a1');
    if(k==='arch'){
     const a=u+j/2,v=face+dir*.09;
-    const rings=[[s+.17,.14],[s+.26,.14],[s+.36,.088],[l-.4,.088],[l-.34,.115],[l-.29,.096],[l-.14,.155],[l-.13,.155]];
+    const rings=dressedStone?[[s+.17,.128],[s+.195,.14],[s+.235,.14],[s+.27,.122],[s+.31,.096],[s+.4,.088],[(s+l)/2,.093],[l-.41,.088],[l-.36,.111],[l-.32,.111],[l-.29,.096],[l-.20,.15],[l-.16,.155],[l-.13,.149]]:[[s+.17,.14],[s+.26,.14],[s+.36,.088],[l-.4,.088],[l-.34,.115],[l-.29,.096],[l-.14,.155],[l-.13,.155]];
     for(let i=1;i<rings.length;i++)for(let m=0;m<10;m++){
      const pt=(b,q)=>P(a+rings[b][1]*Math.cos(q*Math.PI/5),v+rings[b][1]*Math.sin(q*Math.PI/5),rings[b][0]);
-     quad(i===3?'e8c694':'c99b66',pt(i-1,m),pt(i-1,m+1),pt(i,m+1),pt(i,m))
+     quad((dressedStone?i>=5&&i<=7:i===3)?'e8c694':'c99b66',pt(i-1,m),pt(i-1,m+1),pt(i,m+1),pt(i,m))
     }
    }
   }

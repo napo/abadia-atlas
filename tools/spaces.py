@@ -112,6 +112,10 @@ def run(rooms,maps,sp,data):
                 if v==end+1:end=v;continue
                 parts.append(feature('Polygon',[[[start,-y],[start,-y-1],[end+1,-y-1],[end+1,-y],[start,-y]]],dict(zone_id=key)))
                 start=end=v
+    # Map the same cells used by Spaces.geojson, including small isolated zones.
+    palette={'cortile possibile':1,'chiostro possibile':1,'zona letto':2,
+             'cella possibile':2,'cappella possibile':3,'zona scriptorium':4,'zona biblioteca':5}
+    sp['_finishes']=[(f,x,y,palette.get(rows[key]['hypothesis'],0)) for (f,x,y),key in Z.items()]
     write('work/strips.geojson',parts)
     Path('work/out.geojson').unlink(missing_ok=True)
     subprocess.run(['ogr2ogr','-overwrite','-f','GeoJSON','work/out.geojson','work/strips.geojson','-dialect','SQLite','-sql','SELECT zone_id, ST_Union(geometry) AS geometry FROM strips GROUP BY zone_id ORDER BY zone_id'],check=True)

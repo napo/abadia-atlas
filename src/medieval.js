@@ -10,7 +10,7 @@ for(const [kind,colors] of Object.entries({
 }))for(const key of colors.split(' '))surfacesByColor.set(key,kind);
 const historicPalette={
  masonry:[164,137,107],limestone:[213,185,143],oak:[138,83,44],
- iron:[105,99,90],clay:[180,90,54],flagstone:[133,132,117]
+ iron:[105,99,90],clay:[160,102,72],flagstone:[133,132,117]
 };
 function patina(kind,N){
  const tile=new Uint8Array(N*N*4),relief=new Uint8Array(tile.length);
@@ -27,15 +27,15 @@ function patina(kind,N){
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const u=x/N,v=y/N,i=4*(y*N+x);
   const fine=hash(x,y)-.5,fog=noise(u,v,8)-.5,grain=noise(u,v,64)-.5;
-  let tone=1+.22*fog+.14*grain+.08*fine,bump=.62+.07*grain+.04*fine,ao=1,rough=.84+.1*grain;
+  let tone=1+.15*fog+.105*grain+.052*fine,bump=.62+.07*grain+.04*fine,ao=1,rough=.84+.1*grain;
   if(grid){
    const [cols,rows]=grid;
-   const V=v*rows+.055*noise(u,v,19),j=Math.floor(V);
-   const U=u*cols+(kind!=='clay'&&j%2?.5:0)+.045*noise(u,v,25),k=Math.floor(U);
+   const V=v*rows+.04*noise(u,v,13),j=Math.floor(V);
+   const U=u*cols+(kind!=='clay'?hash(64,j%rows)*.8:0)+.035*noise(u,v,17),k=Math.floor(U);
    const gap=Math.min(U-k,1-U+k,V-j,1-V+j);
-   const rim=Math.max(0,Math.min(1,(gap-.014)*19)),cell=hash(k%cols+20,j%rows+1);
-   tone=mix(.53+.09*fine,tone+.32*(cell-.5),rim);
-   bump=mix(.17,bump+.12*cell,rim);ao=.5+.5*rim;rough+=.07*(1-rim)
+   const rim=Math.max(0,Math.min(1,(gap-.002)*39)),cell=hash(k%cols+20,j%rows+1);
+   tone=mix(.89+.06*fine+.12*fog,tone+.16*(cell-.5),rim);
+   bump=mix(.51,bump+.05*cell,rim);ao=.91+.09*rim;rough+=.07*(1-rim)
   }else if(kind==='oak'){
    const vein=noise(u,v,18,3),ring=Math.sin(6.2831853*(u*46+vein*2+noise(u,v,7,2)));
    tone+=.28*(vein-.5)+.095*ring+.15*(noise(u,v,160,6)-.5);
@@ -115,7 +115,7 @@ function lightRig(T,scene,limit){
   const list=eye?eye.lamps:candlePositions(limit);
   for(let i=0;i<limit;i++){
    const {flame,stem,foot,bracket,light}=lamps[i],p=list[i];
-   flame.visible=stem.visible=foot.visible=!!p;
+   flame.visible=stem.visible=foot.visible=!!p&&!(eye&&interiorLight.enabled);
    bracket.visible=!!p?.[3];light.intensity=0;
    if(!p)continue;
    const [x,y,z,torch]=p,h=torch?.72:1.13;
@@ -126,7 +126,7 @@ function lightRig(T,scene,limit){
    }
    stem.scale.y=h;stem.position.set(x,-y,z+h/2);foot.position.set(x,-y,z+.065);
    flame.position.set(x,-y,z+h+.1);light.position.set(x,-y,z+h+.27);
-   light.intensity=(torch?5.8:8.2)*time.fire
+   light.intensity=eye&&interiorLight.enabled?0:(torch?5.8:8.2)*time.fire
   }
  }
  return {place,root,dispose(){scene.remove(root);for(const obj of root.children)if(obj.isMesh){obj.geometry.dispose();obj.material.dispose()}}}

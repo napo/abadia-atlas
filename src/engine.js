@@ -17,6 +17,8 @@ function closeBenchmark(){if(candidate||$('#engTest').disabled)resetProbe()}
 function engineLabel(){
  const model=view===4,rich=model&&threeActive&&gpu?.quality>0;
  $('#engine').textContent=rich?'Motore · Medievale':threeActive&&model?'Motore · Three.js':'Motore · Canvas';
+ $('#lightControl').hidden=!model||(!threeActive&&!medievalPreview&&$('#style').selectedIndex!==4);
+ $('#finishAge').hidden=!model||(!threeActive&&!medievalPreview&&$('#style').selectedIndex!==4);
  $('#visitBtn').hidden=!model;$('#engine').hidden=!model;$('#realBtn').hidden=!model||rich;$('#daylight').hidden=!(rich||model&&medievalPreview);
  if(model&&medievalPreview)$('#engine').textContent='Canvas · Medievale';
  $('#style').hidden=(threeActive||medievalPreview)&&model
@@ -53,6 +55,7 @@ function makeEngine(T,surface,gl,quality=0){
  sun.shadow.normalBias=.09;sun.shadow.bias=-.00015;
  const sky=new T.HemisphereLight(0xe4f2ff,0xd4b89b,1.7);
  scene.add(sun,sun.target,sky);
+ const wearMaps=ageTextures(T),bake=bakedLight(T);
  const cache=new Map(),rig=quality?lightRig(T,scene,[0,1,3,5][quality]):null;
  let lastTime=-1,center,radius,focus='';
  if(quality){
@@ -66,7 +69,8 @@ function makeEngine(T,surface,gl,quality=0){
   meshes.length=0;source=null
  }
  const eyeCamera=new T.PerspectiveCamera(68,1,.065,125);
- function rebuildMesh(meshData){
+ function rebuildMesh(meshData,walking){
+  const spacing=!walking&&$("#extent").selectedIndex===0?Number($("#spacing").value):0;
   clear();lastTime=-1;focus="";
   const buckets=new Map();
   for(const t of meshData){
@@ -75,8 +79,14 @@ function makeEngine(T,surface,gl,quality=0){
   }
   for(const [key,faces] of buckets){
    const pos=new Float32Array(faces.length*9),kind=quality&&surfacesByColor.get(key),tex=quality?kind:finishes[key],uv=tex?new Float32Array(faces.length*6):null;
+   const historic=surfacesByColor.get(key),info=historic?new Float32Array(pos.length):null;
    let pi=0,ui=0;
-   for(const [,,p,q,r] of faces){
+   for(const [label,,p,q,r] of faces){
+    if(historic){
+     const f=ageLayer(label),x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],i=r[0]-p[0],j=r[1]-p[1],k=r[2]-p[2];
+     const type=ageSurface(historic,y*k-z*j,z*i-x*k,x*j-y*i);
+     for(let v=pi;v<pi+9;v+=3){info[v]=type;info[v+1]=f;info[v+2]=f*(6.6+spacing)}
+    }
     let project;
     if(tex){
      const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],i=r[0]-p[0],j=r[1]-p[1],k=r[2]-p[2];
@@ -108,9 +118,11 @@ function makeEngine(T,surface,gl,quality=0){
     material.roughness=1;material.roughnessMap=layout.orm;
     material.aoMap=layout.orm;material.aoMapIntensity=.92;
     material.metalness=kind==='iron'?.72:0;
-    material.bumpMap=layout.bump;material.bumpScale=kind==='masonry'?.105:kind==='oak'?.024:.065;
+    material.bumpMap=layout.bump;material.bumpScale=kind==='masonry'?.037:kind==='oak'?.024:.026;
     if(kind==='oak'||kind==='limestone')material.color.setHex(parseInt(key,16)).lerp(new T.Color(0xffffff),.67)
    }
+   if(historic){geo.setAttribute('ageInfo',new T.BufferAttribute(info,3));weatherShader(material,wearMaps,bake)}
+   if(key==='ffef98'){material.emissive.setHex(0xffbb52);material.emissiveIntensity=2}
    material.shadowSide=T.DoubleSide;
    const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
   }
@@ -125,7 +137,15 @@ function makeEngine(T,surface,gl,quality=0){
  function frame(angle,W,H,eye=null){
   if(gl.isContextLost())throw Error('context');
   const meshData=eye?eye.mesh:tris;
-  if(source!==meshData)rebuildMesh(meshData);
+  bake.enabled.value=interiorLight.enabled&&(eye||useInteriorField())?1:0;
+  bake.hour.value=eye?eye.hour:quality?$('#daylight').selectedIndex:0;
+  if(bake.enabled.value){
+   const field=lightGrid();
+   if(bake.revision!==interiorLight.revision){
+    bake.texture.image.data=field;bake.texture.needsUpdate=true;bake.revision=interiorLight.revision
+   }
+  }
+  if(source!==meshData)rebuildMesh(meshData,!!eye);
   if(quality){
    const hour=eye?eye.hour:$('#daylight').selectedIndex,time=timesOfDay[hour];
    const reach=eye?26:Math.min(radius,Math.max(9,span/zoom*Math.max(1,W/H,H/W)));
@@ -159,7 +179,7 @@ function makeEngine(T,surface,gl,quality=0){
  return {renderer,frame,quality,clear(){
   clear();sun.shadow.dispose();rig?.dispose();
   for(const entry of cache.values())for(const t of Object.values(entry))t.dispose();
-  cache.clear()
+  bake.texture.dispose();cache.clear();wearMaps.field.dispose();wearMaps.grain.dispose()
  },gl}
 }
 async function benchEngine(){

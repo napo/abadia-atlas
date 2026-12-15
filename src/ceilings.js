@@ -55,9 +55,25 @@ function ceilingMesh(row,base,part=1){
   for(const flip of [false,true])for(let i=0;i<24&&i/24<part;i++){
    const A=i/24,B=Math.min(part,(i+1)/24);
    const p=(q,t)=>point(Math.min(w,Math.max(0,w*(flip?1-q:q)+.095*Math.cos(t*Math.PI/4))),d*q,r*arch(q)-.155*Math.sin(t*Math.PI/4));
-   for(let j=0;j<4;j++)quad(i%2?'f5ce90':'c8965c',p(A,j),p(B,j),p(B,j+1),p(A,j+1))
+   for(let j=0;j<4;j++)quad(dressedStone?'edc891':i%2?'f5ce90':'c8965c',p(A,j),p(B,j),p(B,j+1),p(A,j+1))
   }
-  if(part>=.5)box(...point(w/2-.2,d/2-.2,r-.235),...point(w/2+.2,d/2+.2,r),'bd8842')
+  if(part>=.5)stoneBlock(...point(w/2-.2,d/2-.2,r-.235),...point(w/2+.2,d/2+.2,r),'bd8842')
+ }
+ if(masonry&&dressedStone&&r>0){
+  // Continuous spring moulding and a flared seat at each rib foot.
+  for(const side of [0,w]){
+   const sign=side?-1:1;
+   const mould=[[0,-.17],[.065,-.14],[.14,-.045],[.14,.015],[0,.055]];
+   for(let j=1;j<mould.length;j++){
+    const p=(k,v)=>point(side+sign*mould[k][0],v,mould[k][1]);
+    quad('d6b38d',p(j-1,0),p(j-1,last),p(j,last),p(j,0))
+   }
+   for(const v of part===1?[0,d]:[0]){
+    const seat=[[0,-.54],[.06,-.48],[.12,-.29],[.21,-.19],[.21,-.11],[.14,0]];
+    const p=(j,i)=>point(side+sign*seat[j][0]*Math.cos(i*Math.PI/16),v+(v?-1:1)*seat[j][0]*Math.sin(i*Math.PI/16),seat[j][1]);
+    for(let j=1;j<seat.length;j++)for(let i=0;i<8;i++)if(j===1)tris.push([0,'edc891',p(0,i),p(1,i+1),p(1,i)]);else quad('edc891',p(j-1,i),p(j-1,i+1),p(j,i+1),p(j,i))
+   }
+  }
  }
  const n=24,m=kind==='groin'?n:Math.ceil(d/1.5);
  for(let j=0;j<m&&j/m<part;j++){
