@@ -53,6 +53,7 @@
 <details id="openingTools"><summary>Facciate interne · 45 aperture</summary>
 <div class="chips"><button onclick="openPortal('round')">Tutto sesto</button><button onclick="openPortal('segmental')">Ribassato</button><button onclick="openPortal('pointed')">Ogiva</button><button onclick="openPortal('lintel')">Portale</button></div>
 <label>Apertura<select id="openingId" onchange="openPortal()"></select></label>
+<label><input id="modelFurn" type="checkbox" checked onchange="setFurniture(this.checked)"> Arredi medievali</label>
 <label><input id="modelFinish" type="checkbox" checked onchange="setFinishes(this.checked)"> Finiture per ambiente</label>
 <label><input id="modelStone" type="checkbox" checked onchange="dressStone(this.checked)"> Pietra lavorata</label>
 <label><input id="rich" type="checkbox" onchange="setMasonry(this.checked);globalModel(false)">Dettagli architettonici</label>

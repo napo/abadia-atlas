@@ -174,7 +174,7 @@ html=html.replace('@@UNITYHTML@@',P('src/unified.html').read_text()).replace('@@
 import base64
 three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
-html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
+html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/furniture.js').read_text()+'\n'+P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
 html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
 html=html.replace('@@PANJS@@',P('src/pan.js').read_text()).replace('@@VISIT@@',P('src/visit.html').read_text()).replace('@@VISITJS@@',(P('src/interiors.js').read_text()+'\n'+P('src/visit.js').read_text()))
 from html import escape as escape_notice

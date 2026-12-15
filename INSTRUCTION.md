@@ -1,6 +1,6 @@
 # Reproducing Abadía Atlas
 
-Use AbadiaAtlas-Finiture.zip or substitute AbadiaAtlas-Finiture-Source.zip below. Only the full package includes checksums.txt for all 46 outputs. The optional online reference comparison is separate from the offline build.
+Use AbadiaAtlas-Arredi.zip or substitute AbadiaAtlas-Arredi-Source.zip below. Only the full package includes checksums.txt for all 46 outputs. The optional online reference comparison is separate from the offline build.
 
 ## 1. Prepare a clean workspace
 
@@ -15,7 +15,7 @@ python3 --version
 From the directory containing the archive, extract it into a new folder. The archive has no enclosing project directory.
 
 ```bash
-unzip AbadiaAtlas-Finiture.zip -d abadia-atlas
+unzip AbadiaAtlas-Arredi.zip -d abadia-atlas
 cd abadia-atlas
 mkdir -p input
 ```
@@ -328,3 +328,9 @@ Pietra lavorata changes display geometry. The relief is deterministic and limite
 Build normally, then run `node tests/finishes.cjs` to capture four paired views in work/. In the first-person visit toggle Finiture per ambiente. In the 3D model use the textured or medieval renderer. This setting is independent of patina and lighting.
 
 tools/spaces.py maps the same 186 zones as Spaces.csv to neutral stone, outdoor stone, sleeping quarters, possible chapel, scriptorium and library. tools/weather.py extends the palette up to two cells to reach adjacent faces. Each run in spatial.wear now stores five bytes (length minus one, height, traffic, floor mask and palette). Rebuild the viewer and data together. The palette and interpolated foot traffic are illustrative. No historical survey or visitor counts are implied. These procedural finishes are applied at runtime in Canvas and Three.js and are absent from static GLB models.
+
+## Medieval furnishings
+
+Run `node tests/furniture.cjs` after the build. It renders four views and a comparison, checks floor support and wall cells, tests nearby route segments against each footprint and exports work/Furniture.glb with one named node per assembly in atlas coordinates. Copy it into models/. Run `node tests/facades.cjs` for the furnished assembly.
+
+The layout in src/furniture.js uses the screen numbers of reconstructed furniture as anchors. It moves the detailed models to platform edges to keep the graph clear. The bench and second bookcase are interpretive additions. The code creates the pages, markings, bindings, quills, inkwells and candleholders procedurally. The markings do not reproduce manuscript text. GLB exports use static colours and do not include the viewer's candle lighting. Furniture.glb is a separate subset of the furnished assembly. Do not overlay both files.

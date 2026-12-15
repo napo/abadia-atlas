@@ -47,11 +47,11 @@ function tourPlan(){
  return tour.path
 }
 function tourJump(place){
- const dest={windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,36,78),library:walkAnchor(2,95,38),route:tour.origin};
+ const dest={desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
  const i=dest[place];
  if(!walkOK(i))return;
- tour.node=i;tour.step=null;tour.auto=false;tour.keys.clear();tour.pitch=place==='windows'?-.12:place==='vault'?.35:place==='stairs'?-.24:place==='start'?.07:-.065;tour.err=0;tour.message='';
- tour.yaw=({windows:.82,start:-Math.PI/2,vault:Math.PI/2,door:Math.PI,stairs:-Math.PI/2,script:-Math.PI/2,library:Math.PI,route:-Math.PI/2})[place];
+ tour.node=i;tour.step=null;tour.auto=false;tour.keys.clear();tour.pitch=place==='desk'?-.19:place==='shelf'?-.12:place==='bed'?-.11:place==='windows'?-.12:place==='vault'?.35:place==='stairs'?-.24:place==='start'?.07:-.065;tour.err=0;tour.message='';
+ tour.yaw=({desk:2.76,shelf:2.94,bed:-1.57,windows:.82,start:-Math.PI/2,vault:Math.PI/2,door:Math.PI,stairs:-Math.PI/2,script:-2.58,library:Math.PI,route:-Math.PI/2})[place];
  $('#walkPlace').value=place;tourPlan();
  if(place==='route'&&tour.path.length>1)tour.yaw=walkDirection(i,tour.path[1]);
  tourPaint()

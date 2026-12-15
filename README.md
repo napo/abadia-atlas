@@ -147,3 +147,11 @@ In **Visita in prima persona → Galleria delle finestre**, toggle **Pietra lavo
 In **Visita in prima persona** select **Scriptorium** and toggle **Finiture per ambiente**. The gallery below compares the same view with this option off and on. Limewash, limestone, oak and polished floor areas follow the room hypotheses and simulated paths. Unclassified zones use a neutral finish. The procedural treatment is specific to the interactive viewer.
 
 ![Scriptorium before and after the room finishes](screenshots/finishes.png)
+
+## Medieval furnishings
+
+Open **Modello 3D → Visita in prima persona** and select **Banco dell’amanuense**, **Scaffali dei codici** or **Cella monastica**. Toggle **Arredi medievali** for a comparison from the same viewpoint. The layouts interpret existing furniture anchors and are not documented historical interiors.
+
+![Scribe’s desk in the interactive viewer](screenshots/desk.png)
+
+[Download the furniture alone](models/Furniture.glb) for nine individually selectable assemblies. The [detailed abbey](models/Facades.glb) already includes them.

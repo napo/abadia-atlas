@@ -150,6 +150,7 @@ function globalModel(refit,joined=-1){
    if(detailed&&kind==='window'&&n===44)continue;
    if(f!==floor||!$('#gprops').checked||!visible((bb[0]+bb[3])/2,(bb[1]+bb[4])/2))continue;
    const row=data.find(r=>r[1]===n&&r[3]===o),[,X,Y]=rooms.find(r=>r[3]===n),start=tris.length;
+   if(furnished&&kind==='furniture'&&furnishingPlan.some(p=>p[0]===f&&p[1]===n&&(p[2]==='bed'?row[0]===30:[69,70].includes(row[0]))))continue;
    const [dx,dy,dz,s,x,y,z]=shift;
    stoneDetail=masonry||$('#carved').checked;
    geometricModel(row,true);stoneDetail=false;
@@ -161,6 +162,9 @@ function globalModel(refit,joined=-1){
    for(let k=start;k<tris.length;k++)tris[k][1]=({columns:'f5e2ac',arcade:'ffdb97',window:'22689a',furniture:'9f4d36'})[kind];
    if(kind==="furniture"&&$("#evidence").checked)dressFurniture(row,bb,explode*f);
    num++
+  }
+  if(furnished&&$('#gprops').checked)for(const plan of furnishingPlan){
+   if(plan[0]===f&&visible(plan[3],plan[4])){renderFurniture(plan,base);num++}
   }
   const beamStart=tris.length;
   if(inferredBeam&&showWalls&&area<14)for(const [l,x,y,z,h] of spatial.beams){

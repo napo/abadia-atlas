@@ -7,7 +7,8 @@ function setInteriorLight(on){
 }
 function lightIndex(f,x,y){return f*65536+y*256+x}
 function lightGrid(){
- if(interiorLight.mask===doorBits&&interiorLight.field)return interiorLight.field;
+ const deskLight=furnished&&(tour.open||$('#gprops').checked);
+ if(interiorLight.desk===deskLight&&interiorLight.mask===doorBits&&interiorLight.field)return interiorLight.field;
  const size=3*65536,field=new Uint8Array(size*4),floor=new Uint8Array(size),cover=new Uint8Array(size),solid=new Uint8Array(size);
  const windowSeeds=[],fireSeeds=[],skySeeds=[],D=[1,-1,256,-256];
  const mark=(f,x,y,w,d)=>{for(let j=y;j<y+d;j++)cover.fill(1,lightIndex(f,x,j),lightIndex(f,x+w,j))};
@@ -36,6 +37,10 @@ function lightGrid(){
   field[k*4+1]=Math.min(255,Math.round(proximity*163))
  }
  const lamps=[];
+ interiorLight.desk=deskLight;
+ if(deskLight)for(const [f,,kind,x,y,,dx,dy] of furnishingPlan){
+  if(kind==='desk')fireSeeds.push(lightIndex(f,Math.floor(x-1.12*dy-.12*dx),Math.floor(y+1.12*dx-.12*dy)))
+ }
  for(const [f,a,x,y,w,d,g] of spatial.ceilings){
   const u=x+(a?d/2:.38),v=y+(a?.38:d/2),k=lightIndex(f,Math.floor(u),Math.floor(v));
   if(!floor[k]||solid[k])continue;
