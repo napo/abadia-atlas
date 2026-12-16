@@ -62,7 +62,16 @@ try:
         js("$('#lsHour').selectedIndex=arguments[1];$('#lsSnow').checked=arguments[2];landscapeChange();landscapeView(arguments[0])", preset, hour, snow)
         time.sleep(1.5)
         driver.save_screenshot(str(out / f'firefox-{name}.png'))
-    js("$('#lsSnow').checked=false;landscapeChange();landscapeWalk()")
+    # Lit windows appear only at vespers, night and dawn; snow whitens some roof triangles only when enabled.
+    probe = """$('#lsHour').selectedIndex=arguments[0];$('#lsSnow').checked=arguments[1];landscapeChange();
+        const lit=tris.filter(t=>['dea05c','ffc46b','c4965c'].includes(t[1])).length;
+        const pale=tris.filter(t=>/roof/i.test(t[0])&&(parseInt(t[1],16)>>16)>0xb0&&(parseInt(t[1],16)&255)>0xb0).length;
+        return [lit,pale]"""
+    morning, night, snowy = js(probe, 0, False), js(probe, 2, False), js(probe, 0, True)
+    assert morning[0] == 0 and night[0] > 0, (morning, night)
+    assert snowy[1] > morning[1], (morning, snowy)
+    results['windowsAndRoofSnow'] = {'morning': morning, 'night': night, 'snowy': snowy}
+    js("$('#lsHour').selectedIndex=0;$('#lsSnow').checked=false;landscapeChange();landscapeWalk()")
     time.sleep(1.5)
     assert js('return !!landscape.outdoor'), 'outdoor walk did not start'
     driver.save_screenshot(str(out / 'firefox-first-person.png'))

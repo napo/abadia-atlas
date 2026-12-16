@@ -22,7 +22,7 @@ def rebuild():
     previous = ZipFile(BytesIO(base64.b64decode(match[2])))
     names = set(previous.namelist())
     # Only independently embedded modules can be refreshed in this mode.
-    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js'):
+    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js'):
         old, new = previous.read(name).decode(), Path(name).read_text()
         if old != new:
             if html.count(old) != 1:

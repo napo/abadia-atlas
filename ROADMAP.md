@@ -33,9 +33,16 @@ openings for morning, vespers and night; deterministic animated dust in the beam
 that also modulate the baked warm light; depth haze; throttled animation with a UI switch. Tested in
 Node, Chromium (Canvas and WebGL) and Firefox 162 (Canvas). Not tested: a real GPU.
 
+## Exterior follow-ups (done)
+- Snow on the hypothetical roofs: shallow pitches keep it, steep ones shed it, deterministic patches; follows the
+  "Neve e brina" switch (`landscapeRoofSnow`).
+- Lit windows seen from outside at vespers, night and dawn: facade window recesses carry an id colour
+  (`34 2e xx`, see `opening()` in exterior.js) and a deterministic share of them turns warm and emissive
+  (`landscapeWindowGlow`). Switch "Finestre illuminate". Tested in Firefox 162.
+
 ## Pending tasks
-1. Snow accumulation on roofs and walls (shared material path for both renderers).
-2. Ground mist and low clouds as layers; lit windows seen from outside at night.
+1. Snow accumulation on walls, ledges and the Three.js shader path (roofs are done: see below).
+2. Ground mist and low clouds as layers.
 3. Ferns, stumps, dead branches, fallen-leaf scatter; Poisson-disk placement; instanced trees in Three.js.
 4. Hydraulic/thermal erosion pass and authored terraces.
 5. Least-cost road planner over the final terrain (replace hand-placed knots).

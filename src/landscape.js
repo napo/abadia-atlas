@@ -62,6 +62,25 @@ function landscapeTint(color,x,y,z){
  const air=night?[29,40,57]:evening?[155,127,114]:dawn?[150,153,168]:[151,167,174];
  return rgb.map((v,i)=>Math.round(Math.max(0,Math.min(255,v*tint[i]*(1-fog)+air[i]*fog))/8)*8).map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('')
 }
+// Snow on the hypothetical roofs: shallow pitches keep it, steep ones shed it, and a deterministic
+// per-triangle hash breaks the cover into patches. Returns the colour blended towards cold white.
+function landscapeRoofSnow(F,label,color,a,b,d){
+ if(!/roof/i.test(label)||!$('#lsSnow').checked)return color;
+ const u=b.map((v,i)=>v-a[i]),v=d.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;
+ const flat=Math.abs(n[2])/l,t=Math.min(1,Math.max(0,(flat-.12)/.45)),hold=t*t*(3-2*t);
+ const cx=(a[0]+b[0]+d[0])/3,cy=(a[1]+b[1]+d[1])/3,cover=Math.min(1,hold*(.62+.5*F.hash(Math.floor(cx*.7),Math.floor(cy*.7),91)));
+ if(cover<.08)return color;
+ const white=[0xe4,0xe9,0xec],rgb=[16,8,0].map(k=>(parseInt(color,16)>>k)&255);
+ return rgb.map((x,i)=>Math.round(x+(white[i]-x)*cover*.88).toString(16).padStart(2,'0')).join('')
+}
+// Lit windows seen from outside: recesses coloured 34 2e xx (see exterior.js opening()) become warm
+// and emissive (not darkened by the night tint). A deterministic share of them is lit per hour.
+function landscapeWindowGlow(F,color){
+ const hour=landscape.hour;
+ if(!$('#lsWindows').checked||color.slice(0,4)!=='342e'||hour===0)return null;
+ const id=parseInt(color.slice(4),16)-0x20,share=[0,.78,.38,.55][hour],glow=['','dea05c','ffc46b','c4965c'][hour];
+ return F.hash(id,7,63)<share?glow:null
+}
 function landscapeGeometry(){
  const F=landscapeField(),out=[],q=F.quality,terrain=$('#lsTerrain').checked;
  landscape.hour=$('#lsHour').selectedIndex;
@@ -226,7 +245,8 @@ function landscapeIntegrity(){
 function landscapeModel(refit=false){
  const start=performance.now();
  landscape.mesh=landscapeGeometry();
- tris=landscape.shell.map(([l,c,a,b,d])=>[l,landscapeTint(c,(a[0]+b[0]+d[0])/3,(a[1]+b[1]+d[1])/3,(a[2]+b[2]+d[2])/3),a,b,d]).concat(landscape.mesh);coarse=tris;doorPins=[];
+ const FS=landscapeField();landscape.hour=$('#lsHour').selectedIndex;
+ tris=landscape.shell.map(([l,c,a,b,d])=>[l,landscapeWindowGlow(FS,c)||landscapeTint(landscapeRoofSnow(FS,l,c,a,b,d),(a[0]+b[0]+d[0])/3,(a[1]+b[1]+d[1])/3,(a[2]+b[2]+d[2])/3),a,b,d]).concat(landscape.mesh);coarse=tris;doorPins=[];
  // Canvas orbit view: the ring is drawn per frame without its camera-facing side.
  landscape.base=tris.filter(t=>t[0]!=='Distant mountains');
  landscape.ring=tris.filter(t=>t[0]==='Distant mountains').map(t=>{const x=(t[2][0]+t[3][0]+t[4][0])/3-112,y=(t[2][1]+t[3][1]+t[4][1])/3-96,l=Math.hypot(x,y)||1;return {tri:t,x:x/l,y:y/l}});

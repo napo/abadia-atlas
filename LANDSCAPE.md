@@ -87,3 +87,11 @@ work/landscape. Frame times are single full Canvas redraws of the orbit view (dr
   bytes above are the mesh payload only. First-person frame times were not benchmarked separately.
 - Regression suite: all Node tests pass except `dual.cjs` and `route-map.cjs`, which need Playwright browser
   builds that are not installed (they fail identically without these changes).
+
+## Roof snow and lit windows
+- **Roof snow** (`landscapeRoofSnow` in landscape.js): triangles labelled as roofs are blended towards cold white by
+  how flat they are (steep pitches shed snow) and a deterministic per-triangle hash, only when "Neve e brina" is on.
+- **Lit windows** (`landscapeWindowGlow`): the facade window recesses are drawn with colour `34 2e xx` (the last byte,
+  `20..3f`, identifies the window; visually the same dark recess). At vespers 78 %, at night 38 % and at dawn 55 % of the
+  windows glow warm, chosen deterministically per window, and are not darkened by the night tint. Controlled by
+  the "Finestre illuminate" switch; nothing is lit in the morning.

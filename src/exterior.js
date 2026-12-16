@@ -56,8 +56,11 @@ function facadeModel(refit,joined=false){
  function opening(x,y,dx,dy,z,w,h,gate=false){
   const P=(u,t,v=0)=>[x+dx*u+dy*v,y+dy*u-dx*v,z+t],r=w/2,k=h-r;
   const band=gate?.54:.22;
+  // Window recesses use a colour 34 2e xx whose last byte identifies the window, so the landscape
+  // can light individual windows at night. xx stays within 20..3f: visually the same dark recess.
+  const recess=gate?dark:'342e'+(0x20+(Math.floor(x*3+y*5+z*11)&31)).toString(16);
   const panel=(a,b,c,d,off,col)=>quad(col,P(a,b,off),P(c,b,off),P(c,d,off),P(a,d,off));
-  panel(-r,0,r,k,.06,gate?'49332a':dark);
+  panel(-r,0,r,k,.06,gate?'49332a':recess);
   for(let sign of [-1,1])panel(sign*r,0,sign*(r+band),k,.14,cream);
   if(!gate)panel(-r-.3,-.24,r+.3,0,.18,cream);
   if(gate){for(let i=1;i<8;i++)panel(-r+w*i/8-.04,0,-r+w*i/8+.04,k,.09,'765035');
@@ -66,7 +69,7 @@ function facadeModel(refit,joined=false){
   for(let i=0;i<10;i++){
    const A=i*Math.PI/10,B=(i+1)*Math.PI/10;
    const arc=(a,R,v)=>P(R*Math.cos(a),k+R*Math.sin(a),v);
-   tri(dark,P(0,k,.06),arc(A,r,.06),arc(B,r,.06));
+   tri(recess,P(0,k,.06),arc(A,r,.06),arc(B,r,.06));
    quad(i%2?cream:'e4bf87',arc(A,r,.14),arc(B,r,.14),arc(B,r+band,.14),arc(A,r+band,.14))
   }
  }
