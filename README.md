@@ -243,3 +243,11 @@ Wall damp, lime losses, stone polish, wood grain and deposits above flame source
 Run `node tests/aging.cjs` after rebuilding for comparisons of seven locations on all three levels. Run `node tests/medieval.cjs` for Three.js scene and shader checks and `node tests/medieval-browser.cjs` with a WebGL-enabled Chromium for browser rendering. The left column shows the underlying materials, the right shows natural weathering.
 
 ![Before and after](screenshots/patina-abbazia.jpg)
+
+## Natural environment
+
+**Modello 3D → Abbazia · paesaggio naturale** places the abbey on a procedural rocky promontory with an access road, forest, distant ridges, mist, optional frost and four times of day. Open the collapsible **Paesaggio** panel for the controls, eight camera presets and GLB/GeoJSON export. **Esplora il sentiero** walks outdoors from the gate; walking back through the gate re-enters the unchanged interior graph. Switching the layer off restores the analytical model. Everything in it is hypothetical, deterministic for a given seed and expressed in local Atlas coordinates (no real geographic coordinates). See [LANDSCAPE.md](LANDSCAPE.md) for method, parameters and measurements, and [ROADMAP.md](ROADMAP.md) for status.
+
+## Atmosphere
+
+In **Visita in prima persona**, the **Atmosfera** menu adds volumetric light shafts through the windows (church aisles and end glazing, the portal windows), drifting dust inside the beams, flickering candle flames and depth haze. Morning, vespers and night differ in direction, colour and strength; animation can be switched off. It works in the Canvas and Three.js renderers and never alters the geometry or the routing graph. See [ATMOSPHERE.md](ATMOSPHERE.md).

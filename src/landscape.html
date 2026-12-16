@@ -1,0 +1,21 @@
+<details id="landscapePanel"><summary>Paesaggio</summary>
+<p>Ricostruzione naturale e storica ipotetica · coordinate locali Atlas.</p>
+<label><input id="lsEnabled" type="checkbox" onchange="landscapeChange()"> Ambiente naturale</label>
+<div class="chips"><button onclick="landscapeOpen()">Abbazia sulla montagna</button><button onclick="landscapeHide()">Ricostruzione analitica</button></div>
+<label>Vista<select id="lsCamera" onchange="landscapeView(this.selectedIndex)"><option>Abbazia sulla montagna</option><option>Vista dalla valle</option><option>Sentiero di accesso</option><option>Porta dell’abbazia</option><option>Vista aerea</option><option>Bosco</option><option>Promontorio</option><option>Tramonto sulla valle</option></select></label>
+<label><input id="lsTerrain" type="checkbox" checked onchange="landscapeChange()"> Terreno</label>
+<label><input id="lsTrees" type="checkbox" checked onchange="landscapeChange()"> Vegetazione</label>
+<label><input id="lsRocks" type="checkbox" checked onchange="landscapeChange()"> Rocce</label>
+<label><input id="lsRoad" type="checkbox" checked onchange="landscapeChange()"> Sentiero di accesso</label>
+<label><input id="lsWalls" type="checkbox" onchange="landscapeChange()"> Mura perimetrali · ipotesi</label>
+<label><input id="lsSnow" type="checkbox" onchange="landscapeChange()"> Neve e brina discontinue</label>
+<label><input id="lsFog" type="checkbox" checked onchange="landscapeChange()"> Nebbia nelle valli</label>
+<label><input id="lsMountains" type="checkbox" checked onchange="landscapeChange()"> Montagne lontane</label>
+<label>Ora<select id="lsHour" onchange="landscapeChange()"><option>Mattino</option><option>Vespro</option><option>Notte</option><option>Alba</option></select></label>
+<label>Densità della vegetazione<input id="lsDensity" type="range" min="0" max="100" value="65" step="5" onchange="landscapeChange()"></label>
+<label>Qualità del paesaggio<select id="lsQuality" onchange="landscapeChange()"><option>Leggera</option><option selected>Bilanciata</option><option>Alta</option></select></label>
+<label>Seme di generazione<input id="lsSeed" type="number" min="0" max="4294967295" value="1327" step="1"></label>
+<button onclick="landscapeChange()">Rigenera paesaggio</button>
+<div class="chips"><button onclick="landscapeWalk()">Esplora il sentiero</button><button onclick="landscapeExport('Terrain')">Terreno GLB</button><button onclick="landscapeExport('Vegetation')">Vegetazione GLB</button><button onclick="landscapeExport('Landscape')">Paesaggio GLB</button><button onclick="landscapeExport('AbbeyLandscape')">Abbazia e paesaggio GLB</button><button onclick="landscapeData()">Dati locali GeoJSON</button></div>
+<p id="lsStats" role="status"></p>
+</details>

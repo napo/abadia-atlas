@@ -39,6 +39,7 @@ function tourScene(f,landing=null){
  }
 }
 function tourPosition(){
+ if(landscape.outdoor){const p=landscape.outdoor;return {floor:0,x:p.x,y:p.y,z:landscapeField().terrainHeight(p.x,p.y)+1.62,pitch:tour.pitch,hour:$('#lsHour').selectedIndex===3?0:$('#lsHour').selectedIndex,outdoor:true}}
  const A=walkPoints[tour.node],B=tour.step?walkPoints[tour.step.to]:A,t=tour.step?.t||0;
  const mix=i=>A[i]+(B[i]-A[i])*t;
  return {floor:A[0],x:mix(1),y:mix(2),z:mix(3)*.6+1.62,pitch:tour.pitch,hour:$('#tourHour').selectedIndex}
@@ -50,6 +51,8 @@ function tourPlan(){
  return tour.path
 }
 function tourJump(place){
+ if(place==='outdoor'){landscapeExit();return}
+ landscape.outdoor=null;
  const dest={folio:walkAnchor(1,24,98),gallery:walkAnchor(1,18,99),copyists:walkAnchor(1,37,51),archive:walkAnchor(2,19,38),stacks:walkAnchor(2,19,108),hall:walkAnchor(0,151,57),table:walkAnchor(0,160,56),kitchen:walkAnchor(0,152,41),hearth:walkAnchor(0,152,36),pantry:walkAnchor(0,154,38),church:walkAnchor(0,136,83),choir:walkAnchor(0,135,72),altar:walkAnchor(0,136,67),ribs:walkAnchor(0,136,78),aisle:walkAnchor(0,141,83),flight:walkAnchor(0,28,107),west:walkAnchor(0,24,38),east:walkAnchor(0,94,100),books:walkAnchor(1,95,40),desk:walkAnchor(1,73,100),shelf:walkAnchor(2,19,99),bed:walkAnchor(0,98,87),windows:walkAnchor(0,164,59),start:routing.start,vault:walkAnchor(0,107,129),door:walkAnchor(0,100,56),stairs:walkAnchor(0,29,104),script:walkAnchor(1,75,103),library:walkAnchor(2,95,38),route:tour.origin};
  let i=dest[place];
  const number=place.startsWith('rubric')?+place.slice(6):0,sign=rubrics[number-100];
@@ -87,6 +90,7 @@ function tourOpen(){
 function tourStop(){tour.keys.clear();tour.auto=false;tour.drag=null}
 function tourClose(){
  if(!tour.open)return;
+ landscape.outdoor=null;
  tourStop();tour.open=false;cancelAnimationFrame(tour.raf);tour.raf=0;
  tour.mesh=tour.tiles=tour.step=null;
  if(tour.changed){tour.changed=false;changeDoors(doorBits)}
@@ -98,6 +102,7 @@ function tourNearby(){
  routing.doors.slice(0,5).forEach(([u,v],i)=>{const d=Math.hypot(u+.5-x,v+.5-y);if(d<best){best=d;id=i}});return id
 }
 function tourDoor(){
+ if(landscape.outdoor){landscapeEnter();return}
  const id=tourNearby();if(id<0||tour.step)return;
  const mask=doorBits^(1<<id);
  if(!walkOK(tour.node,mask)){tour.message='Fai un passo indietro per liberare l’anta.';tourPaint();return}
@@ -110,6 +115,8 @@ function tourGuide(){
 function tourSchedule(){if(!tour.raf&&tour.open)tour.raf=requestAnimationFrame(tourTick)}
 function tourTick(now){
  tour.raf=0;if(!tour.open)return;
+ if(landscape.outdoor){landscapeTick(now);return}
+ if($('#lsEnabled').checked&&tour.node===routing.start&&tour.keys.has('s')&&!tour.step){landscapeExit();tourSchedule();return}
  const dt=Math.max(.001,Math.min(.1,(now-(tour.stamp||now-17))/1000));tour.stamp=now;
  const held=k=>+tour.keys.has(k);
  tour.yaw+=(held('arrowright')-held('arrowleft'))*dt*2;
@@ -151,6 +158,7 @@ function tourTick(now){
  if(tour.step||tour.keys.size||tour.auto)tourSchedule();else tour.stamp=0
 }
 function tourMap(eye){
+ if(eye.outdoor){landscapeTourMap(eye);return}
  const m=$('#radar');if(m.hidden)return;
  const g=m.getContext('2d'),U=x=>180+(x-eye.x)*9,V=y=>180+(y-eye.y)*9;
  g.fillStyle='#0c202aef';g.fillRect(0,0,360,360);
@@ -177,10 +185,11 @@ function tourRaster(g,W,H,eye){
   const t=y/H+.68;
   for(let i=4*y*W;i<4*(y+1)*W;i+=4){pix[i]=red*t;pix[i+1]=green*t;pix[i+2]=blue*t;pix[i+3]=255}
  }
- const lighting=interiorLight.enabled?lightGrid():null;
+ const lighting=interiorLight.enabled&&!eye.outdoor?lightGrid():null;
  if(aging.amount.value||roomFinish.value||lighting)ageFields();
  const nearby=new Set();
- for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+ const reach=eye.outdoor?14:5;
+ for(let i=-reach;i<=reach;i++)for(let j=-reach;j<=reach;j++){
   const list=tour.tiles.get(Math.floor(eye.x/8)+i+256*(Math.floor(eye.y/8)+j));
   if(list&&i*co+j*si>=-2)for(const t of list)nearby.add(t)
  }
@@ -192,11 +201,11 @@ function tourRaster(g,W,H,eye){
  for(const [label,key,p,q,r] of nearby){
   const surfaceFloor=tour.joint===undefined?tour.layer:ageLayer(label);
   let poly=[project(p),project(q),project(r)];
-  if(poly.every(v=>v[2]<.075)||poly.every(v=>v[2]>38)||poly.every(v=>v[0]*scale>v[2]*W/2)||poly.every(v=>v[0]*scale< -v[2]*W/2)||poly.every(v=>v[1]*scale>v[2]*H/2)||poly.every(v=>v[1]*scale< -v[2]*H/2))continue;
+  if(poly.every(v=>v[2]<.075)||poly.every(v=>v[2]>(eye.outdoor?115:38))||poly.every(v=>v[0]*scale>v[2]*W/2)||poly.every(v=>v[0]*scale< -v[2]*W/2)||poly.every(v=>v[1]*scale>v[2]*H/2)||poly.every(v=>v[1]*scale< -v[2]*H/2))continue;
   const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],u=r[0]-p[0],v=r[1]-p[1],w=r[2]-p[2];
-  const X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u,len=Math.hypot(X,Y,Z);if(!len)continue;
+  let X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u;if(p.length>5&&q.length>5&&r.length>5){X=p[3]+q[3]+r[3];Y=p[4]+q[4]+r[4];Z=p[5]+q[5]+r[5]}const len=Math.hypot(X,Y,Z);if(!len)continue;
   const kind=surfacesByColor.get(key),mat=kind?canvasFinish(kind):null;
-  const wearType=(aging.amount.value||roomFinish.value)?ageSurface(kind,X,Y,Z):0;
+  const wearType=!eye.outdoor&&(aging.amount.value||roomFinish.value)?ageSurface(kind,X,Y,Z):0;
   const uv=kind?historicUV(kind,X,Y,Z):()=>[0,0];
   for(const [i,t] of [p,q,r].entries())poly[i].push(...uv(t));
   if(poly.some(t=>t[2]<.075)){
@@ -218,9 +227,9 @@ function tourRaster(g,W,H,eye){
    for(let j=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));j<=bottom;j++)for(let h=left;h<=right;h++){
     const B=((h-a[0])*ey-(j-a[1])*ex)/det,C=((j-a[1])*dx-(h-a[0])*dy)/det,A=1-B-C;
     if(A<-.00001||B<-.00001||C<-.00001)continue;
-    const k=j*W+h,D=A*a[2]+B*b[2]+C*c[2];if(D<depth[k]||D<1/38)continue;
+    const k=j*W+h,D=A*a[2]+B*b[2]+C*c[2];if(D<depth[k]||D<1/(eye.outdoor?115:38))continue;
     depth[k]=D;
-    const d=1/D,fade=Math.min(1,d*d/1444);
+    const d=1/D,fade=Math.min(1,d*d/(eye.outdoor?20000:1444));
     let rgb=base;
     if(mat){
      const U=(A*a[3]+B*b[3]+C*c[3])*d,V=(A*a[4]+B*b[4]+C*c[4])*d;
@@ -246,12 +255,25 @@ function tourRaster(g,W,H,eye){
    }
   }
  }
+ atmoCanvas(pix,depth,W,H,eye,project,scale);
  g.putImageData(img,0,0)
 }
 function tourPaint(){
  if(!tour.open)return;
+ atmoTick();
  const eye=tourPosition(),el=$('#eye'),g=el.getContext('2d');
  tour.floor=eye.floor;
+ if(eye.outdoor){
+  const p=landscape.tourCenter;
+  if(!tour.mesh||!p||Math.hypot(p[0]-eye.x,p[1]-eye.y)>24)landscapeTourScene();
+  eye.mesh=tour.mesh;eye.lamps=[];
+  const w=el.clientWidth||800,h=el.clientHeight||480,ratio=Math.min(1,Math.sqrt((tour.keys.size?165000:380000)/(w*h)));
+  const W=el.width=Math.round(w*ratio),H=el.height=Math.round(h*ratio);
+  if(threeActive)try{g.drawImage(gpu.frame(tour.yaw,W,H,eye),0,0,W,H)}catch(e){engineError('Visita esterna WebGL interrotta.')}
+  if(!threeActive)tourRaster(g,W,H,eye);
+  tourMap(eye);$('#where').textContent='Esterno · sentiero e bosco · '+(threeActive?'Three.js':'Canvas');
+  $('#tourNote').textContent='WASD · segui il sentiero · Porta dell’abbazia per rientrare';$('#walkDoor').disabled=false;$('#walkDoor').textContent='Porta dell’abbazia · E';$('#guideBtn').disabled=true;return
+ }
  const [,X,Y]=walkPoints[tour.node];
  const ascending=walkPoints[tour.node][6].some(i=>{
   const [f,x,y]=walkPoints[i];
@@ -277,6 +299,7 @@ function tourPaint(){
  $('#where').textContent=vaultFloors[eye.floor]+(room===undefined?'':' · Stanza '+room)+' · '+(threeActive?'Three.js':'Canvas');
  $('#walkDoor').disabled=door<0;$('#walkDoor').textContent=door<0?'Porta · E':((doorBits&(1<<door))?'Chiudi':'Apri')+' P'+door+' · E';
  $('#guideBtn').disabled=tour.path.length<2;$('#guideBtn').textContent=tour.auto?'Pausa':'Segui percorso';
+ atmoSchedule();
  $('#tourNote').textContent=tour.message||(tour.path.length>1?(tour.path.length-1)+' passi · '+(tour.target==='2-164'?'Biblioteca':'Destinazione scelta'):tour.path.length?'Destinazione raggiunta':'Nessun percorso con queste porte.');
 }
 function tourKey(key,down){

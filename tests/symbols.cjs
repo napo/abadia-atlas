@@ -5,6 +5,8 @@ const check=require('node:assert/strict'),make=require('@napi-rs/canvas').create
 els['#eye']=make(800,480);els['#radar']=make(360,360);
 els['#tour']={showModal(){}};let queue=[];
 new Function('require','fs','document','window','requestAnimationFrame','cancelAnimationFrame','check','queue',code+`
+// Frame-equality checks need a deterministic image; the animated atmosphere has its own tests.
+atmosphere.enabled=false;
 $('#style').selectedIndex=4;$('#spacing').value=34;$('#gmarks').checked=false;$('#contactMap').checked=false;$('#bayPart').value=100;mode(4);
 const original=tris;const testFrame=()=>{const fn=queue.shift();if(fn)fn(1)};testFrame();
 for(const [k,[x,y,a,b,h]] of rubrics.entries()){

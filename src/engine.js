@@ -56,7 +56,7 @@ function makeEngine(T,surface,gl,quality=0){
  const sky=new T.HemisphereLight(0xe4f2ff,0xd4b89b,1.7);
  scene.add(sun,sun.target,sky);
  const wearMaps=ageTextures(T),bake=bakedLight(T);
- const cache=new Map(),rig=quality?lightRig(T,scene,[0,1,3,5][quality]):null;
+ const cache=new Map(),rig=quality?lightRig(T,scene,[0,1,3,5][quality]):null,atmo=atmosphereRig(T,scene);
  let lastTime=-1,center,radius,focus='';
  if(quality){
   sky.position.set(0,0,1);
@@ -68,7 +68,7 @@ function makeEngine(T,surface,gl,quality=0){
   for(const m of meshes){scene.remove(m);m.geometry.dispose();if(!quality)m.material.map?.dispose();m.material.dispose()}
   meshes.length=0;source=null
  }
- const eyeCamera=new T.PerspectiveCamera(68,1,.065,125);
+ const eyeCamera=new T.PerspectiveCamera(68,1,.065,1800);
  function rebuildMesh(meshData,walking){
   const spacing=!walking&&$("#extent").selectedIndex===0?Number($("#spacing").value):0;
   clear();lastTime=-1;focus="";
@@ -99,6 +99,14 @@ function makeEngine(T,surface,gl,quality=0){
    }
    const geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.computeVertexNormals();
+   // Landscape vertices may carry analytic normals (x,y,z,nx,ny,nz); use them for smooth ground.
+   if(faces.some(f=>f[2].length>5)){
+    const normal=geo.getAttribute('normal');let ni=0;
+    for(const [,,p,q,r] of faces){
+     for(const v of [p,r,q]){if(v.length>5)normal.setXYZ(ni,v[3],-v[4],v[5]);ni++}
+    }
+    normal.needsUpdate=true
+   }
    let map=null;
    if(kind){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -138,7 +146,7 @@ function makeEngine(T,surface,gl,quality=0){
  function frame(angle,W,H,eye=null){
   if(gl.isContextLost())throw Error('context');
   const meshData=eye?eye.mesh:tris;
-  bake.enabled.value=interiorLight.enabled&&(eye||useInteriorField())?1:0;
+  bake.enabled.value=interiorLight.enabled&&!eye?.outdoor&&(eye||useInteriorField())?1:0;
   bake.hour.value=eye?eye.hour:quality?$('#daylight').selectedIndex:0;
   if(bake.enabled.value){
    const field=lightGrid();
@@ -150,6 +158,17 @@ function makeEngine(T,surface,gl,quality=0){
    wearMaps.soot.image.data=aging.soot;wearMaps.soot.needsUpdate=true
   }
   if(source!==meshData)rebuildMesh(meshData,!!eye);
+  const exterior=typeof landscape!=='undefined'&&(eye?.outdoor||landscapeActive());
+  const hourOutside=exterior?landscape.hour:0;
+  if(exterior){
+   const colors=[0xa6b7bb,0xb19a88,0x263346,0xa9a7b5];
+   scene.fog=$('#lsFog').checked?new T.FogExp2(colors[hourOutside],eye?.outdoor ? .004 : .0012):null;
+   scene.background=new T.Color(colors[hourOutside]);
+  }else if(eye&&atmosphere.enabled&&atmosphere.haze>0){
+   const air=atmoAir[eye.hour];
+   scene.fog=new T.FogExp2((air[0]<<16)|(air[1]<<8)|air[2],.004+.02*atmosphere.haze);scene.background=new T.Color(scene.fog.color)
+  }else scene.fog=null;
+  bake.flicker.value=eye?atmosphere.gain:1;
   if(quality){
    const hour=eye?eye.hour:$('#daylight').selectedIndex,time=timesOfDay[hour];
    const reach=eye?26:Math.min(radius,Math.max(9,span/zoom*Math.max(1,W/H,H/W)));
@@ -172,6 +191,7 @@ function makeEngine(T,surface,gl,quality=0){
    eyeCamera.aspect=W/H;eyeCamera.updateProjectionMatrix();eyeCamera.up.set(0,0,1);
    eyeCamera.position.set(eye.x,-eye.y,eye.z);
    eyeCamera.lookAt(eye.x+Math.cos(angle),-eye.y-Math.sin(angle),eye.z+Math.tan(eye.pitch));
+   atmo.update(eye);
    renderer.render(scene,eyeCamera);return surface
   }
   const s=zoom*Math.min(W/span,H/(span*.86)),A=Math.cos(angle),B=Math.sin(angle),C=Math.cos(b),D=Math.sin(b);
@@ -181,10 +201,10 @@ function makeEngine(T,surface,gl,quality=0){
   renderer.render(scene,camera);return surface
  }
  return {renderer,frame,quality,clear(){
-  clear();sun.shadow.dispose();rig?.dispose();
+  clear();sun.shadow.dispose();rig?.dispose();atmo.dispose();
   for(const entry of cache.values())for(const t of Object.values(entry))t.dispose();
   bake.texture.dispose();cache.clear();wearMaps.soot.dispose();wearMaps.field.dispose();wearMaps.grain.dispose()
- },gl}
+ },gl,metrics:()=>({...renderer.info.render,memory:{...renderer.info.memory}})}
 }
 async function benchEngine(){
  resetProbe();

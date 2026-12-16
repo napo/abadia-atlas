@@ -418,3 +418,11 @@ Wall damp, lime losses, stone polish, wood grain and deposits above flame source
 Run `node tests/aging.cjs` after rebuilding for comparisons of seven locations on all three levels. Run `node tests/medieval.cjs` for Three.js scene and shader checks and `node tests/medieval-browser.cjs` with a WebGL-enabled Chromium for browser rendering. The left column shows the underlying materials, the right shows natural weathering.
 
 ![Before and after](screenshots/patina-abbazia.jpg)
+
+## Landscape
+
+Sources are src/terrain.js (pure field, no DOM) and src/landscape.js (mesh, interface, outdoor walking, export). Both are embedded by build.py. Without the CPC disk run `python3 build.py --cached` to refresh the embedded modules in docs/index.html after editing them. Run `node tests/landscape.cjs` for the field invariants, `NODE_PATH=$HOME/node_modules node tests/landscape-browser.cjs` for Chromium (set FF=1 for a matching Playwright Firefox) and `python3 tests/landscape-firefox.py` for the system Firefox through geckodriver and selenium (development-only dependencies). Screenshots and metrics are written to work/landscape. Parameters and limits are in LANDSCAPE.md. The routing graph is compared before and after every outdoor excursion.
+
+## Atmosphere
+
+Source: src/atmosphere.js, embedded by build.py after src/lighting.js (and by `python3 build.py --cached`). Run `node tests/atmosphere.cjs`, `NODE_PATH=$HOME/node_modules node tests/atmosphere-browser.cjs` (Chromium, Canvas and WebGL) and `python3 tests/atmosphere-firefox.py` (system Firefox via geckodriver and selenium, development-only). Screenshots and metrics go to work/atmosphere. Options, measurements and limits are in ATMOSPHERE.md.

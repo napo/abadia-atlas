@@ -129,7 +129,7 @@ function litPixel(rgb,x,y,z,f,hour,normal,grid){
  const occlusion=1-contact*(.08+.41*Math.exp(-1.9*height));
  const sun=f===0?(daylight>.012?sunPatch(x,y,z,hour):0)+gardenSun(x,y,z,hour):0;
  const ambient=(.48+.38*sky+.29*daylight)*normal;
- const warmth=flame*(hour===0?.46:hour===1?1.26:1.75)/(1+.19*(height-1.42)**2);
+ const warmth=flame*atmosphere.gain*(hour===0?.46:hour===1?1.26:1.75)/(1+.19*(height-1.42)**2);
  const r=ambient*(hour===0?.99:hour===1?1.08:.73)+warmth*1.65+sun*1.22;
  const g=ambient*(hour===0?1:hour===1?.95:.87)+warmth*.83+sun*(hour===0?1.1:.77);
  const b=ambient*(hour===0?1.07:hour===1?.88:1.23)+warmth*.31+sun*(hour===0?.78:.4);
@@ -153,19 +153,19 @@ function visitCandles(f){
 function bakedLight(T){
  const texture=new T.DataTexture(lightGrid(),256,768);
  texture.magFilter=texture.minFilter=T.LinearFilter;texture.needsUpdate=true;
- return {texture,revision:interiorLight.revision,enabled:{value:0},hour:{value:0},
+ return {texture,revision:interiorLight.revision,enabled:{value:0},hour:{value:0},flicker:{value:1},
   centers:{value:new Float32Array(interiorLight.windows.map(p=>p[4]+p[6]/2))}}
 }
 function installLight(shader,bake){
- Object.assign(shader.uniforms,{courtOn:{get value(){return Number(showCourts)}},atlasIrradiance:{value:bake.texture},atlasLightOn:bake.enabled,atlasHour:bake.hour,atlasCenters:bake.centers});
- shader.fragmentShader='uniform sampler2D atlasIrradiance; uniform float courtOn,atlasLightOn,atlasHour,atlasCenters[6];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ Object.assign(shader.uniforms,{courtOn:{get value(){return Number(showCourts)}},atlasIrradiance:{value:bake.texture},atlasLightOn:bake.enabled,atlasHour:bake.hour,atlasFlicker:bake.flicker,atlasCenters:bake.centers});
+ shader.fragmentShader='uniform sampler2D atlasIrradiance; uniform float courtOn,atlasLightOn,atlasHour,atlasFlicker,atlasCenters[6];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
  if(atlasLightOn>.5){
   vec2 atlasCoord=vec2(ageXYZ.x,ageXYZ.y+ageType.y*256.)/vec2(256.,768.);
   vec4 lightGridSample=texture2D(atlasIrradiance,atlasCoord);
   float h=abs(ageXYZ.z-153.*texture2D(ageField,atlasCoord).r);
   float ao=1.-lightGridSample.g*(.12+.55*exp(-1.9*h));
   float ambient=.38+.60*lightGridSample.r+.32*lightGridSample.b;
-  float warm=lightGridSample.a*(atlasHour<.5?.24:atlasHour<1.5?.86:1.04)/(1.+.19*(h-1.42)*(h-1.42));
+  float warm=lightGridSample.a*atlasFlicker*(atlasHour<.5?.24:atlasHour<1.5?.86:1.04)/(1.+.19*(h-1.42)*(h-1.42));
   float beam=0.;
   if(ageType.y<.5&&atlasHour<1.5&&ageXYZ.y<63.&&ageXYZ.y>48.&&lightGridSample.b>.012){
    float dist=65.-ageXYZ.y;

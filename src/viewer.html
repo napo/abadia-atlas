@@ -250,7 +250,7 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
  
  let [x,y,z]=proj(p),[u,v,w]=proj(q),[i,j,k]=proj(r),det=(u-x)*(j-y)-(i-x)*(v-y);
  if(Math.abs(det)<.001)continue;
- let [m,n,o]=q.map((d,h)=>d-p[h]),[e,f,g]=r.map((d,h)=>d-p[h]),X=n*g-o*f,Y=o*e-m*g,Z=m*f-n*e,L=.45+.55*Math.abs((X*-.45+Y*.35+Z*.82)/Math.hypot(X,Y,Z)),rgb=parseInt(col,16);
+ let [m,n,o]=q.map((d,h)=>d-p[h]),[e,f,g]=r.map((d,h)=>d-p[h]),X=n*g-o*f,Y=o*e-m*g,Z=m*f-n*e;if(r.length>5&&p.length>5&&q.length>5){X=p[3]+q[3]+r[3];Y=p[4]+q[4]+r[4];Z=p[5]+q[5]+r[5]}let L=.45+.55*Math.abs((X*-.45+Y*.35+Z*.82)/Math.hypot(X,Y,Z)),rgb=parseInt(col,16);
  const kind=med&&surfacesByColor.get(col);
  const wearType=(agingOn||localLight)?ageSurface(surfacesByColor.get(col),X,Y,Z):0,wearFloor=wearType?ageLayer(l):0;
  if(med){
