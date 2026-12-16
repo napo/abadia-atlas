@@ -20,8 +20,8 @@ const journeyStages=[
   text:'Una stanza alla volta, con superfici, aperture e arredi. Scorri le stanze con Avanti e Indietro oppure studia l’ingresso. Le funzioni degli ambienti sono ipotesi.',
   levels:['original','deduced','hypothetical'],
   subs:()=>[['Stanze',()=>mode(1),()=>view===1],['Ingresso',()=>mode(3),()=>view===3]]},
- {key:'visit',label:'Visita',title:'Visita in prima persona',
-  text:'Cammina nell’abbazia con WASD o con i tasti freccia e guarda con il mouse. Dal portale puoi uscire sul sentiero e nel bosco. Luce, polvere e fiamme seguono l’ora del giorno.',
+ {key:'visit',label:'Visita',title:'Visita con Guglielmo o Adso',
+  text:'Cammina nell’abbazia con WASD o con i tasti freccia e guarda con il mouse. Con il tasto C passi dalla prima persona alla terza, all’isometria e alla vista dall’alto. Dal portale puoi uscire sul sentiero e nel bosco. Luce, polvere e fiamme seguono l’ora del giorno.',
   levels:['original','deduced','hypothetical','literary'],
   subs:()=>[]},
 ];

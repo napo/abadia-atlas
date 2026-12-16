@@ -39,6 +39,10 @@
 <label><input id="atmoAnimate" type="checkbox" checked onchange="atmoChange()"> Animazione</label>
 <label>Foschia <input id="atmoHaze" type="range" min="0" max="100" value="45" step="5" oninput="atmoChange()"></label>
 </div></details>
+<span class="modelBox" title="Esporta la figura in GLB per Blender, oppure carica un tuo modello GLB al suo posto"><button onclick="visitorExport()">Esporta GLB</button><button onclick="$('#visitorFile').click()">Carica modello…</button><button onclick="visitorClearModel();$('#visitorModelNote').textContent=''">Figura originale</button><input id="visitorFile" type="file" accept=".glb,model/gltf-binary" hidden onchange="visitorModelFile(this)"><small id="visitorModelNote" role="status"></small></span>
+<label title="Come vedere la visita. In prima persona il personaggio non si vede. Tasto C per cambiare">Camera <select id="visitorCam" aria-label="Camera" onchange="visitorCamera(this.value)"><option value="0">Prima persona</option><option value="1">Terza persona</option><option value="2">Isometrica</option><option value="3">Dall’alto</option></select></label>
+<label title="Chi cammina nell’abbazia: due figure originali ispirate al romanzo">Personaggio <select id="visitorWho" aria-label="Personaggio" onchange="visitorWho(this.value)"><option value="william">Guglielmo da Baskerville</option><option value="adso">Adso da Melk</option></select></label>
+<label title="Aspetto del personaggio: illustrato (disegni dei due frati), figura 3D realistica oppure figura 3D con testa grande e guance rosa">Aspetto <select id="visitorStyle" aria-label="Aspetto" onchange="visitorStyle(this.value)"><option value="0">Realistico</option><option value="1">Puccioso</option><option value="2">Illustrato</option></select></label>
 <label title="Soffitti e raccordi ipotizzati per la visita"><input type="checkbox" checked id="walkShellToggle" onchange="tour.envelope=this.checked;tour.mesh=null;tourPaint()"> Interni ricostruiti</label>
 <span id="symbolControls" hidden><span id="symbolName"></span> <button id="mirrorButton" hidden onclick="mirrorSwitch()">Rivela passaggio</button></span>
 <button id="guideBtn"  onclick="tourGuide()">Segui percorso</button>
@@ -47,5 +51,5 @@
 <div id="where"></div><div id="tourNote" role="status"></div></div>
 <div class="bar"><div class="pad"><button data-walk="arrowleft" aria-label="Ruota a sinistra">↶</button><button data-walk="a" aria-label="Sinistra">←</button><button data-walk="w" aria-label="Avanti">↑</button><button data-walk="s" aria-label="Indietro">↓</button><button data-walk="d" aria-label="Destra">→</button><button data-walk="arrowright" aria-label="Ruota a destra">↷</button></div>
 <button id="walkDoor" onclick="tourDoor()">Porta · E</button>
-<span class="hint">WASD per muoverti · Trascina per guardarti intorno · Scale automatiche · Oro per il percorso, azzurro per le scale</span>
+<span class="hint">WASD per muoverti · C per cambiare camera · Trascina per guardarti intorno · Scale automatiche · Oro per il percorso, azzurro per le scale</span>
 <button onclick="$('#radar').hidden=!$('#radar').hidden;tourPaint()">Mappa</button></div></dialog>

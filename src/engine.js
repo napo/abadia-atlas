@@ -72,6 +72,78 @@ function makeEngine(T,surface,gl,quality=0){
   meshes.length=0;source=null
  }
  const eyeCamera=new T.PerspectiveCamera(68,1,.065,1800);
+ // The visitor is a small dynamic mesh rebuilt at each paint, drawn cartoon style: three-band toon shading plus a dark
+ // outline (the back faces of a slightly inflated copy). It never casts shadows.
+ let figure=null,outline=null,ramp=null,models=[],modelSource=null;
+ // Dollhouse cut for the high cameras: a clipping plane shared by the scene materials only, so the figure stays whole.
+ const cutPlanes=[];let cutOn=false;
+ const modelTextures=new WeakMap();
+ function figureGeo(faces,textured){
+  const pos=new Float32Array(faces.length*9),col=new Float32Array(faces.length*9),nor=new Float32Array(faces.length*9),uvs=textured?new Float32Array(faces.length*6):null,color=new T.Color();
+  let o=0,u=0;
+  for(const f of faces){
+   const key=f[1],p=f[2],q=f[3],r=f[4];
+   // A textured model face carries its UVs (f[5]) and a tint (f[7]) that multiplies the texture.
+   if(textured&&f[5]){color.setRGB(f[7][0]/255,f[7][1]/255,f[7][2]/255,T.SRGBColorSpace);const t=f[5];uvs.set([t[0],t[1],t[4],t[5],t[2],t[3]],u);u+=6}
+   else{color.setHex(parseInt(key,16));if(textured)u+=6}
+   // Faces carry analytic vertex normals (smooth shading); plain boxes fall back to the face normal.
+   const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];
+   let fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;const fl=Math.hypot(fx,fy,fz)||1;fx/=fl;fy/=fl;fz/=fl;
+   for(const v of [p,r,q]){
+    pos[o]=v[0];pos[o+1]=-v[1];pos[o+2]=v[2];col[o]=color.r;col[o+1]=color.g;col[o+2]=color.b;
+    if(v.length>5){nor[o]=v[3];nor[o+1]=-v[4];nor[o+2]=v[5]}else{nor[o]=fx;nor[o+1]=-fy;nor[o+2]=fz}
+    o+=3
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(col,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));
+  if(textured)geo.setAttribute('uv',new T.BufferAttribute(uvs,2));
+  return geo
+ }
+ function figureSync(faces){
+  if(!faces||!faces.length){
+   for(const m of [figure,outline,...models])if(m){scene.remove(m);m.geometry.dispose();m.material.dispose()}
+   figure=outline=null;models=[];modelSource=null;if(ramp){ramp.dispose();ramp=null}return
+  }
+  const body=faces.filter(f=>f[0]==='Visitor'),line=faces.filter(f=>f[0]==='VisitorLine'),loaded=faces.filter(f=>f[0]==='VisitorModel');
+  // A loaded model keeps its own look: ordinary lit material, no toon bands, no outline.
+  // One mesh per texture (plus one for untextured faces); the materials are rebuilt only when the model changes.
+  const source=loaded.length?loaded[0][8]:null;
+  if(source!==modelSource){
+   for(const m of models){scene.remove(m);m.geometry.dispose();m.material.dispose()}
+   models=[];modelSource=source
+  }
+  if(loaded.length){
+   const groups=new Map();
+   for(const f of loaded){const k=f[6]>=0&&f[5]?f[6]:-1;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f)}
+   if(!models.length){
+    // One mesh per texture of the source (a view of an illustrated sprite is a texture too), made once; faces are redistributed each frame.
+    const keys=[-1,...source.textures.map((_,i)=>i)];
+    for(const k of keys){
+     let map=null;
+     const tex=k>=0?source.textures[k]:null;
+     if(tex){map=modelTextures.get(tex);if(!map){map=new T.CanvasTexture(tex.canvas);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;modelTextures.set(tex,map)}}
+     // Sprites are painted flat and cut out by their alpha; a plain model is lit like the scene.
+     const material=tex&&tex.alpha?new T.MeshBasicMaterial({vertexColors:true,map,alphaTest:.5,side:T.DoubleSide}):new T.MeshStandardMaterial({vertexColors:true,map,roughness:.85,side:T.DoubleSide});
+     const m=new T.Mesh(new T.BufferGeometry(),material);
+     m.frustumCulled=false;m.userData.tex=k;scene.add(m);models.push(m)
+    }
+   }
+   for(const m of models){
+    const part=groups.get(m.userData.tex)||[];
+    m.geometry.dispose();m.geometry=figureGeo(part,m.userData.tex>=0);m.visible=part.length>0
+   }
+  }
+  if(!figure){
+   ramp=new T.DataTexture(new Uint8Array([105,180,255]),3,1,T.RedFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
+   figure=new T.Mesh(figureGeo(body),new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide}));
+   outline=new T.Mesh(figureGeo(line),new T.MeshBasicMaterial({color:0x1b1210,side:T.BackSide}));
+   for(const m of [figure,outline]){m.frustumCulled=false;scene.add(m)}
+  }else{
+   figure.geometry.dispose();figure.geometry=figureGeo(body);
+   outline.geometry.dispose();outline.geometry=figureGeo(line)
+  }
+ }
  function rebuildMesh(meshData,walking){
   const spacing=!walking&&$("#extent").selectedIndex===0?Number($("#spacing").value):0;
   clear();lastTime=-1;focus="";
@@ -136,7 +208,7 @@ function makeEngine(T,surface,gl,quality=0){
    if(churchGlass.includes(key)){material.emissive.setHex(parseInt(key,16));material.emissiveIntensity=.58}
    if(key==='ffef98'){material.emissive.setHex(0xffbb52);material.emissiveIntensity=2}
    material.shadowSide=T.DoubleSide;
-   const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
+   material.clippingPlanes=cutPlanes;const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;meshes.push(mesh);scene.add(mesh)
   }
   if(rig)scene.remove(rig.root);
   const extent=new T.Box3().setFromObject(scene);
@@ -161,6 +233,7 @@ function makeEngine(T,surface,gl,quality=0){
    wearMaps.soot.image.data=aging.soot;wearMaps.soot.needsUpdate=true
   }
   if(source!==meshData)rebuildMesh(meshData,!!eye);
+  figureSync(eye?.figure);
   const exterior=typeof landscape!=='undefined'&&(eye?.outdoor||landscapeActive());
   const hourOutside=exterior?landscape.hour:0;
   if(exterior){
@@ -190,6 +263,12 @@ function makeEngine(T,surface,gl,quality=0){
   }
   const ratio=Math.min(1,Math.sqrt([1500000,650000,1400000,2400000][quality]/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
   if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false);
+  {
+   const on=eye?.cut!==undefined;
+   renderer.localClippingEnabled=true;
+   cutPlanes.length=0;if(on)cutPlanes.push(new T.Plane(new T.Vector3(0,0,-1),eye.cut));
+   if(on!==cutOn){cutOn=on;for(const m of meshes){m.material.clippingPlanes=cutPlanes;m.material.needsUpdate=true}}
+  }
   if(eye){
    eyeCamera.aspect=W/H;eyeCamera.updateProjectionMatrix();eyeCamera.up.set(0,0,1);
    eyeCamera.position.set(eye.x,-eye.y,eye.z);
@@ -204,7 +283,7 @@ function makeEngine(T,surface,gl,quality=0){
   renderer.render(scene,camera);return surface
  }
  return {renderer,frame,quality,clear(){
-  clear();sun.shadow.dispose();rig?.dispose();atmo.dispose();
+  clear();figureSync(null);sun.shadow.dispose();rig?.dispose();atmo.dispose();
   for(const entry of cache.values())for(const t of Object.values(entry))t.dispose();
   bake.texture.dispose();cache.clear();wearMaps.soot.dispose();wearMaps.field.dispose();wearMaps.grain.dispose()
  },gl,metrics:()=>({...renderer.info.render,memory:{...renderer.info.memory}})}

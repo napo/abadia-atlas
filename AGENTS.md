@@ -100,6 +100,16 @@ labyrinth (`mazeOpen()`), Aedificium. Every claim carries one of three voices: G
 Eco, never quote at length. `tests/library.cjs`/`maze.cjs` stub `showModal`; browser test `tests/compare-firefox.py`.
 `cached_build.py` refreshes `library.html`/`library.js` by matching the previous template with placeholders as wildcards.
 
+## Visitor (character)
+`src/visitor.js`: `visitorFigure()` (pure geometry, `node tests/visitor.cjs`), `visitorEye(body)` (orbit camera + figure faces,
+called by every `tourPaint`), `visitorCamera(0..3)`, `visitorWho('william'|'adso')`. The figure is original: never copy the game
+sprite or a real actor's likeness (RIGHTS.md). It follows the visit's walker only; do not add gameplay or touch the routing graph.
+Faces: `Visitor` (toon bands + `VisitorLine` outline shell, drawn back-faces only), `VisitorModel` (a loaded GLB, plain lit shading).
+Default look 2 = **illustrated sprites** (`visitorSpriteFigure`, data in generated `src/visitor-sprites.js` from `assets/characters/reference/`
+via `python3 tools/make_sprites.py`); looks 0/1 stay as procedural fallbacks (Node tests, images not decoded yet).
+GLB in/out: `visitorGLB`, `visitorParseGLB`, `assets/characters/README.md`; record provenance and licence of any model.
+The high cameras pass `eye.cut` (z cutaway) to `tourRaster` and to Three's clipping plane; the figure is drawn via `eye.figure`.
+
 ## Guided path (Explore)
 `src/journey.js`: five stages that open existing views (`journeyGo`), a stage card and per-stage choices. Explore hides the
 technical `nav`; the Laboratory shows it and hides the path. Test: `python3 tests/journey-firefox.py`.

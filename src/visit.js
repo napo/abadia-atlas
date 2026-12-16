@@ -177,6 +177,17 @@ function tourMap(eye){
  g.save();g.translate(180,180);g.rotate(tour.yaw);g.fillStyle='#8cffe6';g.beginPath();g.moveTo(20,0);g.lineTo(-11,11);g.lineTo(-6,0);g.lineTo(-11,-11);g.fill();g.restore();
  g.fillStyle='#fff';g.font='bold 22px system-ui';g.fillText('N ↑',14,30)
 }
+// Keep the part of a polygon at or below the height z = cut (dollhouse cutaway for the high visitor cameras).
+function cutPolygon(points,cut){
+ if(points.every(v=>v[2]<=cut))return points;
+ const out=[];
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],ain=a[2]<=cut,bin=b[2]<=cut;
+  if(ain)out.push(a);
+  if(ain!==bin){const t=(cut-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,cut])}
+ }
+ return out
+}
 function tourRaster(g,W,H,eye){
  const img=g.createImageData(W,H),pix=img.data,depth=new Float32Array(W*H);
  const time=timesOfDay[eye.hour],sky=[0x92adbb,0xb47c58,0x141f32][eye.hour],fog=[0xbcc4bd,0xaf8161,0x263346][eye.hour];
@@ -194,25 +205,33 @@ function tourRaster(g,W,H,eye){
   const list=tour.tiles.get(Math.floor(eye.x/8)+i+256*(Math.floor(eye.y/8)+j));
   if(list&&i*co+j*si>=-2)for(const t of list)nearby.add(t)
  }
+ if(eye.figure)for(const t of eye.figure)nearby.add(t);
  const shade=[1,.72,.35][eye.hour];
  function project(p){
   const x=p[0]-eye.x,y=p[1]-eye.y,z=p[2]-eye.z,f=co*x+si*y;
   return [co*y-si*x,z*cp-f*sp,f*cp+z*sp]
  }
- for(const [label,key,p,q,r] of nearby){
+ for(const tri of nearby){
+  const [label,key,p,q,r]=tri;
   const surfaceFloor=tour.joint===undefined?tour.layer:ageLayer(label);
-  let poly=[project(p),project(q),project(r)];
+  let world=[p,q,r];
+  if(eye.cut!==undefined&&!label.startsWith('Visitor')){world=cutPolygon(world,eye.cut);if(world.length<3)continue}
+  let poly=world.map(project);
   if(poly.every(v=>v[2]<.075)||poly.every(v=>v[2]>(eye.outdoor?115:38))||poly.every(v=>v[0]*scale>v[2]*W/2)||poly.every(v=>v[0]*scale< -v[2]*W/2)||poly.every(v=>v[1]*scale>v[2]*H/2)||poly.every(v=>v[1]*scale< -v[2]*H/2))continue;
   const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],u=r[0]-p[0],v=r[1]-p[1],w=r[2]-p[2];
   let X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u;if(p.length>5&&q.length>5&&r.length>5){X=p[3]+q[3]+r[3];Y=p[4]+q[4]+r[4];Z=p[5]+q[5]+r[5]}const len=Math.hypot(X,Y,Z);if(!len)continue;
-  const kind=surfacesByColor.get(key),mat=kind?canvasFinish(kind):null;
+  if(label==='VisitorLine'&&X*(eye.x-p[0])+Y*(eye.y-p[1])+Z*(eye.z-p[2])>0)continue;
+  const kind=surfacesByColor.get(key),mat=kind?canvasFinish(kind):null,smooth=(label==='Visitor'||label==='VisitorLine'||label==='VisitorModel')&&p.length>5;
   const wearType=!eye.outdoor&&(aging.amount.value||roomFinish.value)?ageSurface(kind,X,Y,Z):0;
   const uv=kind?historicUV(kind,X,Y,Z):()=>[0,0];
-  for(const [i,t] of [p,q,r].entries())poly[i].push(...uv(t));
+  // A loaded model carries its own texture coordinates (and its texture); everything else derives them from position.
+  const modelTex=label==='VisitorModel'&&tri[5]&&tri[6]>=0?tri[8].textures[tri[6]]:null;
+  if(modelTex)world.forEach((t,i)=>poly[i].push(tri[5][2*i],tri[5][2*i+1]));
+  else world.forEach((t,i)=>poly[i].push(...uv(t)));
   if(poly.some(t=>t[2]<.075)){
    const clip=[];
-   for(let i=0;i<3;i++){
-    const a=poly[i],b=poly[(i+1)%3];
+   for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length];
     if(a[2]>=.075)clip.push(a);
     if((a[2]>=.075)!==(b[2]>=.075))clip.push(a.map((e,j)=>e+(b[j]-e)*(.075-a[2])/(b[2]-a[2])))
    }
@@ -229,10 +248,24 @@ function tourRaster(g,W,H,eye){
     const B=((h-a[0])*ey-(j-a[1])*ex)/det,C=((j-a[1])*dx-(h-a[0])*dy)/det,A=1-B-C;
     if(A<-.00001||B<-.00001||C<-.00001)continue;
     const k=j*W+h,D=A*a[2]+B*b[2]+C*c[2];if(D<depth[k]||D<1/(eye.outdoor?115:38))continue;
+    // A textured model (or an illustrated sprite) is sampled first: transparent texels leave the pixel and the depth untouched.
+    let texel=-1;
+    if(modelTex){
+     const U=(A*a[3]+B*b[3]+C*c[3])/D,V=(A*a[4]+B*b[4]+C*c[4])/D,tw=modelTex.w,th=modelTex.h;
+     const tx=Math.min(tw-1,Math.floor((((U%1)+1)%1)*tw)),ty=Math.min(th-1,Math.floor((((V%1)+1)%1)*th)),at=4*(ty*tw+tx),tt=tri[7];
+     if(modelTex.alpha&&modelTex.d[at+3]<128)continue;
+     texel=((modelTex.d[at]*tt[0]/255)<<16)|((modelTex.d[at+1]*tt[1]/255)<<8)|(modelTex.d[at+2]*tt[2]/255)
+    }
     depth[k]=D;
     const d=1/D,fade=Math.min(1,d*d/(eye.outdoor?20000:1444));
+    // The visitor is shaded per pixel from interpolated vertex normals so its round forms read as smooth.
+    let Lc=L;
+    if(smooth){const nx=A*p[3]+B*q[3]+C*r[3],ny=A*p[4]+B*q[4]+C*r[4],nz=A*p[5]+B*q[5]+C*r[5],nl=Math.hypot(nx,ny,nz)||1;const lit=Math.abs(nx*.42-ny*.46+nz*.78)/nl;Lc=label==='VisitorLine'?shade*.4:label==='VisitorModel'?shade*(.5+.62*lit):shade*(lit>.7?1.12:lit>.38?.92:.74)}
     let rgb=base;
-    if(mat){
+    if(modelTex){
+     rgb=texel;
+     if(modelTex.alpha)Lc=.95 // illustrated sprites are painted flat: no extra shading
+    }else if(mat){
      const U=(A*a[3]+B*b[3]+C*c[3])*d,V=(A*a[4]+B*b[4]+C*c[4])*d;
      rgb=mat.pixels[(Math.floor(U*256)&255)+256*(Math.floor(V*256)&255)]
     }
@@ -241,7 +274,7 @@ function tourRaster(g,W,H,eye){
      const Xw=eye.x+front*co-right*si,Yw=eye.y+front*si+right*co,Zw=eye.z+up*cp+d*sp-6.6*surfaceFloor;
      if(wearType)rgb=agedColor(rgb,wearType,surfaceFloor,Xw,Yw,Zw);
      if(lighting){
-      const value=churchGlass.includes(key)&&eye.hour!==2?rgb:key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,surfaceFloor,eye.hour,L,lighting);
+      const value=churchGlass.includes(key)&&eye.hour!==2?rgb:key==='ffef98'?0xffed9b:litPixel(rgb,Xw,Yw,Zw,surfaceFloor,eye.hour,Lc,lighting);
       const haze=fade*(eye.hour===2?.35:.68);
       pix[k*4]=(value>>16)*(1-haze)+(fog>>16)*haze;
       pix[k*4+1]=((value>>8)&255)*(1-haze)+((fog>>8)&255)*haze;
@@ -250,9 +283,9 @@ function tourRaster(g,W,H,eye){
      }
     }
     const fire=time.fire*.95/(1+.08*d*d);
-    pix[k*4]=(rgb>>16)*(L+fire)*(1-fade)+(fog>>16)*fade;
-    pix[k*4+1]=((rgb>>8)&255)*(L+fire*.53)*(1-fade)+((fog>>8)&255)*fade;
-    pix[k*4+2]=(rgb&255)*(L+fire*.19)*(1-fade)+(fog&255)*fade
+    pix[k*4]=(rgb>>16)*(Lc+fire)*(1-fade)+(fog>>16)*fade;
+    pix[k*4+1]=((rgb>>8)&255)*(Lc+fire*.53)*(1-fade)+((fog>>8)&255)*fade;
+    pix[k*4+2]=(rgb&255)*(Lc+fire*.19)*(1-fade)+(fog&255)*fade
    }
   }
  }
@@ -267,11 +300,11 @@ function tourPaint(){
  if(eye.outdoor){
   const p=landscape.tourCenter;
   if(!tour.mesh||!p||Math.hypot(p[0]-eye.x,p[1]-eye.y)>24)landscapeTourScene();
-  eye.mesh=tour.mesh;eye.lamps=[];
+  eye.mesh=tour.mesh;eye.lamps=[];const cam=visitorEye(eye);
   const w=el.clientWidth||800,h=el.clientHeight||480,ratio=Math.min(1,Math.sqrt((tour.keys.size?165000:380000)/(w*h)));
   const W=el.width=Math.round(w*ratio),H=el.height=Math.round(h*ratio);
-  if(threeActive)try{g.drawImage(gpu.frame(tour.yaw,W,H,eye),0,0,W,H)}catch(e){engineError('Visita esterna WebGL interrotta.')}
-  if(!threeActive)tourRaster(g,W,H,eye);
+  if(threeActive)try{g.drawImage(gpu.frame(tour.yaw,W,H,cam),0,0,W,H)}catch(e){engineError('Visita esterna WebGL interrotta.')}
+  if(!threeActive)tourRaster(g,W,H,cam);
   tourMap(eye);$('#where').textContent='Esterno · sentiero e bosco · '+(threeActive?'Three.js':'Canvas');
   $('#tourNote').textContent='WASD · segui il sentiero · Porta dell’abbazia per rientrare';$('#walkDoor').disabled=false;$('#walkDoor').textContent='Porta dell’abbazia · E';$('#guideBtn').disabled=true;return
  }
@@ -287,13 +320,13 @@ function tourPaint(){
  if(!tour.mesh||tour.joint!==landing?.x||(!landing&&layer!==tour.layer)||tour.mask!==doorBits)tourScene(layer,landing);
  tour.layer=layer;
  eye.mesh=tour.mesh;eye.lamps=tour.candles.slice().sort((p,q)=>Math.hypot(p[0]-eye.x,p[1]-eye.y)-Math.hypot(q[0]-eye.x,q[1]-eye.y));
- const w=el.clientWidth||800,h=el.clientHeight||480;
+ const cam=visitorEye(eye),w=el.clientWidth||800,h=el.clientHeight||480;
  const ratio=Math.min(1,Math.sqrt((threeActive?1500000:tour.step||tour.keys.size||tour.drag?165000:510000)/(w*h)));
  const W=el.width=Math.max(1,Math.round(w*ratio)),H=el.height=Math.max(1,Math.round(h*ratio));
  if(threeActive)try{
-  g.fillStyle=['#a1bccd','#dba679','#102235'][eye.hour];g.fillRect(0,0,W,H);g.drawImage(gpu.frame(tour.yaw,W,H,eye),0,0,W,H)
+  g.fillStyle=['#a1bccd','#dba679','#102235'][eye.hour];g.fillRect(0,0,W,H);g.drawImage(gpu.frame(tour.yaw,W,H,cam),0,0,W,H)
  }catch(e){engineError('Visita WebGL interrotta.')}
- if(!threeActive)tourRaster(g,W,H,eye);
+ if(!threeActive)tourRaster(g,W,H,cam);
  tourMap(eye);
  const door=tourNearby(),room=screenIndex.get(eye.floor*256+Math.floor(eye.x/16)+16*Math.floor(eye.y/16));
  symbolUpdate(room);
@@ -311,7 +344,7 @@ function tourBind(){
  const eye=$('#eye');
  eye.onpointerdown=e=>{eye.setPointerCapture(e.pointerId);tour.drag=[e.clientX,e.clientY,tour.yaw,tour.pitch];tour.auto=false};
  eye.onpointermove=e=>{if(!tour.drag)return;const [x,y,a,b]=tour.drag;
-  tour.yaw=a+(e.clientX-x)*.006;tour.pitch=Math.min(1.15,Math.max(-1.15,b-(e.clientY-y)*.005));tourSchedule()};
+  tour.yaw=a+(e.clientX-x)*.006;tour.pitch=Math.min(visitor.cam?1.5:1.15,Math.max(visitor.cam?-1.5:-1.15,b-(e.clientY-y)*.005));tourSchedule()};
  eye.onpointerup=eye.onpointercancel=()=>{tour.drag=null;tourSchedule()};
  document.querySelectorAll('[data-walk]').forEach(btn=>{
   btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);tourKey(btn.dataset.walk,true)};
@@ -321,6 +354,7 @@ function tourBind(){
   if(!tour.open||e.altKey||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
   if(k==='e'){if(!e.repeat)tourDoor();return}
+  if(k==='c'){if(!e.repeat)visitorCamera((visitor.cam+1)%4);return}
   if(!['a','s','w','d','arrowright','arrowleft','arrowup','arrowdown'].includes(k))return;
   if(e.target.tagName==='SELECT'&&k.startsWith('arrow'))return;
   e.preventDefault();tourKey(k,true)
