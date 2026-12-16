@@ -21,7 +21,8 @@ function engineLabel(){
  $('#finishAge').hidden=!model||(!threeActive&&!medievalPreview&&$('#style').selectedIndex!==4);
  $('#visitBtn').hidden=!model;$('#engine').hidden=!model;$('#realBtn').hidden=!model||rich;$('#daylight').hidden=!(rich||model&&medievalPreview);
  if(model&&medievalPreview)$('#engine').textContent='Canvas · Medievale';
- $('#style').hidden=(threeActive||medievalPreview)&&model
+ $('#style').hidden=(threeActive||medievalPreview)&&model;
+ if(typeof journeyUpdate==='function')journeyUpdate()
 }
 function releaseEngine(){
  const old=gpu;gpu=null;threeActive=false;disposeGpu(old);resetProbe();engineLabel()
@@ -30,8 +31,10 @@ function engineError(message){
  releaseEngine();$('#engResult').textContent=message+' Canvas attivo.';
  $('#engine').textContent='Canvas · verifica WebGL'
 }
-function selectEngine(on){
+function selectEngine(on,automatic){
  if(on&&(!candidate||$('#engUse').disabled))return;
+ // A choice made in the dialog is remembered; the start-up choice is not.
+ if(!automatic)try{localStorage.setItem('atlas.engine',on?'three':'canvas')}catch(e){}
  medievalPreview=false;
  engRun++;
  if(!on){releaseEngine();$('#engResult').textContent='Canvas attivo. Ripeti la prova per usare Three.js.'}
@@ -206,8 +209,9 @@ function makeEngine(T,surface,gl,quality=0){
   bake.texture.dispose();cache.clear();wearMaps.soot.dispose();wearMaps.field.dispose();wearMaps.grain.dispose()
  },gl,metrics:()=>({...renderer.info.render,memory:{...renderer.info.memory}})}
 }
+let engineLast=null;
 async function benchEngine(){
- resetProbe();
+ resetProbe();engineLast=null;
  const ticket=engRun,report=$('#engResult'),use=$('#engUse'),rich=$('#engProfile').selectedIndex===1;
  $('#engTest').disabled=true;report.textContent='Prova in corso sulla scena attuale…';
  let gl;
@@ -255,7 +259,7 @@ async function benchEngine(){
    }
   }
   report.textContent=labels[quality]+' · WebGL 2 · '+gl.drawingBufferWidth+' × '+gl.drawingBufferHeight+' · '+tris.length.toLocaleString('it')+' triangoli · '+ms.toFixed(1)+' ms/fotogramma ('+n+' campioni). '+(ms<=33&&n>=8?'Consigliato Three.js.':ms<=55&&n>=8?'Three.js utilizzabile con possibili rallentamenti.':'Consigliato Canvas. Puoi provare Three.js comunque.');
-  use.disabled=false
+  engineLast={ms,n,quality};use.disabled=false
  }catch(e){
   if(ticket===engRun){
    if(gl&&!candidate)gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -263,3 +267,42 @@ async function benchEngine(){
   }
  }finally{if(ticket===engRun)$('#engTest').disabled=false}
 }
+
+// Start-up engine choice, without a dialog: try Three.js on the current scene and keep it only when WebGL 2
+// runs smoothly on real graphics hardware; otherwise stay on the lightweight Canvas renderer.
+// ?engine=canvas|three|auto and the choice made in the Motore dialog (localStorage "atlas.engine") override it.
+// Automated browsers (navigator.webdriver) stay on Canvas unless ?engine=three or ?engine=auto asks otherwise.
+function engineSoftware(){
+ try{
+  const gl=document.createElement('canvas').getContext('webgl2');
+  if(!gl)return true;
+  const info=gl.getExtension('WEBGL_debug_renderer_info'),name=info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)):'';
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
+ }catch(e){return true}
+}
+const engineSmooth=()=>!!engineLast&&engineLast.ms<=33&&engineLast.n>=8&&!$('#engUse').disabled;
+async function engineStartup(){
+ try{
+  if(typeof location==='undefined'||typeof requestAnimationFrame==='undefined'||threeActive)return;
+  const asked=new URLSearchParams(location.search).get('engine');
+  let saved=null;try{saved=localStorage.getItem('atlas.engine')}catch(e){}
+  const mode=asked||saved||'auto';
+  if(mode==='canvas'||(mode==='auto'&&!asked&&navigator.webdriver))return;
+  if(view!==4)return;
+  if(mode==='auto'&&engineSoftware())return;
+  $('#engine').textContent='Motore · verifica grafica…';
+  let ok=false;
+  for(const profile of [1,0]){
+   $('#engProfile').selectedIndex=profile;
+   await benchEngine();
+   if(engineSmooth()){ok=true;break}
+  }
+  if(ok)selectEngine(true,true);else{resetProbe();engineLabel()}
+ }catch(e){engineLabel()}
+}
+function engineAutomatic(){
+ try{localStorage.removeItem('atlas.engine')}catch(e){}
+ $('#engDialog').close();engineStartup()
+}
+setTimeout(engineStartup,900);

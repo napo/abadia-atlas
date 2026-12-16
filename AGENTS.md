@@ -82,6 +82,28 @@ beams, dust and flicker are deterministic functions of time. `atmoTick()` runs a
 paint, `atmoSchedule()` throttles animation, `atmosphere.enabled=false` makes paints deterministic
 (the weathering tests `visit.cjs`/`aging.cjs` rely on it). Details in ATMOSPHERE.md.
 
+## Language (i18n) — essentials
+- Italian is the **source language of every string** in code, tests and generated pages. English is applied at
+  run time by `src/i18n.js` through the dictionary `src/i18n-en.js` (exact text, `{0}` patterns, `{#}` numbers,
+  ` · ` / ` → ` segments, sentences). A MutationObserver translates text created later; Italian restores exactly.
+- **When you add or change UI text, add its English entry** to `src/i18n-en.js` (keys are the Italian text with
+  whitespace normalised; numbers become `{#}`). Run `python3 tests/i18n-firefox.py --harvest` to list the texts that
+  still lack English (`work/i18n/missing.json`), then `python3 tests/i18n-firefox.py` and `node tests/i18n.cjs`.
+- Text drawn on a canvas is not in the DOM: wrap it with `t('Italian text')`. Mark non-translatable text
+  (licence texts, names) with `translate="no"`.
+- The language is chosen by `?lang=`, then the saved choice, then the browser language (automated browsers stay Italian).
+- `tools/cached_build.py` refuses to write when an embedded module is stale; add new embedded files to its lists.
+
+## Guided path (Explore)
+`src/journey.js`: five stages that open existing views (`journeyGo`), a stage card and per-stage choices. Explore hides the
+technical `nav`; the Laboratory shows it and hides the path. Test: `python3 tests/journey-firefox.py`.
+Automated browsers do not auto-open the landscape (use `?stage=outside|sections|maps|rooms`).
+
+## Start-up behaviour
+- The engine is chosen automatically at start (`engineStartup` in `src/engine.js`): Three.js only if WebGL 2 is
+  real hardware and smooth, else Canvas. `?engine=canvas|three|auto` and the Motore dialog override it.
+  Automated browsers (`navigator.webdriver`) stay on Canvas, and the welcome dialog is skipped (`?welcome=1` forces it).
+
 ## Landscape module — essentials
 - Deterministic from `seed` (default 1327). `terrain.js` exposes `terrainHeight/Normal/Slope/Material`,
   `distanceFromAbbey`, `isWalkableTerrain`, `roadAt`, plus `road`, `vegetation`, `bounds`.

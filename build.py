@@ -174,11 +174,11 @@ maze=maze_run(spatial['routing'])
 libjs=P('src/symbols.js').read_text()+'\n'+P('src/maze.js').read_text().replace('@@MAZEDATA@@',compact(maze))+'\n'+libjs
 dialog=dialog.replace('<g id="libGrid"',P('src/maze.svg').read_text()+'<g id="libGrid"')
 html=html.replace('@@LIBDIALOG@@' ,dialog).replace('@@LIBJS@@',libjs)
-html=html.replace('@@UNITYHTML@@',(P('src/unified.html').read_text()+P('src/landscape.html').read_text())).replace('@@UNITYJS@@',(P('src/unified.js').read_text()+'\n'+P('src/ceilings.js').read_text()+'\n'+P('src/facades.js').read_text()))
+html=html.replace('@@UNITYHTML@@',(P('src/unified.html').read_text()+P('src/landscape.html').read_text()+P('src/welcome.html').read_text())).replace('@@UNITYJS@@',(P('src/unified.js').read_text()+'\n'+P('src/ceilings.js').read_text()+'\n'+P('src/facades.js').read_text()))
 import base64
 three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
-html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/furniture.js').read_text()+'\n'+P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/atmosphere.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()))
+html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/furniture.js').read_text()+'\n'+P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/atmosphere.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()+'\n'+P('src/i18n-en.js').read_text()+'\n'+P('src/i18n.js').read_text()+'\n'+P('src/welcome.js').read_text()+'\n'+P('src/journey.js').read_text()))
 html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
 html=html.replace('@@PANJS@@',P('src/pan.js').read_text()).replace('@@VISIT@@',P('src/visit.html').read_text()).replace('@@VISITJS@@',(P('src/refectory.js').read_text()+'\n'+P('src/church.js').read_text()+'\n'+P('src/courts.js').read_text()+'\n'+P('src/landings.js').read_text()+'\n'+P('src/stairs.js').read_text()+'\n'+P('src/interiors.js').read_text()+'\n'+P('src/visit.js').read_text()+'\n'+P('src/terrain.js').read_text()+'\n'+P('src/landscape.js').read_text()))
 from html import escape as escape_notice

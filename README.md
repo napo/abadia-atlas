@@ -10,7 +10,7 @@ The [Python decoder](CPC.md) reads block instructions directly from an authorise
 
 ## Open the atlas
 
-Download [docs/index.html](docs/index.html) and open it directly in a modern browser. The app works offline. The interface is in Italian. External reference links need a connection.
+Download [docs/index.html](docs/index.html) and open it directly in a modern browser. The app works offline. The interface is available in Italian and English (switch at the top right; `?lang=en` also works). A short welcome guide appears on the first visit, and **Il progetto** explains the method and the rights. The graphics engine is chosen automatically at start-up (Three.js on real GPUs, otherwise the lightweight Canvas renderer). External reference links need a connection.
 
 To serve the viewer from the repository root, run
 
@@ -19,6 +19,10 @@ python3 -m http.server 8000 --directory docs
 ```
 
 Open [localhost:8000](http://localhost:8000/). If your server already serves the repository root, open [localhost:8000/docs/](http://localhost:8000/docs/).
+
+## Guided path
+
+In **Esplora** a five-step path leads from the outside to the inside: **Fuori** (the abbey on its mountain), **Sezioni** (roofs off, floors, cuts), **Mappe** (plans and spaces), **Stanze** (single rooms) and **Visita** (first person). Each step explains what you are looking at and which parts are original, deduced, hypothetical or literary. **Laboratorio** keeps the technical tabs and shows the same scene.
 
 ## Pick two points
 

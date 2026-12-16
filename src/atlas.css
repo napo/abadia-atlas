@@ -35,7 +35,30 @@ header h1{grid-area:brand}
 .workSwitch{grid-area:switch;display:flex;justify-self:center;gap:4px;padding:4px;border:1px solid #45636d;border-radius:30px;background:#0a1c24}
 .workSwitch button{background:transparent;border:none;border-radius:24px;padding:8px 20px;min-height:36px;color:#c5dbe0;font-weight:650}
 .workSwitch button[aria-pressed=true]{background:var(--sea);color:#0d252f}
-#doorButton{grid-area:doors}
+#doorButton{grid-area:auto}
+.headTools{grid-area:doors;display:flex;align-items:center;gap:10px}
+.langSwitch{display:flex;gap:2px;padding:3px;border:1px solid #45636d;border-radius:20px;background:#0a1c24}
+.langSwitch button{display:flex;align-items:center;gap:6px;border:none;border-radius:16px;background:transparent;color:#c5dbe0;padding:4px 9px;min-height:28px;font:600 12px system-ui}
+.langSwitch button svg{width:20px;height:14px;flex:none;border-radius:2px;box-shadow:0 0 0 1px #0006}
+.langSwitch button[aria-pressed=true]{background:var(--sea);color:#0d252f}
+#journey{grid-area:views;display:flex;justify-content:center;gap:5px;padding:4px 0;flex-wrap:wrap}
+#journey button{display:flex;align-items:center;gap:7px;border:1px solid #3d5b66;border-radius:20px;background:#13303b;color:#cce0e6;padding:4px 11px 4px 4px;font:600 14px system-ui;min-height:32px}
+#journey button i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#254754;font:700 12px system-ui;font-style:normal}
+#journey button[aria-current=true]{background:var(--sea);color:#0d252f;border-color:var(--sea)}
+#journey button[aria-current=true] i{background:#0d252f;color:var(--sea)}
+#journeySub{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#0f2530;border-bottom:1px solid #2a444e}
+#journeySub:empty{display:none}
+#journeySub button{padding:4px 12px;font-size:13px;border-radius:16px;background:transparent;border:1px solid #3d5b66;color:#cce0e6}
+#journeySub button[aria-pressed=true]{background:#254754;color:#fff;border-color:#8ee3d6}
+@media(max-width:1060px){#journey{grid-column:1/-1;grid-row:2;justify-content:start;flex-wrap:nowrap;overflow-x:auto}#journey button{white-space:nowrap}}
+.explore nav{display:none}
+#stageCard{margin:10px 0 14px;padding:12px 14px;border-radius:12px;background:#173440;border:1px solid #2f5059}
+#stageCard h3{margin:2px 0 4px;font:21px Georgia,serif;color:#fff}#stageCard p{margin:6px 0;line-height:1.5;color:#d8e6e8}
+#stageCard .kicker{font:600 11px system-ui;letter-spacing:.09em;text-transform:uppercase;color:#9bb7bd}
+#stageCard .levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.lvl{padding:2px 9px;border-radius:12px;font:600 12px system-ui;border:1px solid}
+.lvl-original{color:#8ee3d6;border-color:#8ee3d6}.lvl-deduced{color:#9fc4ff;border-color:#9fc4ff}
+.lvl-hypothetical{color:#ffda92;border-color:#ffda92}.lvl-literary{color:#f2a8c8;border-color:#f2a8c8}
 nav{grid-area:views;border-top:1px solid #324c57;display:flex;justify-content:center;flex-wrap:wrap;padding:4px 0 0}
 nav button,nav button.on{border-radius:0;background:none;color:#cce0e6;border:none;border-bottom:3px solid transparent;padding:8px 16px}
 nav button.on{color:var(--sea);border-bottom-color:currentColor}nav button:hover{background:#294653;color:white}

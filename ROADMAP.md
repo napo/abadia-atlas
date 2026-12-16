@@ -40,6 +40,19 @@ Node, Chromium (Canvas and WebGL) and Firefox 162 (Canvas). Not tested: a real G
   (`34 2e xx`, see `opening()` in exterior.js) and a deterministic share of them turns warm and emissive
   (`landscapeWindowGlow`). Switch "Finestre illuminate". Tested in Firefox 162.
 
+## Interface milestone (in progress)
+Plan agreed with the maintainer: guided Explore path (outside → sections → map → rooms → visit), Explore and
+Laboratory generated from one control registry, welcome and project pages, IT/EN, a dedicated game-vs-novel
+section, and a selectable visitor character (original figures of William and Adso inspired by Eco's novel; no copied
+sprites, no real-person likeness).
+- Done: IT/EN dictionary and switch (`src/i18n.js`, `src/i18n-en.js`, ~740 entries, Firefox coverage test);
+  automatic engine choice; welcome dialog and "Il progetto" page; the guided Explore path
+  (`src/journey.js`: Fuori → Sezioni → Mappe → Stanze → Visita, a stage card with the evidence levels and per-stage
+  choices; opens on the abbey from outside; the Laboratory keeps the technical tabs).
+- Next: one control registry so every Explore control has its Laboratory counterpart (today both act on the same
+  scene state but the controls are still separate panels); sidebar regrouped by task; "Gioco e romanzo" as its own
+  view; visitor character (William / Adso) with top, isometric, third- and first-person cameras.
+
 ## Pending tasks
 1. Snow accumulation on walls, ledges and the Three.js shader path (roofs are done: see below).
 2. Ground mist and low clouds as layers.

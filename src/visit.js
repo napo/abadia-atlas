@@ -85,7 +85,7 @@ function tourOpen(){
  tour.open=true;tour.changed=false;tour.origin=activeRoute?.path[0]??routing.start;
  tour.target=activeRoute?.path.at(-1)??'2-164';tour.stamp=0;
  $('#tourHour').selectedIndex=threeActive||medievalPreview?$('#daylight').selectedIndex:0;
- $('#tour').showModal();tourJump(activeRoute?'route':'start')
+ $('#tour').showModal();tourJump(activeRoute?'route':'start');journeyUpdate()
 }
 function tourStop(){tour.keys.clear();tour.auto=false;tour.drag=null}
 function tourClose(){
@@ -94,7 +94,8 @@ function tourClose(){
  tourStop();tour.open=false;cancelAnimationFrame(tour.raf);tour.raf=0;
  tour.mesh=tour.tiles=tour.step=null;
  if(tour.changed){tour.changed=false;changeDoors(doorBits)}
- else render()
+ else render();
+ journeyUpdate()
 }
 function tourNearby(){
  const [f,x,y]=walkPoints[tour.node];if(f!==0)return -1;

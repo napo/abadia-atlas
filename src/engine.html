@@ -4,7 +4,7 @@
 <div id="medHelp" hidden><p>Materiali in rilievo, ombre del sole e luci locali. La qualità viene regolata sulla scena corrente. Scegli l’ora dalla barra del modello.</p><small>Prova una finestra ogivale o una volta in sezione per osservare i materiali da vicino.</small><p><button onclick="previewMedieval()">Anteprima Canvas</button> Materiali e luci semplificati, senza WebGL.</p></div>
 <p>La prova locale misura WebGL 2 sulla scena corrente. Non invia dati e non cambia il motore.</p>
 <p id="engResult" role="status" style="padding:12px;background:#193945;color:#ffda92;border-radius:8px">Nessuna prova eseguita.</p>
-<div class="chips"><button id="engTest" onclick="benchEngine()">Valuta prestazioni</button><button class="primary" id="engUse" disabled onclick="selectEngine(true)">Attiva Three.js</button><button onclick="selectEngine(false)">Usa Canvas</button><button onclick="$('#engDialog').close()">Chiudi</button></div>
-<details><summary>Licenze · AGPL-3.0-or-later e Three.js</summary><pre style="white-space:pre-wrap;font:13px monospace">@@NOTICES@@</pre></details>
+<div class="chips"><button id="engTest" onclick="benchEngine()">Valuta prestazioni</button><button class="primary" id="engUse" disabled onclick="selectEngine(true)">Attiva Three.js</button><button onclick="selectEngine(false)">Usa Canvas</button><button onclick="engineAutomatic()" title="Verifica la grafica all’avvio e sceglie il motore migliore">Scelta automatica</button><button onclick="$('#engDialog').close()">Chiudi</button></div>
+<details><summary>Licenze · AGPL-3.0-or-later e Three.js</summary><pre translate="no" style="white-space:pre-wrap;font:13px monospace">@@NOTICES@@</pre></details>
 </dialog>
 <template id="threeCode">@@THREE@@</template>

@@ -22,25 +22,43 @@ def rebuild():
     previous = ZipFile(BytesIO(base64.b64decode(match[2])))
     names = set(previous.namelist())
     # Only independently embedded modules can be refreshed in this mode.
-    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js'):
+    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css'):
         old, new = previous.read(name).decode(), Path(name).read_text()
         if old != new:
             if html.count(old) != 1:
                 raise SystemExit('Cannot safely refresh module: ' + name)
             html = html.replace(old, new, 1)
-    # viewer.html is a template; apply only its changed line blocks, each of which must be unique.
-    if 'src/viewer.html' in names:
-        old_lines = previous.read('src/viewer.html').decode().splitlines(keepends=True)
-        new_lines = Path('src/viewer.html').read_text().splitlines(keepends=True)
+    # Templates: apply only their changed line blocks, each of which must be unique in the page.
+    for template in ('src/viewer.html', 'src/engine.html'):
+        if template not in names:
+            continue
+        old_lines = previous.read(template).decode().splitlines(keepends=True)
+        new_lines = Path(template).read_text().splitlines(keepends=True)
         for tag, i1, i2, j1, j2 in reversed(difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False).get_opcodes()):
             if tag == 'equal':
                 continue
-            old, new = ''.join(old_lines[i1:i2]), ''.join(new_lines[j1:j2])
-            if not old or html.count(old) != 1:
-                raise SystemExit('Cannot safely refresh viewer block at line %d' % (i1 + 1))
-            html = html.replace(old, new, 1)
+            # Grow the block with neighbouring unchanged lines until it identifies one place in the page.
+            lo, hi = i1, i2
+            for _ in range(6):
+                old = ''.join(old_lines[lo:hi])
+                new = ''.join(old_lines[lo:i1]) + ''.join(new_lines[j1:j2]) + ''.join(old_lines[i2:hi])
+                if old and html.count(old) == 1:
+                    break
+                if old and html.count(new) == 1:
+                    old = None  # already applied
+                    break
+                lo, hi = max(0, lo - 1), min(len(old_lines), hi + 1)
+            else:
+                raise SystemExit('Cannot safely refresh %s block at line %d' % (template, i1 + 1))
+            if old is not None:
+                html = html.replace(old, new, 1)
     for name, anchor in (('src/landscape.html', 'src/unified.html'),
+                         ('src/welcome.html', 'src/landscape.html'),
                          ('src/atmosphere.js', 'src/lighting.js'),
+                         ('src/i18n-en.js', 'src/engine.js'),
+                         ('src/i18n.js', 'src/i18n-en.js'),
+                         ('src/welcome.js', 'src/i18n.js'),
+                         ('src/journey.js', 'src/welcome.js'),
                          ('src/terrain.js', 'src/visit.js'),
                          ('src/landscape.js', 'src/terrain.js')):
         new = Path(name).read_text()
@@ -54,6 +72,10 @@ def rebuild():
             if html.count(text) != 1:
                 raise SystemExit('Missing insertion anchor: ' + anchor)
             html = html.replace(text, text + '\n' + new, 1)
+    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css',
+                 'src/atmosphere.js', 'src/i18n.js', 'src/i18n-en.js', 'src/terrain.js', 'src/landscape.js', 'src/landscape.html', 'src/welcome.js', 'src/welcome.html', 'src/journey.js'):
+        if Path(name).read_text() not in html:
+            raise SystemExit('Embedded copy of %s is stale; refusing to write' % name)
     from tools.source_bundle import archive
     html = re.sub(pattern, lambda m: m[1] + base64.b64encode(archive()).decode(), html)
     p.write_text(html)

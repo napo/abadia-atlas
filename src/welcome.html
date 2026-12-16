@@ -1,0 +1,77 @@
+<style>
+.guide{margin:auto;width:min(640px,94vw);max-height:92dvh;overflow:auto;background:#102630;color:#edf6f1;border:1px solid #639498;border-radius:16px;padding:24px 26px;line-height:1.55}
+.guide::backdrop{background:#04141bcc}
+.guide h2{font:26px Georgia,serif;margin:0 0 6px}
+.guide h3{font:600 15px system-ui;color:var(--sea,#8ee3d6);margin:18px 0 4px}
+.guide p{margin:7px 0}.guide ul{margin:6px 0;padding-left:20px}.guide li{margin:3px 0}
+.guide .kicker{font:600 12px system-ui;letter-spacing:.09em;color:#9bb7bd;text-transform:uppercase}
+.guide .dots{display:flex;gap:6px;justify-content:center;margin:14px 0 0}
+.guide .dots i{width:8px;height:8px;border-radius:50%;background:#35545e}.guide .dots i.on{background:#8ee3d6}
+.guide .nav{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.guide .nav .grow{flex:1}
+.guide .layers{display:grid;gap:7px;margin:10px 0}
+.guide .layers div{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:9px;background:#173440}
+.guide .layers b{min-width:92px}
+.guide .chipRow{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.guide .chipRow button{display:flex;align-items:center;gap:8px;padding:8px 14px}
+.guide .chipRow button svg{width:22px;height:15px;flex:none}
+.guide .chipRow button[aria-pressed=true]{background:var(--sea,#8ee3d6);color:#0d252f}
+.guide small{color:#a9c1c6}
+</style>
+<dialog id="welcome" class="guide" aria-labelledby="welcomeTitle" onclose="welcomeSave()">
+<div class="kicker">La Abadía del Crimen · atlante interattivo</div>
+<div class="step" data-step="0">
+<h2 id="welcomeTitle">Benvenuto in Abadía Atlas</h2>
+<p>Una ricostruzione interattiva degli ambienti di <i>La Abadía del Crimen</i> (1987), ispirata a <i>Il nome della rosa</i> di Umberto Eco. Parte dai dati spaziali del gioco e li trasforma in un’abbazia che puoi osservare da fuori, aprire in sezioni e attraversare.</p>
+<p>Scegli la lingua. Puoi cambiarla in qualsiasi momento dal selettore in alto a destra.</p>
+<div class="chipRow" translate="no"><button id="welcomeIt" aria-pressed="true" onclick="setLanguage('it')"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#f4f5f0"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>Italiano</button><button id="welcomeEn" aria-pressed="false" onclick="setLanguage('en')"><svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#1f3a7a"/><path d="M0 0L60 30M60 0L0 30" stroke="#f4f5f0" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8333f" stroke-width="2.4"/><path d="M30 0V30M0 15H60" stroke="#f4f5f0" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8333f" stroke-width="6"/></svg>English</button></div>
+</div>
+<div class="step" data-step="1" hidden>
+<h2>Come si esplora</h2>
+<ul>
+<li><b>Esplora</b> è la visita guidata: guarda l’abbazia, aprila in sezioni, scegli una mappa, entra nelle stanze.</li>
+<li><b>Laboratorio</b> mostra gli stessi contenuti con misure, verifiche ed esportazioni.</li>
+<li>Trascina per ruotare, usa la rotella per lo zoom, PAN o Maiusc per spostare la vista. Con due dita su un telefono puoi spostare e ingrandire.</li>
+<li><b>Visita in prima persona</b>: muoviti con WASD o con i tasti freccia e guarda con il mouse.</li>
+<li>Il motore grafico viene scelto automaticamente all’avvio. Se la grafica del computer lo permette si usa Three.js, altrimenti la versione leggera Canvas.</li>
+</ul>
+</div>
+<div class="step" data-step="2" hidden>
+<h2>Fatti, deduzioni, ipotesi</h2>
+<p>Non tutto ciò che vedi ha lo stesso valore. L’atlante distingue quattro livelli:</p>
+<div class="layers">
+<div><b>Originale</b><span>geometria e dati ricavati dal gioco.</span></div>
+<div><b>Dedotto</b><span>ricavato da vincoli architettonici.</span></div>
+<div><b>Ipotetico</b><span>ricostruzione storica: tetti, facciate, paesaggio.</span></div>
+<div><b>Letterario</b><span>interpretazione ispirata al romanzo di Eco.</span></div>
+</div>
+<p><small>Il gioco e il romanzo sono opere di terzi. Questo è uno studio indipendente: le ricostruzioni sono interpretazioni, non copie. I dettagli sono nella pagina «Il progetto».</small></p>
+</div>
+<div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+<div class="nav">
+<label><input id="welcomeSkip" type="checkbox" checked> Non mostrare più</label><span class="grow"></span>
+<button id="welcomeBack" onclick="welcomeStep(-1)" hidden>Indietro</button>
+<button id="welcomeNext" class="primary" onclick="welcomeStep(1)">Avanti</button>
+</div>
+</dialog>
+<dialog id="aboutDialog" class="guide" aria-labelledby="aboutTitle" style="width:min(760px,94vw)">
+<div class="row"><h2 id="aboutTitle" style="margin-right:auto">Il progetto</h2><button onclick="$('#aboutDialog').close()">Chiudi ×</button></div>
+<h3>Che cosa è</h3>
+<p>Abadía Atlas è una ricostruzione architettonica, archeologica e computazionale degli ambienti di <i>La Abadía del Crimen</i>, il videogioco del 1987 per Amstrad CPC ispirato a <i>Il nome della rosa</i> di Umberto Eco. L’obiettivo è passare dai dati spaziali del gioco a un’abbazia medievale coerente ed esplorabile, senza perdere ciò che il gioco documenta.</p>
+<h3>Come è costruito</h3>
+<ul>
+<li>I dati spaziali (schermate, blocchi, quote, porte) vengono letti con un decodificatore Python da un disco che l’utente possiede.</li>
+<li>La camera isometrica e la geometria di ogni tipo di blocco sono calibrate; una ricostruzione globale le riunisce in un modello unico a più piani.</li>
+<li>Sopra il modello ci sono facciate, volte, la chiesa, il chiostro, gli interni, il paesaggio e l’atmosfera, ciascuno marcato come ipotetico o letterario.</li>
+<li>Tutto funziona offline in un solo file, con un motore leggero (Canvas) e uno opzionale (Three.js).</li>
+</ul>
+<h3>I quattro livelli</h3>
+<p><b>Originale</b>: dati del gioco. <b>Dedotto</b>: vincoli architettonici. <b>Ipotetico</b>: ricostruzione storica. <b>Letterario</b>: interpretazione del romanzo. I livelli ipotetici e letterari si possono attivare e disattivare.</p>
+<h3>Coordinate</h3>
+<p>Le coordinate sono locali: unità del modello, non metri rilevati e non coordinate geografiche. Non sono state inventate georeferenziazioni.</p>
+<h3>Fonti, crediti e diritti</h3>
+<p>Paco Menéndez ha programmato <i>La Abadía del Crimen</i> e Juan Delcán ne ha creato la grafica. Il gioco è stato pubblicato da Opera Soft nel 1987. Questo studio indipendente fa riferimento al visualizzatore di Manuel Pazos e al romanzo di Umberto Eco.</p>
+<p>Il software originale di Atlas è distribuito con licenza GNU Affero General Public License, versione 3 o successive (AGPL-3.0-or-later). Il codice sorgente corrispondente si scarica da «Codice sorgente · AGPL 3+» in fondo alla vista. Three.js mantiene la sua licenza MIT.</p>
+<p>La licenza non copre opere di terzi, né autorizza a ridistribuire dati estratti, ricostruzioni o schermate. Il gioco, la sua grafica e il romanzo restano di chi ne detiene i diritti.</p>
+<div class="nav"><button onclick="$('#aboutDialog').close();welcomeOpen()">Rivedi la guida iniziale</button></div>
+</dialog>
