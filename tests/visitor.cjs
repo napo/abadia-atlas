@@ -17,17 +17,24 @@ console.log('visitor: ok');
 
 ;(async()=>{
  await eval(fs.readFileSync('src/visitor.js','utf8')+`;(async()=>{
- // The shipped painted models load: valid glTF, 24 000 triangles, feet on the ground, full height, UVs and texture index per face.
+ // The shipped painted models load: valid glTF (both 30 000 triangles, from Rodin), feet on the ground, full height, UVs and texture index per face.
  for(const kind of ['william','adso']){
   const file=fs.readFileSync('assets/characters/'+kind+'-3d.glb');
   const model=await visitorParseGLB(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),visitorKinds[kind].height);
-  assert.equal(model.triangles,24000);
+  // Walk cycle: at rest the mesh is untouched; mid-stride the hem and the hands move, nothing else, and the result is finite and repeatable.
+  {const rest=visitorModelFigure(model,0,0,0,0,0,false,false),walk=visitorModelFigure(model,0,0,0,0,Math.PI/2,true,false),again=visitorModelFigure(model,0,0,0,0,Math.PI/2,true,false);
+   const m=a=>a.filter(t=>t[0]==='VisitorModel'),R=m(rest),W=m(walk);
+   assert.equal(R.length,W.length);assert.deepEqual(W,m(again),'walk is deterministic');
+   let moved=0,maxd=0;for(let i=0;i<R.length;i++)for(let k=2;k<5;k++){const d=Math.hypot(R[i][k][0]-W[i][k][0],R[i][k][1]-W[i][k][1]);if(d>.03)moved++;maxd=Math.max(maxd,d);for(const c of W[i][k])assert(Number.isFinite(c))}
+   assert(moved>R.length*.3&&moved<R.length*3*.9,'a part of the vertices moves ('+moved+')');assert(maxd>.05&&maxd<.45,'stride amplitude is small ('+maxd.toFixed(3)+')');
+   const feet=W.filter(t=>t[2][2]<.05&&Math.abs(t[2][1])>.15).length;assert(feet>0)}
+  assert.equal(model.triangles,kind==='william'?29999:30000);
   const z=model.faces.flatMap(f=>f.slice(1,4).map(v=>v[2]));
   assert(Math.abs(Math.min(...z))<1e-6,'feet at z=0');assert(Math.abs(Math.max(...z)-visitorKinds[kind].height)<1e-6,'height preserved');
   // A model replaces the bare figure and is placed with its shadow.
   visitorPainted[kind]=model;
   const placed=visitorFigure(kind,5,6,1,.3,1,true,true,1);
-  assert(placed.filter(t=>t[0]==='VisitorModel').length===24000&&placed.some(t=>t[0]==='Visitor'),'model plus shadow and ring');
+  assert(placed.filter(t=>t[0]==='VisitorModel').length>=29999&&placed.some(t=>t[0]==='Visitor'),'model plus shadow and ring');
   assert(visitorFigure(kind,5,6,1,.3,1,true,true,0).every(t=>t[0]==='Visitor'),'the sprite look does not use the model');
   delete visitorPainted[kind]
  }

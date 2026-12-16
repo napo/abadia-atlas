@@ -261,6 +261,8 @@ function makeEngine(T,surface,gl,quality=0){
     rig.place(time,eye)
    }
   }
+  // Orbit views of the landscape are composited over a 2D backdrop (landscapeBackdrop): leave the clear colour transparent.
+  if(exterior&&!eye)scene.background=null;
   const ratio=Math.min(1,Math.sqrt([1500000,650000,1400000,2400000][quality]/(W*H))),w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
   if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false);
   {

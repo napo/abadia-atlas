@@ -58,7 +58,7 @@ function landscapeField(){
 function landscapeTint(color,x,y,z){
  const hour=landscape.hour,night=hour===2,evening=hour===1,dawn=hour===3;
  const rgb=[16,8,0].map(k=>(parseInt(color,16)>>k)&255),tint=night?[.34,.43,.61]:evening?[1.02,.80,.66]:dawn?[.82,.79,.87]:[.91,.96,1];
- const d=Math.hypot(x-112,y-96),edge=Math.pow(Math.min(1,Math.max(0,(Math.max(Math.abs(x-112),Math.abs(y-96))-430)/260)),1.5)*.96,fog=Math.max(edge,$('#lsFog').checked?Math.min(.72,Math.max(0,(d-125)/780)+Math.max(0,-z-15)/320):Math.min(.4,d/2400));
+ const d=Math.hypot(x-112,y-96),edge=Math.pow(Math.min(1,Math.max(0,(Math.max(Math.abs(x-112),Math.abs(y-96))-430)/260)),1.5)*.96,fog=Math.max(edge,$('#lsFog').checked?Math.min(.55,Math.max(0,(d-125)/780)+Math.max(0,-z-15)/320):Math.min(.4,d/2400));
  const air=night?[29,40,57]:evening?[155,127,114]:dawn?[150,153,168]:[151,167,174];
  return rgb.map((v,i)=>Math.round(Math.max(0,Math.min(255,v*tint[i]*(1-fog)+air[i]*fog))/8)*8).map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('')
 }
@@ -181,15 +181,36 @@ function landscapeGeometry(){
   if(F.terrainSlope(x,y)<.22)continue;
   rock('Rocks',x,y,F.terrainHeight(x,y)-1,2+F.hash(i,3,93)*4,2+F.hash(i,4,93)*6,'928e80',i)
  }
- if($('#lsMountains').checked)for(let j=0;j<3;j++){
-  // Sloped, periodic ridge bands: crests sit on a noisy ring and the foot runs inward below the ground.
-  const n=120,r=860+j*200,ridge=k=>{
-   const a=k*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a),h=-30+70*Math.pow(F.noise(4*c+5+j*11,4*s+5,99),1.5)+24*F.noise(9*c+20,9*s+20+j,98),rr=r+90*(F.noise(3*c+9,3*s+9+j,97)-.5),z=h+j*28;
-   return [[112+rr*c,96+rr*s,z],[112+(rr-(z+110)*2.4)*c,96+(rr-(z+110)*2.4)*s,-110]]
-  };
-  for(let i=0;i<n;i++){
-   const [a,A]=ridge(i),[b,B]=ridge((i+1)%n);
-   quadL('Distant mountains',['798b92','8b9aa0','9fabb0'][j],A,B,b,a)
+ if($('#lsMountains').checked){
+  // Distant mountains as stacked silhouette layers, like cut paper with mist between the planes: five near-vertical curtains around the
+  // abbey, each with its own ridge line (ridged noise: sharp peaks, wide saddles). Nearer layers are darker and greener, farther ones
+  // paler and bluer; every layer dissolves into the air colour towards its foot, so the ridges read against each other. Vertical
+  // curtains have no sloping flank to stripe, so there are no radial streaks.
+  const LAYERS=5,N=200,ROWS=4,snowOn=$('#lsSnow').checked,noise=F.noise;
+  const rgb=c=>[16,8,0].map(k=>(c>>k)&255),mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const near=rgb(0x3f5048),far=rgb(0x8d9faa),rockC=rgb(0x7f8584),snowC=rgb(0xdfe5e8),air=rgb(0xa9b8c0);
+  const hexc=c=>c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+  for(let j=0;j<LAYERS;j++){
+   const f=j/(LAYERS-1),r0=900+j*110,amp=60+j*30,foot=-150,crest=[];
+   for(let k=0;k<=N;k++){
+    const kk=k%N,a=kk*Math.PI*2/N,c=Math.cos(a),s=Math.sin(a);
+    let sum=0,tot=0,w=1,fr=1;
+    for(let o=0;o<3;o++){const n=1-Math.abs(2*noise(2.3*fr*c+7+j*13,2.3*fr*s+5+o*5,60+o)-1);sum+=w*n*n;tot+=w;w*=.5;fr*=2.3}
+    crest.push({c,s,z:-10+amp*(.25+.75*Math.pow(sum/tot,1.4)),rr:r0+40*(noise(1.5*c+9,1.5*s+9+j,97)-.5)})
+   }
+   const at=(k,t)=>{const p=crest[k],z=p.z+(foot-p.z)*t,rr=p.rr-(p.z-foot)*.25*t;return [112+rr*p.c,96+rr*p.s,z]};
+   const base=mixc(near,far,f);
+   for(let k=0;k<N;k++)for(let r=0;r<ROWS;r++){
+    const t0=r/ROWS,t1=(r+1)/ROWS,A=at(k,t0),B=at(k+1,t0),C=at(k+1,t1),D=at(k,t1);
+    const light=.92+.14*(noise(k*.04+j*3,r*.5,93)-.5),u=noise(k*.09+j*5,r*.7,95);
+    let col=mixc(base,rockC,(1-t0)*(.25+.45*f)+.2*u);
+    // Snow on the highest crests (a little always, more with "Neve e brina").
+    const zc=(crest[k].z+crest[k+1].z)/2,snowT=Math.max(0,(zc-(snowOn?50:105)))/90;
+    if(r===0&&snowT>0)col=mixc(col,snowC,Math.min(.95,.35+snowT*1.2));
+    else if(r===1&&snowT>.5)col=mixc(col,snowC,Math.min(.6,snowT-.4));
+    col=mixc(col.map(x=>x*light),air,Math.min(.93,.1+.45*f+.62*t0*t0));
+    quadL('Distant mountains',hexc(col),A,B,C,D)
+   }
   }
  }
  if($('#lsWalls').checked){
@@ -247,9 +268,8 @@ function landscapeModel(refit=false){
  landscape.mesh=landscapeGeometry();
  const FS=landscapeField();landscape.hour=$('#lsHour').selectedIndex;
  tris=landscape.shell.map(([l,c,a,b,d])=>[l,landscapeWindowGlow(FS,c)||landscapeTint(landscapeRoofSnow(FS,l,c,a,b,d),(a[0]+b[0]+d[0])/3,(a[1]+b[1]+d[1])/3,(a[2]+b[2]+d[2])/3),a,b,d]).concat(landscape.mesh);coarse=tris;doorPins=[];
- // Canvas orbit view: the ring is drawn per frame without its camera-facing side.
+ // Orbit views draw the scene without the curtain geometry (first person keeps it): see landscapeBackdrop.
  landscape.base=tris.filter(t=>t[0]!=='Distant mountains');
- landscape.ring=tris.filter(t=>t[0]==='Distant mountains').map(t=>{const x=(t[2][0]+t[3][0]+t[4][0])/3-112,y=(t[2][1]+t[3][1]+t[4][1])/3-96,l=Math.hypot(x,y)||1;return {tri:t,x:x/l,y:y/l}});
  landscape.stats={generationMs:landscape.generationMs,meshMs:performance.now()-start,triangles:tris.length,landscapeTriangles:landscape.mesh.length,trees:landscape.field.vegetation.length,materialBuckets:new Set(tris.map(t=>t[1])).size,geometryBytes:tris.length*9*4};
  $('#lsStats').textContent=tris.length.toLocaleString('it')+' triangoli · '+landscape.stats.trees+' alberi · generazione '+landscape.stats.generationMs.toFixed(0)+' ms · geometria '+landscape.stats.meshMs.toFixed(0)+' ms';
  $('#heading').textContent='Abbazia · paesaggio naturale';$('#gstats').textContent=$('#lsStats').textContent;
@@ -274,18 +294,62 @@ function landscapeView(i=0){
  $('#lsCamera').selectedIndex=i;render()
 }
 reset=function(){if(landscapeActive())landscapeView(0);else originalReset()};
-draw=function(){
- // The orthographic orbit would look through the near side of the mountain ring; hide only those segments.
- const saved=[tris,coarse],ring=landscapeActive()&&!threeActive&&landscape.ring;
- if(ring){
-  const dx=Math.sin(a),dy=Math.cos(a);
-  tris=coarse=landscape.base.concat(landscape.ring.filter(r=>r.x*dx+r.y*dy<.3).map(r=>r.tri));
- }
- try{originalDraw()}finally{if(ring)[tris,coarse]=saved}
- if(!landscapeActive()||threeActive)return;
- const W=canvas.width,H=canvas.height,g=ctx.createLinearGradient(0,0,0,H),h=landscape.hour;
+// Orbit views (orthographic, both engines) cannot show distant mountains as geometry: a far ring is either cropped by the frame or reads as
+// a crater. They are painted as a backdrop instead: five layers of ridge silhouettes (cut-paper look) with mist between the planes,
+// scrolled by the viewing azimuth. First person (perspective) keeps the curtain geometry of 'Distant mountains'.
+function landscapeBackdrop(g,W,H,under){
+ if(!landscapeActive())return;
+ const h=landscape.hour,F=landscapeField(),noise=F.noise,mountains=$('#lsMountains').checked,snowOn=$('#lsSnow').checked;
  const sky=h===2?['#091322','#354656']:h===1?['#555264','#b39781']:h===3?['#666d89','#c7b9aa']:['#536c81','#b7c1bc'];
- g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);ctx.globalCompositeOperation='destination-over';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'
+ const pal=[
+  {near:[63,80,72],far:[141,159,170],air:[183,193,188],snow:[222,228,232]},
+  {near:[74,62,70],far:[170,140,136],air:[179,151,129],snow:[238,214,200]},
+  {near:[14,22,34],far:[34,47,66],air:[53,70,86],snow:[95,112,132]},
+  {near:[58,60,78],far:[150,150,172],air:[199,185,170],snow:[226,222,230]}][h]||{};
+ const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),css=c=>'rgb('+c.map(v=>Math.round(v)).join(',')+')';
+ // Where the far horizon sits: low pitch shows it high up the frame, a steep top-down view hides it.
+ const yh=H*Math.max(-.3,Math.min(.5,.5-.6*(b-.2))),fov=1.75,K=W/fov;
+ const paintSky=()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,H)};
+ g.save();
+ if(!under)paintSky();
+ g.globalCompositeOperation=under?'destination-over':'source-over';
+ if(mountains&&yh>-H*.1){
+  const L=5,order=[...Array(L).keys()];
+  if(!under)order.reverse();   // painted over: far first; painted under: near first
+  for(const j of order){
+   const f=j/(L-1),amp=H*(.13+.045*j),ridge=x=>{
+    const th=-Math.PI/2+(x-W/2)/K-a,c=Math.cos(th),s=Math.sin(th);
+    let sum=0,tot=0,w=1,fr=1;
+    for(let o=0;o<3;o++){const n=1-Math.abs(2*noise(2.1*fr*c+7+j*13,2.1*fr*s+5+o*5,60+o)-1);sum+=w*n*n;tot+=w;w*=.5;fr*=2.3}
+    return .2+.8*Math.pow(sum/tot,1.35)
+   };
+   const top=mix(pal.near,pal.far,f),foot=mix(top,pal.air,.55+.4*f),base=yh-j*H*.012;
+   const gr=g.createLinearGradient(0,base-amp,0,base+H*.12);gr.addColorStop(0,css(mix(top,pal.air,.12+.2*f)));gr.addColorStop(.55,css(mix(top,pal.air,.4+.2*f)));gr.addColorStop(1,css(mix(foot,pal.air,.8)));
+   const ys=[];for(let x=0;x<=W;x+=3)ys.push(base-amp*ridge(x));
+   g.beginPath();g.moveTo(0,H);ys.forEach((y,i)=>g.lineTo(i*3,y));g.lineTo(W,H);g.closePath();g.fillStyle=gr;g.fill();
+   // Snow on the highest crests (a little always, more with "Neve e brina"): smooth caps that follow the ridge line.
+   const thr=snowOn?.52:.8;g.fillStyle=css(mix(pal.snow,pal.air,.25+.3*f));g.globalAlpha=.88;
+   for(let i=0;i<ys.length;){
+    if((base-ys[i])/amp<=thr){i++;continue}
+    let k=i;while(k<ys.length&&(base-ys[k])/amp>thr)k++;
+    g.beginPath();g.moveTo(i*3,ys[i]);
+    for(let m=i;m<k;m++)g.lineTo(m*3,ys[m]);
+    for(let m=k-1;m>=i;m--){const r=(base-ys[m])/amp,drop=Math.min(amp*.3,(r-thr)*amp*1.1+2)*(.7+.5*noise(m*.17+j*5,j,80));g.lineTo(m*3,ys[m]+drop)}
+    g.closePath();g.fill();i=k
+   }
+   g.globalAlpha=1
+  }
+ }
+ if(under)paintSky();
+ g.restore()
+}
+draw=function(){
+ // Orbit views never draw the curtain geometry: the backdrop stands in for it (see landscapeBackdrop).
+ const saved=[tris,coarse],orbit=landscapeActive()&&landscape.base;
+ if(orbit)tris=coarse=landscape.base;
+ try{originalDraw()}finally{if(orbit)[tris,coarse]=saved}
+ if(!landscapeActive()||threeActive)return;
+ landscapeBackdrop(ctx,canvas.width,canvas.height,true)
 };
 function landscapeDownload(data,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function landscapeExport(kind){

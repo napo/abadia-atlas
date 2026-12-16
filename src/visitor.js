@@ -14,11 +14,32 @@ const visitorOrbit=[[0,0],[3,-.16],[6.8,-.62],[7.5,-1.42]];
 const visitorCut=[0,0,1.55,2.3];
 
 // A loaded model keeps its own shape; only a small stride bob and sway are added so it does not slide.
+// Walk cycle without a skeleton. The models are static meshes (feet at z=0, lateral axis y, A-pose arms), so the walk is a weighted
+// deformation made per vertex: the robe hem swings about the hips, opposite sides in opposite phase, and the arms swing about the
+// shoulders against the legs. The weights come from the model itself (skirt and shoulder widths measured once) and are cached on each
+// vertex, so a model loaded from any GLB with the same conventions walks too. Amplitudes are small on purpose.
+const visitorWalk={legAngle:.10,armAngle:.3,hip:.46,shoulder:.78};
+function visitorRig(model){
+ if(model.rig)return model.rig;
+ const H=model.height||1.8;let skirt=0,shoulder=0;
+ for(const f of model.faces)for(let i=1;i<4;i++){const v=f[i],z=v[2]/H,a=Math.abs(v[1]);if(z<.25)skirt=Math.max(skirt,a);else if(z>.72&&z<.8)shoulder=Math.max(shoulder,a)}
+ return model.rig={H,skirt:skirt||.3*H/1.9,shoulder:shoulder||.2*H/1.9}
+}
+function visitorWeights(v,rig){
+ const sm=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
+ const z=v[2]/rig.H,y=v[1],body=rig.skirt+(rig.shoulder-rig.skirt)*Math.max(0,Math.min(1,(z-.25)/.53));
+ // Arms: outside the body envelope, between the shoulder and the hands. Legs: the robe below the hip, except where the arms are.
+ const arm=sm(0,.05*rig.H/1.9,Math.abs(y)-body-.015*rig.H/1.9)*sm(.8,.56,z)*sm(.2,.3,z);
+ const leg=sm(visitorWalk.hip,visitorWalk.hip-.14,z)*(1-arm);
+ return v.rw=[leg,arm,Math.tanh(y/(.07*rig.H/1.9))]
+}
 function visitorModelFigure(model,x,y,z,heading,phase,moving,marker){
- const sw=moving?Math.sin(phase):0,bob=moving?.02*Math.abs(Math.sin(phase)):0,wob=.045*sw,cw=Math.cos(wob),sn=Math.sin(wob);
+ const sw=moving?Math.sin(phase):0,rig=moving&&model.faces.length?visitorRig(model):null,bob=moving?.02*Math.abs(Math.sin(phase)):0,wob=.045*sw,cw=Math.cos(wob),sn=Math.sin(wob);
  const co=Math.cos(heading),si=Math.sin(heading);
  const place=v=>{
-  const a=v[0]*cw-v[1]*sn,b=v[0]*sn+v[1]*cw,n0=v[3]*cw-v[4]*sn,n1=v[3]*sn+v[4]*cw;
+  let vx=v[0];
+  if(rig){const w=v.rw||visitorWeights(v,rig),H=rig.H;vx+=w[2]*sw*(w[0]*visitorWalk.legAngle*(visitorWalk.hip*H-v[2])-w[1]*visitorWalk.armAngle*(visitorWalk.shoulder*H-v[2]))}
+  const a=vx*cw-v[1]*sn,b=vx*sn+v[1]*cw,n0=v[3]*cw-v[4]*sn,n1=v[3]*sn+v[4]*cw;
   return [x+a*co-b*si,y+a*si+b*co,z+v[2]+bob,n0*co-n1*si,n0*si+n1*co,v[5]]
  };
  const out=model.faces.map(([c,p,q,r,uv,tex,tint])=>['VisitorModel',c,place(p),place(q),place(r),uv,tex,tint,model]);

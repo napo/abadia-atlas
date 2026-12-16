@@ -242,7 +242,7 @@ function proj([x,y,z]){
  }
  x-=cx;y-=cy;z-=cz;return [W/2+px+s*(x*A-y*B),H/2+py+s*((x*B+y*A)*D-z*C),(x*B+y*A)*C+z*D]}
 if(threeActive&&view===4&&W&&H){
- try{ctx.drawImage(gpu.frame(a,W,H),0,0,W,H);doorOverlay(proj);return}
+ try{if(typeof landscapeBackdrop==='function')landscapeBackdrop(ctx,W,H,false);ctx.drawImage(gpu.frame(a,W,H),0,0,W,H);doorOverlay(proj);return}
  catch(e){engineError('Rendering interrotto.')}
 }
 const med=view===4&&medievalPreview,light=med?previewLights(proj):null,hour=med?$('#daylight').selectedIndex:0;

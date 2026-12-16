@@ -24,7 +24,7 @@ Esplora il sentiero (first person outdoors) · GLB and GeoJSON export.
 | Materials | Rock, soil, mud, moss, leaf litter, track and frost blended continuously from slope, moisture, elevation, aspect and road distance (world-space noise, no tiles). |
 | Vegetation | Rejection sampling with minimum spacing, coherent stands (noise), excluded near buildings, road, steep ground. Species: abete, peccio, faggio, castagno, spoglio (bare). Nearby trees get branching structure. |
 | Mesh | Warped jittered grid, cells subdivided by distance to road and abbey (up to 8×8). Shared edges follow the coarser neighbour: no cracks. Vertices carry analytic normals for smooth shading. |
-| Distant mountains | Three sloped ridge bands on noisy rings; in the Canvas orbit view the camera-facing segments are skipped. |
+| Distant mountains | Five layers of ridge silhouettes (ridged noise, sharp peaks and saddles), nearer layers darker and greener, farther ones paler with mist between planes, snow on the highest crests (more with "Neve e brina"). **Orbit views** (orthographic in both engines) paint them as a 2D backdrop scrolled by the viewing azimuth (`landscapeBackdrop`), drawn under the Canvas scene and under the transparent Three.js frame. **First person** (perspective) keeps five near-vertical curtains of 200 columns x 4 rows (`'Distant mountains'` triangles). |
 | Atmosphere | Distance fog and desaturation toward a per-hour air colour; edge dissolve; sky gradient (Canvas) or fog/background (Three.js). |
 
 Queries (also on `AtlasTerrain.create(...)`): `terrainHeight`, `terrainNormal`, `terrainSlope`,
@@ -63,7 +63,7 @@ python3 tests/landscape-firefox.py                         # system Firefox end 
 ## Limits
 
 Hypothetical relief and road; not a survey. Trees are low-poly stand-ins in the Canvas renderer; the
-far terrain keeps visible facets; the mountain ring is a sloped impostor and in the Three.js orbit view
+far terrain keeps visible facets; the orbit-view backdrop is a painted impostor (no parallax with height) and in the Three.js orbit view
 its near side is not culled. Snow on roofs and walls is not yet implemented. The atmospheric milestone
 (volumetric light shafts, animated dust and flames) is not part of this repository.
 
