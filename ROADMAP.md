@@ -49,9 +49,13 @@ sprites, no real-person likeness).
   automatic engine choice; welcome dialog and "Il progetto" page; the guided Explore path
   (`src/journey.js`: Fuori → Sezioni → Mappe → Stanze → Visita, a stage card with the evidence levels and per-stage
   choices; opens on the abbey from outside; the Laboratory keeps the technical tabs).
-- Next: one control registry so every Explore control has its Laboratory counterpart (today both act on the same
-  scene state but the controls are still separate panels); sidebar regrouped by task; "Gioco e romanzo" as its own
-  view; visitor character (William / Adso) with top, isometric, third- and first-person cameras.
+- Done: control registry (`src/registry.js`): 22 groups with stages, evidence levels and workspace visibility; the
+  layer switches (church, refectory, furnishings, literary labyrinth…) now have their own "Elementi e livelli" group
+  instead of hiding inside "Facciate interne"; Explore shows only the current stage's groups (about 30-41 controls
+  instead of 67-83), the Laboratory shows the same groups plus the expert ones, or every stage with "all tools".
+  Measured with `tests/registry-firefox.py` (no orphan controls, Explore ⊆ Laboratory).
+- Next: "Gioco e romanzo" as its own view; visitor character (William / Adso) with top, isometric, third- and
+  first-person cameras; per-group evidence badges in the panel headers.
 
 ## Pending tasks
 1. Snow accumulation on walls, ledges and the Three.js shader path (roofs are done: see below).

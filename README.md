@@ -22,7 +22,7 @@ Open [localhost:8000](http://localhost:8000/). If your server already serves the
 
 ## Guided path
 
-In **Esplora** a five-step path leads from the outside to the inside: **Fuori** (the abbey on its mountain), **Sezioni** (roofs off, floors, cuts), **Mappe** (plans and spaces), **Stanze** (single rooms) and **Visita** (first person). Each step explains what you are looking at and which parts are original, deduced, hypothetical or literary. **Laboratorio** keeps the technical tabs and shows the same scene.
+In **Esplora** a five-step path leads from the outside to the inside: **Fuori** (the abbey on its mountain), **Sezioni** (roofs off, floors, cuts), **Mappe** (plans and spaces), **Stanze** (single rooms) and **Visita** (first person). Each step explains what you are looking at and which parts are original, deduced, hypothetical or literary. **Laboratorio** keeps the technical tabs and shows the same scene: the step card offers **Strumenti avanzati · Laboratorio** (and **Torna a Esplora**), and the Laboratory shows the same groups of controls as Explore for the current step, plus the expert ones (openings, vaults, geometry, downloads); **Mostra gli strumenti di tutte le tappe** reveals everything.
 
 ## Pick two points
 

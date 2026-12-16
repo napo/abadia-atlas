@@ -33,7 +33,7 @@ const journeyLevels={
 function journeyCurrent(){
  if(typeof tour!=='undefined'&&tour.open)return 'visit';
  if(view===0||view===5)return 'maps';
- if(view===1||view===3)return 'rooms';
+ if(view===1||view===2||view===3)return 'rooms';
  if(view===4)return (typeof landscapeActive==='function'&&landscapeActive())||outside()?'outside':'sections';
  return 'sections'
 }
@@ -49,6 +49,7 @@ function journeyGo(key){
  journeyUpdate()
 }
 function journeyUpdate(){
+ if(typeof registryApply==='function')registryApply();
  const bar=$('#journey');
  if(!bar||!bar.querySelectorAll)return;
  const key=journeyCurrent(),stage=journeyStages.find(s=>s.key===key);
@@ -60,8 +61,12 @@ function journeyUpdate(){
   subs.replaceChildren(...sub.map(([name,run],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{run();journeyUpdate()};return b}));
   const card=$('#stageCard');
   card.innerHTML='<div class="kicker">Tappa '+(journeyStages.indexOf(stage)+1)+' di '+journeyStages.length+'</div><h3>'+stage.title+'</h3><p>'+stage.text+'</p>'+
-   '<div class="levels" aria-label="Livelli di evidenza">'+stage.levels.map(l=>'<span class="lvl lvl-'+l+'" title="'+journeyLevels[l][1]+'">'+journeyLevels[l][0]+'</span>').join('')+'</div>'
+   '<div class="levels" aria-label="Livelli di evidenza">'+stage.levels.map(l=>'<span class="lvl lvl-'+l+'" title="'+journeyLevels[l][1]+'">'+journeyLevels[l][0]+'</span>').join('')+'</div>'+
+   '<div class="bridge"><button class="inline exploreOnly" onclick="workspace(true)">Strumenti avanzati · Laboratorio</button>'+
+   '<button class="inline labOnly" onclick="workspace(false)">Torna a Esplora</button>'+
+   '<label class="labOnly"><input type="checkbox" onchange="registry.all=this.checked;registryApply()"> Mostra gli strumenti di tutte le tappe</label></div>'
  }
+ registryApply();
  [...subs.children].forEach((b,i)=>{const test=sub[i]?.[2];b.setAttribute('aria-pressed',String(!!test&&!!test()))})
 }
 function journeyStart(){

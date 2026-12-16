@@ -9,6 +9,7 @@ function workspace(lab){
  }
  panel(false);
  $('aside').scrollTop=0;
+ journeyUpdate();
  if(view===2&&!lab){
   $('#camera').selectedIndex=0;
   $('#projectOne').checked=false;

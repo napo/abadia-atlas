@@ -98,3 +98,12 @@ section .row select{width:178px}
 #routeDialog::backdrop{background:#031019dc}
 #routeDialog #routeSvg{height:clamp(240px,55vh,700px);max-height:none}
 #rpShow{float:right}#routeTools p{font-size:14px}
+
+/* Control groups (see registry.js) */
+[data-group][data-nofit]{display:none!important}
+.grp{margin:0 0 14px}
+.grpTitle{margin:14px 0 6px;font:600 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#9bb7bd}
+.grpNote{margin:2px 0 8px}
+#stageCard .bridge{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #2f5059}
+#stageCard .bridge label{font-size:13px}
+@media(min-width:1061px){.lab nav button{padding:9px 7px;font-size:14px}}

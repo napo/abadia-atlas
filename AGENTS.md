@@ -99,6 +99,15 @@ paint, `atmoSchedule()` throttles animation, `atmosphere.enabled=false` makes pa
 technical `nav`; the Laboratory shows it and hides the path. Test: `python3 tests/journey-firefox.py`.
 Automated browsers do not auto-open the landscape (use `?stage=outside|sections|maps|rooms`).
 
+## Control registry (side panel)
+`src/registry.js` declares every group of side-panel controls once: stages, who sees it (Explore / Laboratory),
+evidence levels. A group is an element (`data-group` or an id) and `registryApply()` hides the groups that do not
+belong to the current workspace and stage (`data-nofit`). Rules: no control outside a registered group; whatever Explore
+shows the Laboratory shows too; expert groups (openings, bays, geometry, downloads, method) never appear in Explore.
+**When you add a control, put it inside a registered group (or register a new one) and re-run**
+`node tests/registry.cjs` and `python3 tests/registry-firefox.py`. The stage card carries the bridge between the
+workspaces ("Strumenti avanzati · Laboratorio" / "Torna a Esplora" / "all tools").
+
 ## Start-up behaviour
 - The engine is chosen automatically at start (`engineStartup` in `src/engine.js`): Three.js only if WebGL 2 is
   real hardware and smooth, else Canvas. `?engine=canvas|three|auto` and the Motore dialog override it.

@@ -92,7 +92,8 @@ try:
         except Exception as e:
             pass
     # States that produce their own text: routes, visit stops, labyrinth, rooms, doors, hours.
-    deep = ["journeyGo('outside')", "journeyGo('sections')", "journeyGo('maps')", "journeyGo('rooms')", "workspace(false)", "mode(4)",
+    deep = ["workspace(false);journeyGo('sections');goExtent(0)", "workspace(true)", "registry.all=true;registryApply()", "registry.all=false;registryApply();workspace(false)",
+            "journeyGo('outside')", "journeyGo('sections')", "journeyGo('maps')", "journeyGo('rooms')", "workspace(false)", "mode(4)",
             "welcomeOpen()", "welcomeStep(1)", "welcomeStep(1)", "$('#welcome').close()", "aboutOpen()", "$('#aboutDialog').close()",
             "workspace(false);mode(4);journey('2-164')", "workspace(true);mode(4)", "clearRoute?.()",
             "mazeShow(100)", "mazeShow(114)", "mazeShow(115)", "$('#libStudy').showModal();mazeMode(false)",

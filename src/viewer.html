@@ -24,13 +24,13 @@
 <main><section><div class="row"><button class="primary" id="visitBtn" onclick="tourOpen()">Visita in prima persona</button><button id="engine" onclick="$('#engDialog').showModal()">Motore · Canvas</button><select id="finishAge" title="Invecchiamento dei materiali" aria-label="Invecchiamento dei materiali" onchange="changeAge(this.value)"><option value="0">Senza patina</option><option value="0.35">Patina lieve</option><option value="0.68" selected>Patina naturale</option><option value="1">Patina intensa</option></select><label id="lightControl"><input id="modelLight" type="checkbox" checked onchange="setInteriorLight(this.checked)"> Luce interna</label><button id="realBtn" onclick="chooseMedieval()">Realistico medievale</button><select hidden id="daylight" aria-label="Luce" onchange="render()"><option>Mattino</option><option selected>Vespro</option><option>Notte</option></select><select id="style" aria-label="Rendering" onchange="medievalPreview=false;engineLabel();render()"><option>Tecnico · pietra e rame</option><option>Gesso</option><option>Colori CPC</option><option>Quote</option><option selected>Architettonico</option></select><button onclick="$('#camera').selectedIndex=0;a=0;b=Math.PI/2;render()">Pianta</button><button id="panBtn" aria-pressed="false" onclick="panToggle()" title="Trascina per spostare la vista">PAN</button><button onclick="panCenter()" title="Azzera solo lo spostamento">Ricentra</button><button onclick="reset()">Ripristina</button><button aria-label="Ingrandisci" onclick="zoom*=1.22;render()">+</button><button aria-label="Riduci" onclick="zoom/=1.22;render()">−</button><button onclick="save()">PNG</button></div>
 <article><canvas></canvas></article><footer><a style="color:#94ebdf" download="AbadiaAtlas-source.zip" href="data:application/zip;base64,@@SOURCES@@">Codice sorgente · AGPL 3+</a> · Trascina per ruotare · Rotella per lo zoom · PAN, Maiusc o tasto centrale per spostare · Due dita per spostare e ingrandire<p id="msg"></p></footer></section>
 <aside><h2 id="heading"></h2>
-<div id="stageCard" class="exploreOnly" aria-live="polite"></div>
+<div id="stageCard" data-group="stage" aria-live="polite"></div>
 <div id="entranceHelp" hidden><p>Studio dell’ingresso tra le schermate 23, 22 e 21. Trascina il modello per osservarlo da un altro lato.</p><div class="chips"><button onclick="jumpRoom(23)">Stanza 23</button><button onclick="jumpRoom(22)">Stanza 22</button><button onclick="jumpRoom(21)">Stanza 21</button></div><button onclick="mode(4);goExtent(5)">Ingresso nel modello completo</button></div>
 <div class="labOnly" id="labGuide" hidden><div class="labCard"><strong>Strumenti di analisi</strong><p>Confronta le superfici nelle stanze o isola un elemento del catalogo. In Ambienti puoi scaricare i dati geografici.</p><button onclick="mode(1)">Analizza stanza</button> <button onclick="mode(2)">Catalogo</button></div></div>
 <div id="globalPanel" hidden>
 @@ROUTEPANEL@@
 @@UNITYHTML@@
-<div class="chips"><button class="primary" onclick="mazeOpen()">Labirinto</button><button onclick="libOpen()">Biblioteca · Eco e gioco</button><button onclick="ecoRoof(2)">Tetti ripidi</button><button onclick="ecoRoof(1)">Falde basse</button></div>
+<div class="chips" data-group="studies"><button class="primary" onclick="mazeOpen()">Labirinto</button><button onclick="libOpen()">Biblioteca · Eco e gioco</button><button onclick="ecoRoof(2)">Tetti ripidi</button><button onclick="ecoRoof(1)">Falde basse</button></div>
 <button class="primary" id="outsideBtn" onclick="goExtent(21)">Esterno · abbazia completa</button>
 <div id="exteriorPanel" hidden>
 <strong>Abbazia dall’esterno</strong>
@@ -50,13 +50,15 @@
 <div class="chips"><button onclick="goExtent(5)">Ingresso</button><button onclick="goExtent(1)">Tre piani</button><button onclick="goExtent(0)">Esploso</button></div>
 <p>Le aperture in facciata sono decorative. Per esplorare le porte e i percorsi seleziona Tre piani.</p>
 </div><div id="indoorPanel">
-<div class="exploreOnly destinations"><strong>Dove vuoi andare?</strong>
+<div class="grp" data-group="where"><div class="destinations"><strong>Dove vuoi andare?</strong>
 <div class="chips"><button onclick="mode(3)">Ingresso</button><button onclick="goExtent(2)">Piano terra</button><button onclick="goExtent(3)">Scriptorium</button><button onclick="goExtent(4)">Biblioteca</button></div></div>
-<label>Inquadratura<select id="extent" onchange="if(this.selectedIndex===23)openBay();else if(this.selectedIndex===24)openPortal();else globalModel(true)"><option>Esploso</option><option>Tre piani in quota</option><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option><option>Ingresso · 23 → 21</option><option>Scala A · 10 → 69</option><option>Scala B · 12 → 63</option><option>Scala C · 6 → 78</option><option>Scala D · 73 → 100</option><option>Finestre · dettaglio</option><option>Porticato · dettaglio</option><option>Vano con architrave</option><option>Campata · dettaglio</option></select></label>
-<details id="openingTools"><summary>Facciate interne · 45 aperture</summary>
-<div class="chips"><button onclick="openPortal('round')">Tutto sesto</button><button onclick="openPortal('segmental')">Ribassato</button><button onclick="openPortal('pointed')">Ogiva</button><button onclick="openPortal('lintel')">Portale</button></div>
-<label>Apertura<select id="openingId" onchange="openPortal()"></select></label>
-<label><input id="modelMeals" type="checkbox" checked onchange="setMeals(this.checked)"> Refettorio e cucine</label>
+</div>
+<div class="grp" data-group="planes"><h4 class="grpTitle">Vista e piani</h4><label>Inquadratura<select id="extent" onchange="if(this.selectedIndex===23)openBay();else if(this.selectedIndex===24)openPortal();else globalModel(true)"><option>Esploso</option><option>Tre piani in quota</option><option>Piano terra</option><option>Scriptorium</option><option>Biblioteca</option><option>Ingresso · 23 → 21</option><option>Scala A · 10 → 69</option><option>Scala B · 12 → 63</option><option>Scala C · 6 → 78</option><option>Scala D · 73 → 100</option><option>Finestre · dettaglio</option><option>Porticato · dettaglio</option><option>Vano con architrave</option><option>Campata · dettaglio</option></select></label>
+<div class="chips"><button onclick="goExtent(0)">Esploso</button><button onclick="goExtent(1)">Assemblato</button><button class="labOnly" onclick="goExtent(5)">Ingresso</button><button onclick="goExtent(10)">Finestre</button><button onclick="goExtent(11)">Porticato</button><button onclick="goExtent(13)">Volte</button></div>
+<p><label><input id="gwall" type="checkbox" checked onchange="globalModel(false)">Muri</label> <label><input id="gprops" type="checkbox" checked onchange="globalModel(false)">Oggetti</label></p><label class="labOnly"><input id="evidence" type="checkbox" checked onchange="globalModel(false)">Superfici per schermata</label>
+<label>Coperture ipotetiche<select id="roof" onchange="globalModel(false)"><option>Nessuna</option><option>Volte a botte</option><option>Volte e tetti</option><option>Soffitti e volte interne</option></select></label><label id="separation">Distanza tra i piani <output id="spacingText"></output><input id="spacing" type="range" min="0" max="60" value="34" onchange="globalModel(true)"></label>
+</div>
+<div class="grp" data-group="layers"><h4 class="grpTitle">Elementi e livelli</h4><p class="grpNote"><span class="lvl lvl-original">Originale</span> <span class="lvl lvl-deduced">Dedotto</span> <span class="lvl lvl-hypothetical">Ipotetico</span> <span class="lvl lvl-literary">Letterario</span></p><label><input id="modelMeals" type="checkbox" checked onchange="setMeals(this.checked)"> Refettorio e cucine</label>
 <label><input id="modelChurch" type="checkbox" checked onchange="setChurch(this.checked)"> Chiesa abbaziale</label>
 <label><input id="modelCourt" type="checkbox" checked onchange="setCourts(this.checked)"> Chiostro e cortili</label>
 <label><input id="modelStairs" type="checkbox" checked onchange="changeStairs(this.checked)"> Scale in pietra</label>
@@ -65,20 +67,23 @@
 <label><input id="modelFinish" type="checkbox" checked onchange="setFinishes(this.checked)"> Finiture per ambiente</label>
 <label><input id="modelStone" type="checkbox" checked onchange="dressStone(this.checked)"> Pietra lavorata</label>
 <label><input id="rich" type="checkbox" onchange="setMasonry(this.checked);globalModel(false)">Dettagli architettonici</label>
+</div>
+<div class="grp" data-group="openings"><details id="openingTools"><summary>Facciate interne · 45 aperture</summary>
+<div class="chips"><button onclick="openPortal('round')">Tutto sesto</button><button onclick="openPortal('segmental')">Ribassato</button><button onclick="openPortal('pointed')">Ogiva</button><button onclick="openPortal('lintel')">Portale</button></div>
+<label>Apertura<select id="openingId" onchange="openPortal()"></select></label>
 <small id="openingRead">Seleziona un’apertura. Le forme e le finiture sono ipotetiche.</small>
 <div class="chips"><button onclick="locatePortal()">Nel modello</button><button onclick="timberView()">Anta P0</button><button onclick="setMasonry(true);openBay('groin');lookUnder()">Costoloni</button></div>
 </details>
-<details id="bayTools"><summary>Soffitti e volte · sezioni</summary>
+</div>
+<div class="grp" data-group="bays"><details id="bayTools"><summary>Soffitti e volte · sezioni</summary>
 <div class="chips"><button onclick="openBay('flat')">Travi</button><button onclick="openBay('barrel')">Botte</button><button onclick="openBay('groin')">Crociera</button></div>
 <label>Campata<select id="bay" onchange="openBay()"></select></label>
 <label>Copertura visibile <output id="partLabel">100%</output><input type="range" min="0" max="100" step="5" value="100" id="bayPart" oninput="$('#roof').selectedIndex=3;$('#gwall').checked=true;if($('#extent').selectedIndex!==23)goExtent(23);else globalModel(false)"></label>
 <div class="chips"><button onclick="lookUnder()">Dal basso</button><button onclick="openBay()">Sezione intera</button></div><p id="bayInfo">Seleziona un tipo per vedere la sezione. Le forme sono ipotesi ricavate dalle quote del modello.</p>
 <button onclick="$('#roof').selectedIndex=3;goExtent(0)">Tutte le coperture interne</button></details>
-<button hidden id="quickDoor" onclick="changeDoors(doorBits^(1<<($('#extent').selectedIndex-14)))"></button>
-<div class="chips"><button onclick="goExtent(0)">Esploso</button><button onclick="goExtent(1)">Assemblato</button><button class="labOnly" onclick="goExtent(5)">Ingresso</button><button onclick="goExtent(10)">Finestre</button><button onclick="goExtent(11)">Porticato</button><button onclick="goExtent(13)">Volte</button></div>
-<p><label><input id="gwall" type="checkbox" checked onchange="globalModel(false)">Muri</label> <label><input id="gprops" type="checkbox" checked onchange="globalModel(false)">Oggetti</label></p><label class="labOnly"><input id="evidence" type="checkbox" checked onchange="globalModel(false)">Superfici per schermata</label>
-<label>Coperture ipotetiche<select id="roof" onchange="globalModel(false)"><option>Nessuna</option><option>Volte a botte</option><option>Volte e tetti</option><option>Soffitti e volte interne</option></select></label><label id="separation">Distanza tra i piani <output id="spacingText"></output><input id="spacing" type="range" min="0" max="60" value="34" onchange="globalModel(true)"></label>
-<details class="labOnly"><summary>Geometria e controlli</summary><label><input type="checkbox" id="mergeWalls" checked onchange="globalModel(false)">Unisci pareti contigue</label><small id="mergeStats"></small>
+</div>
+<button hidden id="quickDoor" data-group="planes" onclick="changeDoors(doorBits^(1<<($('#extent').selectedIndex-14)))"></button>
+<div class="grp" data-group="geometry"><details class="labOnly"><summary>Geometria e controlli</summary><label><input type="checkbox" id="mergeWalls" checked onchange="globalModel(false)">Unisci pareti contigue</label><small id="mergeStats"></small>
 <label><input type="checkbox" id="contactMap" onchange="globalModel(false)">Raccordi tra schermate</label>
 <small>Griglia di base · Verde acqua indica quote uguali, oro un salto di quota e rosa un muro su un solo lato. Un termine può essere intenzionale.</small>
 <details><summary>Discontinuità · 445 punti</summary>
@@ -88,8 +93,8 @@
 <small>Biblioteca · stanze 106 e 102. In turchese la proposta sopra il passaggio. Altezza libera di 4,5 unità. Disattiva per confrontare.</small>
 <button onclick="saveEnds()">Scarica i 445 punti CSV</button></details>
 <label><input id="facades" type="checkbox" checked onchange="globalModel(false)">Pareti con aperture ipotizzate</label><label><input id="optimized" type="checkbox" checked onchange="globalModel(false)">Ottimizzazione inversa</label><label><input id="gmarks" type="checkbox" checked onchange="globalModel(false)">Controlli sui raccordi</label><label><input id="carved" type="checkbox" checked onchange="globalModel(false)"> Capitelli e fusti scanalati</label><label><input id="ao" type="checkbox" checked onchange="render()"> Ombre ambientali</label></details>
-</div><details class="labOnly"><summary>Scarica modello</summary><button onclick="exportGLB()">GLB con materiali</button> <button onclick="obj()">OBJ</button><p>Esporta la vista corrente. Per i piani in quota scegli Assemblato.</p></details>
-<p class="labOnly" id="gstats"></p><div class="exploreOnly callout">Cerchi le misure o i file 3D? <button class="inline" onclick="workspace(true)">Apri Laboratorio</button></div></div>
+</div></div><details class="labOnly" data-group="download"><summary>Scarica modello</summary><button onclick="exportGLB()">GLB con materiali</button> <button onclick="obj()">OBJ</button><p>Esporta la vista corrente. Per i piani in quota scegli Assemblato.</p></details>
+<p class="labOnly" id="gstats"></p></div>
 <div id="selectors"><div class="row"><button aria-label="Precedente" onclick="step(-1)">←</button><button aria-label="Successiva" onclick="step(1)">→</button><a id="link" target="_blank">Vista CPC ↗</a></div>
 <p></p><label for="rooms">Numero schermata</label><select id="rooms" onchange="choose(+this.value)"></select>
 <div class="labOnly"><label for="types">Tipo di blocco</label><select id="types" onchange="pick(+this.value)"></select>
@@ -107,7 +112,7 @@
 <label><input id="decor" type="checkbox" checked onchange="rebuild()">Dettagli stimati dai blocchi</label><p><label>Altezza muri <output id="value">5</output> <input type="range" min="2" max="9" value="5" id="height" onchange="rebuild()"></label></p>
 <button onclick="obj()">Esporta OBJ</button>
 <p id="stats"></p><hr></div></div><div id="roomHelp" class="exploreOnly" hidden><button onclick="laboratory(1)">Analizza questa stanza</button></div><div id="inspect" class="labOnly"><div id="model"><button onclick="showPlaced()">Proietta nella schermata</button><p></p><label for="repr">RAPPRESENTAZIONE</label><select id="repr" onchange="update()"><option>Calibrato per tipo</option><option>Prototipo iniziale</option><option>Sagoma misurata</option></select><button onclick="obj()">Esporta OBJ</button></div><details><summary>Misure del blocco</summary><div id="info"></div></details><button id="switcher" onclick="mode(view===1?2:1)"></button></div>
-<details class="labOnly"><summary>Metodo e fonti</summary><p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
+<details class="labOnly" data-group="method"><summary>Metodo e fonti</summary><p id="note"></p><hr><small>DATI E METODO</small><p>60.002 operazioni di disegno. Le celle includono anche le parti fuori schermo. La quota grafica serve alla profondità, senza indicare necessariamente l’altezza fisica.</p>
 <p>Decodifica diretta dei dati CPC con Python.</p></details></aside></main>
 @@VISIT@@
 <script>

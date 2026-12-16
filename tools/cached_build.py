@@ -22,7 +22,7 @@ def rebuild():
     previous = ZipFile(BytesIO(base64.b64decode(match[2])))
     names = set(previous.namelist())
     # Only independently embedded modules can be refreshed in this mode.
-    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css'):
+    for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css', 'src/unified.html'):
         old, new = previous.read(name).decode(), Path(name).read_text()
         if old != new:
             if html.count(old) != 1:
@@ -58,7 +58,8 @@ def rebuild():
                          ('src/i18n-en.js', 'src/engine.js'),
                          ('src/i18n.js', 'src/i18n-en.js'),
                          ('src/welcome.js', 'src/i18n.js'),
-                         ('src/journey.js', 'src/welcome.js'),
+                         ('src/registry.js', 'src/welcome.js'),
+                         ('src/journey.js', 'src/registry.js'),
                          ('src/terrain.js', 'src/visit.js'),
                          ('src/landscape.js', 'src/terrain.js')):
         new = Path(name).read_text()
@@ -73,7 +74,7 @@ def rebuild():
                 raise SystemExit('Missing insertion anchor: ' + anchor)
             html = html.replace(text, text + '\n' + new, 1)
     for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css',
-                 'src/atmosphere.js', 'src/i18n.js', 'src/i18n-en.js', 'src/terrain.js', 'src/landscape.js', 'src/landscape.html', 'src/welcome.js', 'src/welcome.html', 'src/journey.js'):
+                 'src/atmosphere.js', 'src/i18n.js', 'src/i18n-en.js', 'src/terrain.js', 'src/landscape.js', 'src/landscape.html', 'src/welcome.js', 'src/welcome.html', 'src/journey.js', 'src/registry.js', 'src/unified.html'):
         if Path(name).read_text() not in html:
             raise SystemExit('Embedded copy of %s is stale; refusing to write' % name)
     from tools.source_bundle import archive
