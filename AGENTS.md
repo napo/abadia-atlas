@@ -94,6 +94,12 @@ paint, `atmoSchedule()` throttles animation, `atmosphere.enabled=false` makes pa
 - The language is chosen by `?lang=`, then the saved choice, then the browser language (automated browsers stay Italian).
 - `tools/cached_build.py` refuses to write when an embedded module is stale; add new embedded files to its lists.
 
+## Game and novel (comparison section)
+`#libStudy` is a full-page dialog (`dialog.cmp`), opened by the header button `cmpOpen(n)`; tabs `cmpTab(0|1|2)` = library,
+labyrinth (`mazeOpen()`), Aedificium. Every claim carries one of three voices: Gioco, Romanzo, Ipotesi Atlas. Paraphrase
+Eco, never quote at length. `tests/library.cjs`/`maze.cjs` stub `showModal`; browser test `tests/compare-firefox.py`.
+`cached_build.py` refreshes `library.html`/`library.js` by matching the previous template with placeholders as wildcards.
+
 ## Guided path (Explore)
 `src/journey.js`: five stages that open existing views (`journeyGo`), a stage card and per-stage choices. Explore hides the
 technical `nav`; the Laboratory shows it and hides the path. Test: `python3 tests/journey-firefox.py`.

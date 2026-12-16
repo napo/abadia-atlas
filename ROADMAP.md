@@ -54,8 +54,14 @@ sprites, no real-person likeness).
   instead of hiding inside "Facciate interne"; Explore shows only the current stage's groups (about 30-41 controls
   instead of 67-83), the Laboratory shows the same groups plus the expert ones, or every stage with "all tools".
   Measured with `tests/registry-firefox.py` (no orphan controls, Explore ⊆ Laboratory).
-- Next: "Gioco e romanzo" as its own view; visitor character (William / Adso) with top, isometric, third- and
-  first-person cameras; per-group evidence badges in the panel headers.
+- Done: "Gioco e romanzo" as its own full-page section (header button; `src/library.html`, `library.js`): three tabs
+  (library plan, labyrinth, Aedificium roofs), a legend of the three voices (game data / Eco / Atlas hypothesis), a
+  per-room three-voice readout, room-type chips that highlight the 4/28/16/8 rooms on the plan, and the three roof
+  variants with a hand-off to the 3D view. It only paraphrases Eco and cites the chapter already used in the repo.
+  Test: `python3 tests/compare-firefox.py [en]`.
+- Next: visitor character (William / Adso: original procedural figures inspired by Eco's description, not copies of
+  the game sprite or of a real actor) with top, isometric, third- and first-person cameras; per-group evidence
+  badges in the panel headers.
 
 ## Pending tasks
 1. Snow accumulation on walls, ledges and the Three.js shader path (roofs are done: see below).

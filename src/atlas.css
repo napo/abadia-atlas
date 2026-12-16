@@ -107,3 +107,22 @@ section .row select{width:178px}
 #stageCard .bridge{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #2f5059}
 #stageCard .bridge label{font-size:13px}
 @media(min-width:1061px){.lab nav button{padding:9px 7px;font-size:14px}}
+/* Section «Gioco e romanzo»: a full-page dialog with three voices (game, novel, Atlas hypothesis). */
+dialog.cmp:focus{outline:none}
+dialog.cmp{margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;background:#10242e;color:#eef6f1;overflow:auto}
+.cmpHead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px;border-bottom:1px solid #2f5560;position:sticky;top:0;background:#10242e;z-index:2}
+.cmpHead h2{margin:0;font-size:21px}
+.cmpTabs{display:flex;gap:4px;padding:3px;border:1px solid #45636d;border-radius:26px;background:#0a1c24}
+.cmpTabs button{background:transparent;border:none;border-radius:22px;padding:7px 16px;color:#c5dbe0;font-weight:650}
+.cmpTabs button[aria-pressed=true]{background:var(--sea);color:#0d252f}
+.cmpClose{margin-left:auto}
+.cmpLegend{display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 18px;font-size:14px;border-bottom:1px solid #22414b}
+.vGame b{color:#76e3d5}.vNovel b{color:#ffca72}.vHyp b{color:#c9b4ff}
+.cmpBody{display:flex;flex-wrap:wrap;gap:22px;align-items:start;padding:16px 18px 28px;max-width:1500px;margin:auto}
+.cmpPlan{flex:1.5 1 420px;min-width:0}.cmpSide{flex:1 1 320px;line-height:1.5;min-width:0}
+.cmpBuilding{flex:1 1 100%}
+.cmpCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0}
+.cmpCards article{border:1px solid #2f5560;border-radius:12px;padding:12px 14px;background:#0d1f28}
+.cmpCards h4{margin:0 0 6px}
+.voices p{margin:6px 0;padding-left:10px;border-left:3px solid #45636d}
+.voices .vGame{border-color:#76e3d5}.voices .vNovel{border-color:#ffca72}.voices .vHyp{border-color:#c9b4ff}

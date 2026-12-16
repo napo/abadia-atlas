@@ -8,7 +8,7 @@ function mazeMode(on){
   $('#mazeCross').setAttribute('d',mazeData.marks);mazeShow(114)
  }
 }
-function mazeOpen(){libOpen();mazeMode(true)}
+function mazeOpen(){libOpen();cmpTab(1)}
 function mazeShow(n){
  const d=mazeData.paths[n],sealed=$('#mazeSeal').checked,blocked=sealed&&+n===115;
  $('#mazeDest').value=n;

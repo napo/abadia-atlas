@@ -52,6 +52,26 @@ def rebuild():
                 raise SystemExit('Cannot safely refresh %s block at line %d' % (template, i1 + 1))
             if old is not None:
                 html = html.replace(old, new, 1)
+    # Templates with build-time placeholders (@@PLAN@@, @@ROWS@@ ...): match the previous template with each
+    # placeholder as a wildcard, then refill the new template with the captured values.
+    for name in ('src/library.html', 'src/library.js'):
+        if name not in names:
+            raise SystemExit('Missing previous template: ' + name)
+        old_t, new_t = previous.read(name).decode(), Path(name).read_text()
+        if old_t == new_t:
+            continue
+        parts = re.split(r'(@@[A-Z]+@@)', old_t)
+        regex = ''.join('(?P<%s>.*?)' % part.strip('@') if part.startswith('@@') else re.escape(part) for part in parts)
+        found = list(re.finditer(regex, html, re.S))
+        if len(found) != 1:
+            raise SystemExit('Cannot safely refresh template: %s (%d matches)' % (name, len(found)))
+        values = found[0].groupdict()
+        text = new_t
+        for key, value in values.items():
+            text = text.replace('@@%s@@' % key, value)
+        if '@@' in text.replace('@@SPLIT@@', ''):
+            raise SystemExit('New template %s needs a placeholder the page does not provide' % name)
+        html = html[:found[0].start()] + text + html[found[0].end():]
     for name, anchor in (('src/landscape.html', 'src/unified.html'),
                          ('src/welcome.html', 'src/landscape.html'),
                          ('src/atmosphere.js', 'src/lighting.js'),

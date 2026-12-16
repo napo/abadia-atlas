@@ -81,6 +81,7 @@ try:
     js("workspace(false);mode(4);$('#extent').selectedIndex=0;$('#extent').dispatchEvent(new Event('change'))")
     for call in ("$('#engDialog').showModal()", "$('#engDialog').close()", "panel(true)", "panel(false)",
                  "$('#libStudy').showModal()", "mazeMode(true)", "$('#libStudy').close()",
+                 "cmpOpen(0)", "libSelect(7)", "libKind('Cieca')", "libKind('Eptagono')", "libKind('Esterno')", "libKind('Pozzo')", "cmpTab(1)", "cmpTab(2)", "$('#libStudy').close()",
                  "landscapeOpen()", "tourOpen()", "tourClose?.()"):
         try:
             js(call); time.sleep(.5); js(OPEN_ALL); harvest()

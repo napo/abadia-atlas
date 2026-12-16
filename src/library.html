@@ -1,14 +1,17 @@
-<dialog id="libStudy" aria-label="Biblioteca a confronto" style="margin:auto;width:min(1100px,96vw);max-height:94dvh;padding:18px;background:#10242e;color:#eef6f1;border:1px solid #639498;border-radius:14px;overflow:auto">
-<div class="row"><button onclick="mazeMode(false)">Pianta</button><button onclick="mazeMode(true)">Labirinto</button><h2 style="margin-right:auto">Biblioteca · Eco e gioco</h2><button onclick="$('#libStudy').close()">Chiudi ×</button></div>
-<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:start">
-<div style="flex:1.55 1 400px;min-width:0">
+<dialog id="libStudy" class="cmp" aria-label="Gioco e romanzo" autofocus tabindex="-1">
+<div class="cmpHead"><h2>Gioco e romanzo</h2>
+<div class="cmpTabs" role="group" aria-label="Sezioni del confronto"><button id="cmpT0" aria-pressed="true" onclick="cmpTab(0)">La biblioteca</button><button id="cmpT1" aria-pressed="false" onclick="cmpTab(1)">Il labirinto</button><button id="cmpT2" aria-pressed="false" onclick="cmpTab(2)">L’Edificio</button></div>
+<button class="cmpClose" onclick="$('#libStudy').close()">Chiudi ×</button></div>
+<div class="cmpLegend" role="list"><span role="listitem" class="vGame"><b>Gioco</b> · ciò che sta nei dati originali</span><span role="listitem" class="vNovel"><b>Romanzo</b> · ciò che scrive Eco</span><span role="listitem" class="vHyp"><b>Ipotesi Atlas</b> · ciò che l’Atlas deve supporre</span></div>
+<div class="cmpBody">
+<div id="cmpPlan" class="cmpPlan">
 <div class="chips">
 <label><input type="checkbox" checked onchange="$('#libGame').style.display=this.checked?'':'none'"> <b style="color:#76e3d5">Atlas</b></label>
 <label><input type="checkbox" checked id="ecoCheck" onchange="$('#libEco').style.display=this.checked?'':'none'"> <b style="color:#ffca72">Eco</b></label>
 <label><input type="checkbox" checked id="gridCheck" onchange="$('#libGrid').style.display=this.checked?'':'none'"> Schermate</label>
 </div>
 <div id="libFrame">@@PLAN@@</div></div>
-<div style="flex:1 1 300px;line-height:1.48">
+<div class="cmpSide">
 <div id="mazeInfo" hidden>
 <h3>Le sedici iscrizioni</h3>
 <p id="readingInfo"></p><button onclick="visitSymbol($('#mazeDest').value)">Visita in 3D</button>
@@ -29,12 +32,35 @@
 <p id="mazeEco"></p></div>
 <div id="libInfo"><h3>56 stanze · 16 schermate</h3>
 <p>Eco descrive 4 sale eptagonali, 28 stanze verso l’esterno, 16 sul pozzo e 8 cieche. I numeri dorati identificano le stanze di questo schema.</p>
+<div class="chips" id="libKinds" role="group" aria-label="Tipi di stanza"><button onclick="libKind('Eptagono')">4 sale eptagonali</button><button onclick="libKind('Esterno')">28 verso l’esterno</button><button onclick="libKind('Pozzo')">16 sul pozzo</button><button onclick="libKind('Cieca')">8 cieche</button></div>
 <p>Nel gioco le schermate 100–115 coprono anche porzioni di stanze. In verde si vedono le superfici stimate dall’Atlas, divise in 23 zone automatiche. Una sola zona attraversa 15 schermate.</p>
 <h3>Quanto coincidono le superfici?</h3>
 <p id="libCount"></p>
 <label>Seleziona una stanza sulla mappa o nell’elenco<select id="libChoice" onchange="libSelect(+this.value)"></select></label>
-<p id="libDetail" aria-live="polite"></p>
+<div id="libDetail" class="voices" aria-live="polite"></div>
 <details><summary>Metodo e fonti</summary><p>U. Eco, <i>Il nome della rosa</i>, Primo giorno, Prima e dialogo sul conteggio delle stanze. Alcune trascrizioni riportano quattro stanze cieche. Qui ne consideriamo due per torre, coerenti con il totale.</p>
 <p>Pianta schematica allineata al centro della griglia 5 × 5. Forma e misure dei vani sono ipotesi. Il confronto usa il centro di ogni cella e include muri e arredi solo nella sagoma letteraria. Non verifica porte, percorsi o identità dei locali.</p></details>
-<div class="chips"><button onclick="$('#libStudy').close();mode(4);goExtent(4)">Biblioteca 3D</button><button onclick="$('#libStudy').close();mode(4);ecoRoof(2)">Tetti ripidi 3D</button></div>
-</div></div></div></dialog>
+<div class="chips"><button onclick="$('#libStudy').close();mode(4);goExtent(4)">Biblioteca 3D</button></div>
+</div>
+<div id="cmpBuilding" class="cmpBuilding" hidden>
+<h3>L’Edificio visto da fuori</h3>
+<p>Il confronto riguarda l’involucro: corpo, finestre, torrioni e tetti. Le stanze interne restano quelle dell’Atlas. Scegli una variante e guardala in 3D.</p>
+<div class="cmpCards">
+<article><h4>Atlas · prima ipotesi</h4>
+<p class="vGame"><b>Gioco</b> · La biblioteca occupa 16 schermate su una griglia 5 × 5. Una schermata può comprendere più ambienti.</p>
+<p class="vNovel"><b>Romanzo</b> · Non interviene: è la lettura dei soli dati spaziali.</p>
+<p class="vHyp"><b>Ipotesi</b> · Proporzioni, altezze, materiali e profilo dei tetti sono dedotti dalla griglia dei tre piani.</p>
+<button onclick="$('#libStudy').close();mode(4);ecoRoof(0)">Vedi in 3D</button></article>
+<article><h4>Eco · falde basse</h4>
+<p class="vGame"><b>Gioco</b> · Resta la griglia dei piani come base dell’ingombro.</p>
+<p class="vNovel"><b>Romanzo</b> · U. Eco, <i>Il nome della rosa</i>, Primo giorno, Prima. Corpo ottagonale, tre file di finestre e quattro torrioni a sette lati, di cui cinque sporgenti.</p>
+<p class="vHyp"><b>Ipotesi</b> · Falde poco inclinate: la pendenza è una scelta dell’Atlas.</p>
+<button onclick="$('#libStudy').close();mode(4);ecoRoof(1)">Vedi in 3D</button></article>
+<article><h4>Eco · tetti ripidi</h4>
+<p class="vGame"><b>Gioco</b> · Resta la griglia dei piani come base dell’ingombro.</p>
+<p class="vNovel"><b>Romanzo</b> · Stessi indizi della variante precedente: corpo ottagonale, tre file di finestre, quattro torrioni.</p>
+<p class="vHyp"><b>Ipotesi</b> · Falde ripide: la pendenza è una proposta dell’Atlas.</p>
+<button onclick="$('#libStudy').close();mode(4);ecoRoof(2)">Vedi in 3D</button></article>
+</div>
+<p>Cambia variante a camera ferma per valutare la differenza.</p></div>
+</div></dialog>
