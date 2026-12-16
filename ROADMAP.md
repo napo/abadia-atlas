@@ -69,14 +69,18 @@ sprites, no real-person likeness).
   William with grey hair, beard, brown habit, rope belt with tassels and a book; Adso with tonsure and satchel; "Aspetto":
   Realistico / Puccioso). Lesson learned: near-realistic procedural faces fall into the uncanny valley and read as dolls;
   the quality bar of the reference illustrations needs authored art.
-- Done: Blender round trip. `visitorGLB()` / `tools/export_visitor.cjs` write `models/Guglielmo.glb` and `models/Adso.glb`
-  (Y-up glTF, vertex colours, smooth normals). A better model made in Blender (or any tool) loads back with the
-  "Carica modello…" button, or from `assets/characters/<kind>.glb` over HTTP (see its README); it replaces the procedural
-  figure in both engines (bind pose, small stride bob, up to 40 000 triangles).
+- Done: Blender round trip. "Scarica GLB" downloads the model in use; a better model made in Blender (or any tool) loads back with
+  "Carica modello…", or from `assets/characters/<kind>.glb` over HTTP (see its README); it replaces the look in both engines
+  (bind pose, small stride bob, up to 40 000 triangles). The earlier procedural figures ("Realistico", "Puccioso") were removed once
+  the painted models and the sprites existed.
 - Done: **illustrated visitor** (default look "Illustrato"): the maintainer's character sheets of William and Adso as camera-facing
   sprites (front / side / back by walking direction, side mirrored, leaning back from the high cameras, contact shadow). Built by
   `tools/make_sprites.py` into `src/visitor-sprites.js`; tests `node tests/visitor.cjs` (view selection) and `python3 tests/visitor-firefox.py`.
   Limits: four directions only, a sway/bob instead of a real walk cycle, no sprite for the stairs, flat shading (no scene light).
+- Done: **painted 3D models** (look "Modello 3D", default on a web server): Hunyuan3D shapes + the maintainer's drawings projected by
+  `tools/glb_paint.py` (Blender headless for decimation) into `assets/characters/<kind>-3d.glb`, 24 000 triangles each, fetched on http only
+  (sprites as the `file://` fallback). Cost in Canvas about +20 ms per repaint over the sprites. Test: `python3 tests/visitor-painted-firefox.py [three]`.
+  Open: seams between projected views, no skinned walk cycle, licence of the generator to confirm, Adso's hair is noisy.
 - Done: base colour textures on loaded models (per-pixel in Canvas, one material per texture in Three.js) and a Three.js dollhouse cut
   that no longer clips the figure (local clipping planes on the scene materials only). Test: `python3 tests/visitor-texture-firefox.py [three]`.
 - Next: commission or choose properly modelled characters (artist, CC0 base mesh with documented licence); skinned

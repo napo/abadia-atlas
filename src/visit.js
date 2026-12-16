@@ -85,7 +85,7 @@ function tourOpen(){
  tour.open=true;tour.changed=false;tour.origin=activeRoute?.path[0]??routing.start;
  tour.target=activeRoute?.path.at(-1)??'2-164';tour.stamp=0;
  $('#tourHour').selectedIndex=threeActive||medievalPreview?$('#daylight').selectedIndex:0;
- $('#tour').showModal();tourJump(activeRoute?'route':'start');journeyUpdate()
+ $('#tour').showModal();tourJump(activeRoute?'route':'start');journeyUpdate();visitorFirstOpen()
 }
 function tourStop(){tour.keys.clear();tour.auto=false;tour.drag=null}
 function tourClose(){

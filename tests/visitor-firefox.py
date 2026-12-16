@@ -41,14 +41,15 @@ try:
         time.sleep(7)  # start-up probe runs after ~1 s and measures a few frames
     js("tourOpen()")
     time.sleep(1.5)
-    check('illustrated look is the default and its sprites load', js("return visitor.style===2") and (time.sleep(1) or True))
+    check('3D model look is the default (sprites stand in until the models are fetched)', js("return visitor.style===1") and (time.sleep(1) or True))
+    js("visitorStyle(0)")
     for _ in range(30):
         if js("visitorCamera(1);return !!visitorSpriteSet()"): break
         time.sleep(.3)
     check('sprite set ready', js("return !!visitorSpriteSet()"))
     check('illustrated figure = textured card + shadow', js("return visitorEye(tourPosition()).figure.filter(t=>t[0]==='VisitorModel').length") == 2)
     d.save_screenshot(str(shots / f'{engine}-sprite-third.png'))
-    js("visitorCamera(0);visitorStyle(0)")  # the geometry checks below are about the procedural figures
+    js("visitorCamera(0)")
     check('engine', js("return threeActive") == (engine == 'three'), engine)
     check('default first person, figure hidden', js("return visitor.cam===0&&!visitorEye({x:1,y:1,z:1.62,floor:0,pitch:0}).figure"))
     base = lit(0)
@@ -59,7 +60,7 @@ try:
             time.sleep(1.2 if engine == 'three' else .6)
             h = lit(cam)
             check(f'{who} {name} differs from first person', h != base)
-            check(f'{who} {name} has faces', js("return visitorEye(tourPosition()).figure.length")>300)
+            check(f'{who} {name} has faces', js("return visitorEye(tourPosition()).figure.length")>=2)
             d.save_screenshot(str(shots / f'{engine}-{who}-{name}.png'))
         js("visitorCamera(0)")
     js("visitorCamera(1);visitorWho('william')")

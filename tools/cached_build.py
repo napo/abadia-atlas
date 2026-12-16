@@ -102,4 +102,8 @@ def rebuild():
     from tools.source_bundle import archive
     html = re.sub(pattern, lambda m: m[1] + base64.b64encode(archive()).decode(), html)
     p.write_text(html)
+    # the painted 3D visitor models are fetched by the page on a web server (see assets/characters/README.md)
+    out = Path('docs/assets/characters'); out.mkdir(parents=True, exist_ok=True)
+    for g in Path('assets/characters').glob('*-3d.glb'):
+        (out / g.name).write_bytes(g.read_bytes())
     print('Refreshed docs/index.html using distributed spatial data (no CPC extraction).')
