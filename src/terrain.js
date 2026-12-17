@@ -41,8 +41,10 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
   const r=Math.hypot(x-112,y-96),far=smooth((r-200)/340);
   const north=clamp((110-y)/320),flank=clamp((Math.abs(x-112)-120)/320);
   const massif=far*(26+86*Math.pow(ridge,1.6))*(.22+.78*Math.max(north,flank*.85));
-  const h=-3-.11*dw+24*fbm(u/55,v/55)+spur+massif-30*valley+7*Math.sin(u/90)*Math.cos(v/85);
-  const t=smooth((dw-2)/64);
+  // The shoulder stays high against the walls and only then falls: a building whose ground
+  // drops away immediately reads as floating, however organic the outline.
+  const h=-1.1-.07*dw+24*fbm(u/55,v/55)+spur+massif-30*valley+7*Math.sin(u/90)*Math.cos(v/85);
+  const t=smooth((dw-1)/46);
   return support[index(x,y)]*(1-t)+h*t
  }
  // A constrained smooth switchback corridor. The first tangent preserves the gate axis.
@@ -103,13 +105,17 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
   const z=terrainHeight(x,y),normal=terrainNormal(x,y),s=1-normal[2],r=roadAt(x,y),wet=noise(x/29,y/29,31),grain=noise(x/11,y/11,32);
   // Rocky scree apron against the walls, fading irregularly into soil and moss: the
   // building sits in the slope instead of on a clean platform.
-  const apron=(1-smooth((distanceFromAbbey(x,y)+14*fbm(x/23,y/23)-3)/30))*.75;
+  const apron=(1-smooth((distanceFromAbbey(x,y)+14*fbm(x/23,y/23)-3)/30))*.85;
+  // Baked contact shadow: the ground darkens against the walls and down-sun of the mass
+  // (sun from the south-west in both renderers), anchoring the building to its slope.
+  // Canvas has no shadow map, so without this the abbey hovers on a pale patch.
+  const contact=1-.42*(1-smooth((distanceFromAbbey(x+13,y+10)+10*fbm(x/19,y/19)-2)/30));
   const rock=clamp(s*3.4+.3*grain-.12+apron),mud=clamp((wet-.36)*1.6),path=1-smooth((r.distance-r.width)/1.8);
   const leaf=clamp(noise(x/21,y/21,33)*1.2-.22)*(1-rock),moss=(1-rock)*(1-path)*wet;
   const frost=snow?clamp((z+35)/85+.38*normal[1]+.28*wet)*clamp((normal[2]-.65)*4):0;
   const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*clamp(t));
   let rgb=blend([91,94,69],[124,118,101],rock);rgb=blend(rgb,[72,66,53],mud*.55);rgb=blend(rgb,[113,86,57],leaf*.48);rgb=blend(rgb,[65,82,60],moss*.28);rgb=blend(rgb,[126,111,88],path);rgb=blend(rgb,[202,211,207],frost);
-  const q=.94+.1*grain;rgb=rgb.map(v=>Math.round(v*q/4)*4);
+  const q=(.94+.1*grain)*contact;rgb=rgb.map(v=>Math.round(v*q/4)*4);
   return {color:rgb.map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join(''),rock,soil:1-rock,moisture:wet,mud,moss,leaves:leaf,snow:frost,path,normal}
  }
  const vegetation=[];
@@ -120,7 +126,7 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
   const x=bounds.minX+35+hash(i,1,71)*954,y=bounds.minY+35+hash(i,2,71)*954,d=distanceFromAbbey(x,y),r=roadAt(x,y);
   // Trees approach the walls along irregular stands (noise-warped clearance), so no
   // squared clearing is readable around the footprint.
-  if(d<7+11*noise(x/31,y/31,41)||r.distance<r.width+5||noise(x/80,y/80,39)<.36||terrainSlope(x,y)>.67)continue;
+  if(d<5+8*noise(x/31,y/31,41)||r.distance<r.width+5||noise(x/80,y/80,39)<.36||terrainSlope(x,y)>.67)continue;
   const bx=Math.floor(x/cell),by=Math.floor(y/cell);let occupied=false;
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const p of bins.get((bx+a)+','+(by+b))||[])if(Math.hypot(x-p.x,y-p.y)<7.5)occupied=true;
   if(occupied)continue;

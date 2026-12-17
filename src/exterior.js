@@ -187,7 +187,24 @@ function facadeModel(refit,joined=false){
  house('Chapel',124,70,148,114,10,1,true);
  house('Chapel',117,60,155,73,16);
  for(const x of [126,146])for(let y=78;y<114;y+=7)box(x-1,y,0,x+1,y+1.1,14,edge);
- tower('Belfry',143,112,12,33,true);
+ // Belfry and rose window are architectural hypotheses (evidence level 3): neither the game
+ // data nor Eco's description, as reported in this project, mentions a bell tower or a rose.
+ // They are the historically plausible reading of a north-Italian Benedictine abbey church of
+ // 1327, kept in the hypothetical exterior layer like the chapel volumes themselves.
+ tower('Belfry',143,112,12,36,true);
+ layer('Belfry');
+ for(const [x,y,dx,dy] of [[149,112,1,0],[155,118,0,1],[149,124,-1,0],[143,118,0,-1]])
+  opening(x,y,dx,dy,27.5,2.7,5.4);
+ // Rose window on the south gable of the hypothetical nave, facing the gate approach.
+ layer('Chapel');
+ {const P=(u,v,t=.16)=>[136-u,131+t,17.3+v],r=2.45;
+  for(let i=0;i<24;i++){
+   const A=i*Math.PI/12,B=(i+1)*Math.PI/12;
+   tri('342e2a',P(0,0,.1),P(r*Math.cos(A),r*Math.sin(A),.1),P(r*Math.cos(B),r*Math.sin(B),.1));
+   quad(i%2?cream:'e4bf87',P(r*Math.cos(A),r*Math.sin(A)),P(r*Math.cos(B),r*Math.sin(B)),P((r+.42)*Math.cos(B),(r+.42)*Math.sin(B)),P((r+.42)*Math.cos(A),(r+.42)*Math.sin(A)));
+   if(i%2===0)quad(cream,P(.32*Math.cos(A),.32*Math.sin(A),.14),P(.32*Math.cos(B),.32*Math.sin(B),.14),P(r*Math.cos(B),r*Math.sin(B),.14),P(r*Math.cos(A),r*Math.sin(A),.14))
+  }
+  for(let i=0;i<16;i++){const A=i*Math.PI/8,B=(i+1)*Math.PI/8;tri(cream,P(0,0,.15),P(.34*Math.cos(A),.34*Math.sin(A),.15),P(.34*Math.cos(B),.34*Math.sin(B),.15))}}
  house('Gatehouse',128,144,144,176,10,1,false,false);
  for(let x of [123,141])house('Gatehouse',x,165,x+8,177,15,2,true);
  layer('Gatehouse');opening(136,176,-1,0,.08,6.6,8.2,true);

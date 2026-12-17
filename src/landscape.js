@@ -58,7 +58,7 @@ function landscapeField(){
 function landscapeTint(color,x,y,z){
  const hour=landscape.hour,night=hour===2,evening=hour===1,dawn=hour===3;
  const rgb=[16,8,0].map(k=>(parseInt(color,16)>>k)&255),tint=night?[.34,.43,.61]:evening?[1.02,.80,.66]:dawn?[.82,.79,.87]:[.91,.96,1];
- const d=Math.hypot(x-112,y-96),edge=Math.pow(Math.min(1,Math.max(0,(Math.max(Math.abs(x-112),Math.abs(y-96))-430)/260)),1.5)*.96,fog=Math.max(edge,$('#lsFog').checked?Math.min(.55,Math.max(0,(d-125)/780)+Math.max(0,-z-15)/320):Math.min(.4,d/2400));
+ const d=Math.hypot(x-112,y-96),edge=Math.pow(Math.min(1,Math.max(0,(Math.max(Math.abs(x-112),Math.abs(y-96))-270)/230)),1.5)*.97,fog=Math.max(edge,$('#lsFog').checked?Math.min(.6,Math.max(0,(d-125)/700)+Math.max(0,-z-15)/320):Math.min(.45,d/2200));
  const air=night?[29,40,57]:evening?[155,127,114]:dawn?[150,153,168]:[151,167,174];
  return rgb.map((v,i)=>Math.round(Math.max(0,Math.min(255,v*tint[i]*(1-fog)+air[i]*fog))/8)*8).map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('')
 }
@@ -113,7 +113,7 @@ function landscapeGeometry(){
    for(let i=0;i<n;i++){
     const c=[corner[j][i],corner[j][i+1],corner[j+1][i],corner[j+1][i+1]],cx=(c[0][0]+c[3][0])/2,cy=(c[0][1]+c[3][1])/2;
     const size=(Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])+Math.hypot(c[2][0]-c[0][0],c[2][1]-c[0][1]))/2;
-    const rd=F.roadAt(cx,cy).distance-size*.7,ad=F.distanceFromAbbey(cx,cy)-size*.7,target=rd<14?3.5:rd<34?7:ad<45?6:ad<130?12:rd<90?16:1e9;
+    const rd=F.roadAt(cx,cy).distance-size*.7,ad=F.distanceFromAbbey(cx,cy)-size*.7,target=rd<14?3.5:rd<34?7:ad<45?3.5:ad<130?8:rd<90?16:1e9;
     level[j].push(Math.max(0,Math.min(maxLevel,Math.ceil(Math.log2(size/target)))))
    }
   }
@@ -177,7 +177,7 @@ function landscapeGeometry(){
  }
  if($('#lsRocks').checked)for(let i=0;i<[65,130,240][q];i++){
   const x=-230+F.hash(i,1,93)*700,y=-200+F.hash(i,2,93)*760;
-  if(F.distanceFromAbbey(x,y)<5||F.roadAt(x,y).distance<8)continue;
+  if(F.distanceFromAbbey(x,y)<2.5||F.roadAt(x,y).distance<8)continue;
   if(F.terrainSlope(x,y)<.22)continue;
   rock('Rocks',x,y,F.terrainHeight(x,y)-1,2+F.hash(i,3,93)*4,2+F.hash(i,4,93)*6,'928e80',i)
  }
@@ -224,10 +224,19 @@ function landscapeGeometry(){
    }
   }
  }
- // Short foundation skirts close the existing shell's zero-elevation base.
+ // Foundation skirts close the shell's zero-elevation base in dark rubble stone, and a
+ // scree apron spreads from the wall foot over the slope: the visible contact that stops
+ // the building reading as a model placed on the terrain.
  for(const [label,c,a,b,d] of landscape.shell){
   const edge=[a,b,d].filter(p=>Math.abs(p[2])<.05);
-  if(edge.length===2&&Math.hypot(edge[0][0]-edge[1][0],edge[0][1]-edge[1][1])>.1){const [A,B]=edge;quadL('Foundations',c,A,B,[B[0],B[1],F.terrainHeight(B[0],B[1])-.25],[A[0],A[1],F.terrainHeight(A[0],A[1])-.25])}
+  if(edge.length!==2||Math.hypot(edge[0][0]-edge[1][0],edge[0][1]-edge[1][1])<=.1)continue;
+  const [A,B]=edge;
+  quadL('Foundations','6f6250',A,B,[B[0],B[1],F.terrainHeight(B[0],B[1])-.7],[A[0],A[1],F.terrainHeight(A[0],A[1])-.7]);
+  const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);
+  let nx=-dy/l,ny=dx/l;
+  if((mx+nx-112)**2+(my+ny-96)**2<(mx-112)**2+(my-96)**2){nx=-nx;ny=-ny}
+  const out=(P,w)=>[P[0]+nx*w,P[1]+ny*w,F.terrainHeight(P[0]+nx*w,P[1]+ny*w)+.06];
+  quadL('Foundations','5d5648',out(A,.1),out(B,.1),out(B,2.6),out(A,2.6))
  }
  return out
 }
@@ -288,7 +297,7 @@ function landscapeChange(){
 }
 function landscapeView(i=0){
  if(!landscapeActive()){landscapeOpen();if(!i)return}
- const poses=[[112,110,-12,560,-.42,.62],[115,150,-8,520,2.9,.20],[132,242,-6,190,.12,.55],[136,167,7,75,0,.37],[112,160,-20,800,0,1.49],[-26,260,-12,230,-.55,.28],[80,100,-18,590,1.1,.48],[112,220,-15,1050,2.7,.26]];
+ const poses=[[112,110,-12,470,-.42,.62],[115,150,-8,450,2.9,.20],[132,242,-6,190,.12,.55],[136,167,7,75,0,.37],[112,160,-20,800,0,1.49],[-26,260,-12,230,-.55,.28],[80,100,-18,590,1.1,.48],[112,220,-15,1050,2.7,.26]];
  [cx,cy,cz,span,a,b]=poses[i];px=py=0;zoom=1;
  if(i===7&&$('#lsHour').selectedIndex!==1){$('#lsHour').selectedIndex=1;landscapeModel(false)}
  $('#lsCamera').selectedIndex=i;render()
@@ -309,7 +318,7 @@ function landscapeBackdrop(g,W,H,under){
  const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),css=c=>'rgb('+c.map(v=>Math.round(v)).join(',')+')';
  // Where the far horizon sits: low pitch shows it high up the frame, a steep top-down view hides it.
  const yh=H*Math.max(-.3,Math.min(.5,.5-.6*(b-.2))),fov=1.75,K=W/fov;
- const paintSky=()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,H)};
+ const paintSky=()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(.55,sky[1]);gr.addColorStop(1,css(mix(pal.air,pal.near,.78)));g.fillStyle=gr;g.fillRect(0,0,W,H)};
  g.save();
  if(!under)paintSky();
  g.globalCompositeOperation=under?'destination-over':'source-over';
