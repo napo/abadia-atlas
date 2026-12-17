@@ -1,6 +1,10 @@
 # Abadía Atlas
 
-**How much of an abbey can you reconstruct from an isometric game?** Abadía Atlas is an interactive study of *La Abadía del Crimen* for the Amstrad CPC. It connects the movement grid, drawing instructions and a three-dimensional interpretation of the building. A second plan lets you compare the library with the one described in Umberto Eco’s *The Name of the Rose*.
+**How much of an abbey can you reconstruct from an isometric game?** Abadía Atlas is an interactive study of *La Abadía del Crimen* (1987) for the Amstrad CPC, the game inspired by Umberto Eco’s *The Name of the Rose*. It connects the movement grid, drawing instructions and a three-dimensional interpretation of the building, and lets you compare the library with the one described in the novel. It is an atlas and an exploration tool, not a game: there is nothing to win, only an abbey to visit.
+
+**[Visit the abbey online](https://napo.github.io/abadia-atlas)** · [Source code](https://github.com/napo/abadia-atlas) · Italian and English interface
+
+![The medieval abbey in the Three.js view](docs/social-preview.png)
 
 ![The abbey with the library roof removed and a path traced in coral](screenshots/library.png)
 
@@ -51,7 +55,7 @@ The search minimises grid steps between the selected positions. Each click snaps
 
 ![Library traversal from the stairs to the mirror in the labyrinth study](screenshots/maze.png)
 
-The five original screenshots were captured in Firefox from the web app. **Canvas** is the default renderer. Under **Motore · Canvas**, choose **Valuta prestazioni** to test WebGL 2 locally. **Attiva Three.js** enables textured lighting and shadows for the 3D view. No hardware details are sent to a server.
+The five original screenshots were captured in Firefox from the web app. The graphics engine is chosen automatically at start-up: **Three.js** (WebGL 2, textured lighting and shadows) when the hardware is real and fast enough, otherwise the lightweight **Canvas** software renderer. The **Motore** button shows the active engine and lets you override the choice (`?engine=canvas|three|auto` also works); **Valuta prestazioni** re-tests WebGL 2 locally. No hardware details are sent to a server.
 
 ## Evidence and limits
 
@@ -102,7 +106,7 @@ Download [the assembled model with architectural details](models/Facades.glb) or
 
 ## Realistico medievale
 
-In **Modello 3D**, click **Realistico medievale → Valuta prestazioni → Attiva Realistico medievale**. Choose **Mattino**, **Vespro** or **Notte** in the toolbar. For a close-up open **Facciate interne → Costoloni**. The adaptive Three.js profile uses locally generated stone, limestone, oak, iron, terracotta and paving materials. The lighting and finishes are illustrative. Classic Three.js and the default Canvas renderer remain available.
+In **Modello 3D**, click **Realistico medievale → Valuta prestazioni → Attiva Realistico medievale**. Choose **Mattino**, **Vespro** or **Notte** in the toolbar. For a close-up open **Facciate interne → Costoloni**. The adaptive Three.js profile uses locally generated stone, limestone, oak, iron, terracotta and paving materials. The lighting and finishes are illustrative. Classic Three.js and the Canvas renderer remain available from the **Motore** button.
 
 ![Canvas preview of the same vault in morning, evening and night lighting](screenshots/medieval.png)
 
@@ -112,7 +116,7 @@ This comparison uses **Anteprima Canvas**, a software preview that also works wi
 
 In **Modello 3D**, click **Visita in prima persona**. Use WASD to walk, drag to look around, E to operate a nearby door and Esc to exit. The on-screen buttons also work by touch. The north-up minimap shows stairs in blue and the route in gold. **Segui percorso** follows your selected route or takes you from the entrance to the library. You can pause, take over or jump to a landmark. Movement follows the measured navigation grid. The atlas shows one floor at a time and decorative elements can intersect the camera.
 
-In the visit, **Camera** (or the C key) switches between first person, third person, isometric and top-down views, and **Personaggio** chooses between William of Baskerville and Adso of Melk. **Aspetto** chooses between the painted 3D models (default on a web server; `assets/characters/*-3d.glb`) and the illustrated drawings of the two monks (always available, used from `file://`); see `assets/characters/README.md` for provenance. The figure is neither a copy of the game sprite nor the likeness of an actor. The high cameras cut the scene away above the figure so the rooms stay readable. The figure only follows the walker and never changes the routing graph. **Scarica GLB** saves the model in use (for Blender); **Carica modello…** loads a better GLB in its place.
+In the visit, **Camera** (or the C key) switches between first person, third person, isometric and top-down views, and **Personaggio** chooses between William of Baskerville and Adso of Melk. **Aspetto** chooses between the textured 3D models of William and Adso generated with Hyper3D Rodin (default on a web server; `assets/characters/*-3d.glb`, with a walk cycle that swings the habit hem and arms) and the illustrated drawings of the two monks (always available, used from `file://`); see `assets/characters/README.md` for provenance and licence notes. The figure is neither a copy of the game sprite nor the likeness of an actor. The high cameras cut the scene away above the figure so the rooms stay readable. The figure only follows the walker and never changes the routing graph. **Scarica GLB** saves the model in use (for Blender); **Carica modello…** loads a better GLB in its place.
 
 ![Entrance, vaulted hall and door P0 in Canvas](screenshots/visit.png)
 
