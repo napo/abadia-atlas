@@ -8,6 +8,7 @@ The original Abadía Atlas software is licensed under the GNU Affero General Pub
 - The original game, its graphics, the novel and other third-party works are outside this licensing grant.
 - The build accepts an authorised matching disk supplied locally. It reads numerical data using the Python decoder. No third-party game source files or generated probes are required. Older calibration data and regression signatures are retained.
 - The optional reference tool records dimensions and hashes. The README shows browser captures of Atlas. The viewer does not require the original room PNGs.
+- The visitor models of William and Adso (`assets/characters/*-3d.glb`, copied to `docs/assets/characters/`) were generated with Hyper3D Rodin from reference images made for this project, on a free account using pre-existing credits. Hyper3D's terms (checked 2026-12-17, https://hyper3d.ai/legal/terms) state that Hyper3D will not limit use of Rodin output, but tie private/commercial use to the subscription plan without explicitly covering the free-account case, and make no statement of output ownership. These models are therefore distributed for visiting the atlas and are **not** covered by the AGPL licence of the original software, pending written clarification from Hyper3D.
 
 ## Release review
 
