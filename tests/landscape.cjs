@@ -4,7 +4,7 @@ const opts={seed:1327,rects:[[0,0,224,164,-.18],[128,164,144,168,-.18]],entrance
 const a=create(opts),b=create(opts),c=create({...opts,seed:42});
 assert.deepEqual(a.road,b.road);assert.deepEqual(a.vegetation,b.vegetation);assert.notDeepEqual(a.vegetation,c.vegetation);
 for(let y=0;y<160;y+=4)for(let x=0;x<224;x+=4)assert(a.terrainHeight(x,y)<=-.17,'terrain below architecture');
-for(const p of a.vegetation){assert(a.distanceFromAbbey(p.x,p.y)>=17);assert(a.roadAt(p.x,p.y).distance>=a.roadAt(p.x,p.y).width+5);assert(a.terrainSlope(p.x,p.y)<.68)}
+for(const p of a.vegetation){assert(a.distanceFromAbbey(p.x,p.y)>=7);assert(a.roadAt(p.x,p.y).distance>=a.roadAt(p.x,p.y).width+5);assert(a.terrainSlope(p.x,p.y)<.68)}
 let maxGrade=0;
 for(let i=1;i<a.road.length;i++){
  const p=a.road[i-1],q=a.road[i],d=Math.hypot(p[0]-q[0],p[1]-q[1]);

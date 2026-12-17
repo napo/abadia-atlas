@@ -177,7 +177,7 @@ function landscapeGeometry(){
  }
  if($('#lsRocks').checked)for(let i=0;i<[65,130,240][q];i++){
   const x=-230+F.hash(i,1,93)*700,y=-200+F.hash(i,2,93)*760;
-  if(F.distanceFromAbbey(x,y)<10||F.roadAt(x,y).distance<8)continue;
+  if(F.distanceFromAbbey(x,y)<5||F.roadAt(x,y).distance<8)continue;
   if(F.terrainSlope(x,y)<.22)continue;
   rock('Rocks',x,y,F.terrainHeight(x,y)-1,2+F.hash(i,3,93)*4,2+F.hash(i,4,93)*6,'928e80',i)
  }
@@ -317,13 +317,16 @@ function landscapeBackdrop(g,W,H,under){
   const L=5,order=[...Array(L).keys()];
   if(!under)order.reverse();   // painted over: far first; painted under: near first
   for(const j of order){
-   const f=j/(L-1),amp=H*(.13+.045*j),ridge=x=>{
+   // The terrain itself now climbs into a massif, so the painted backdrop only carries
+   // the far horizon: lower, paler and mistier, meeting the real slopes instead of
+   // floating behind a bowl.
+   const f=j/(L-1),amp=H*(.085+.04*j),ridge=x=>{
     const th=-Math.PI/2+(x-W/2)/K-a,c=Math.cos(th),s=Math.sin(th);
     let sum=0,tot=0,w=1,fr=1;
     for(let o=0;o<3;o++){const n=1-Math.abs(2*noise(2.1*fr*c+7+j*13,2.1*fr*s+5+o*5,60+o)-1);sum+=w*n*n;tot+=w;w*=.5;fr*=2.3}
     return .2+.8*Math.pow(sum/tot,1.35)
    };
-   const top=mix(pal.near,pal.far,f),foot=mix(top,pal.air,.55+.4*f),base=yh-j*H*.012;
+   const top=mix(pal.near,pal.far,.35+.65*f),foot=mix(top,pal.air,.55+.4*f),base=yh+H*.03-j*H*.012;
    const gr=g.createLinearGradient(0,base-amp,0,base+H*.12);gr.addColorStop(0,css(mix(top,pal.air,.12+.2*f)));gr.addColorStop(.55,css(mix(top,pal.air,.4+.2*f)));gr.addColorStop(1,css(mix(foot,pal.air,.8)));
    const ys=[];for(let x=0;x<=W;x+=3)ys.push(base-amp*ridge(x));
    g.beginPath();g.moveTo(0,H);ys.forEach((y,i)=>g.lineTo(i*3,y));g.lineTo(W,H);g.closePath();g.fillStyle=gr;g.fill();

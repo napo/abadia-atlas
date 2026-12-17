@@ -25,11 +25,25 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
  const index=(x,y)=>clamp(Math.round((y-bounds.minY)/step),0,n-1)*n+clamp(Math.round((x-bounds.minX)/step),0,n-1);
  function distanceFromAbbey(x,y){return dist[index(x,y)]}
  function baseHeight(x,y){
-  const d=distanceFromAbbey(x,y),warp=fbm(x/87,y/87),u=x+38*warp,v=y+30*fbm(x/93+7,y/93);
+  const d=distanceFromAbbey(x,y);
+  if(d===0)return support[index(x,y)];
+  const warp=fbm(x/87,y/87),u=x+38*warp,v=y+30*fbm(x/93+7,y/93);
   const ridge=1-Math.abs(2*noise(u/97,v/97,9)-1);
   const valley=Math.exp(-(((x-250-45*Math.sin(y/90))/105)**2))*smooth((y-190)/180);
-  const h=-8-.18*d+30*fbm(u/55,v/55)+14*ridge-32*valley+9*Math.sin(u/90)*Math.cos(v/85);
-  return support[index(x,y)]*(1-smooth((d-5)/32))+h*smooth((d-5)/32)
+  // Organic shoulder: the distance that drives the plateau blend is warped by noise, so the
+  // ground leaves the abbey along irregular spurs and hollows instead of a squared platform
+  // edge, and the fall is gradual (no moat-like drop around the footprint).
+  const dw=Math.max(0,d+26*fbm(x/41,y/41)+10*fbm(x/17+3,y/17));
+  const spur=Math.pow(ridge,3)*30*Math.exp(-d/300);
+  // The promontory is one shoulder of a real massif: relief rises again with distance,
+  // strongest to the north and flanks, so the terrain itself climbs into the surrounding
+  // mountains and only the road valley stays open to the south.
+  const r=Math.hypot(x-112,y-96),far=smooth((r-200)/340);
+  const north=clamp((110-y)/320),flank=clamp((Math.abs(x-112)-120)/320);
+  const massif=far*(26+86*Math.pow(ridge,1.6))*(.22+.78*Math.max(north,flank*.85));
+  const h=-3-.11*dw+24*fbm(u/55,v/55)+spur+massif-30*valley+7*Math.sin(u/90)*Math.cos(v/85);
+  const t=smooth((dw-2)/64);
+  return support[index(x,y)]*(1-t)+h*t
  }
  // A constrained smooth switchback corridor. The first tangent preserves the gate axis.
  const [ex,ey,ez]=entrance,knots=[[ex,ey],[ex,ey+24],[ex+3,ey+58],[ex-28,ey+96],[ex-80,ey+133],[ex-109,ey+161],[ex-64,ey+187],[ex+2,ey+199],[ex+65,ey+220],[ex+97,ey+251],[ex+60,ey+285],[ex-4,ey+307],[ex-65,ey+341],[ex-83,ey+382]];
@@ -87,7 +101,10 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
  function terrainSlope(x,y){return Math.acos(clamp(terrainNormal(x,y)[2]))}
  function terrainMaterial(x,y){
   const z=terrainHeight(x,y),normal=terrainNormal(x,y),s=1-normal[2],r=roadAt(x,y),wet=noise(x/29,y/29,31),grain=noise(x/11,y/11,32);
-  const rock=clamp(s*3.4+.3*grain-.12),mud=clamp((wet-.36)*1.6),path=1-smooth((r.distance-r.width)/1.8);
+  // Rocky scree apron against the walls, fading irregularly into soil and moss: the
+  // building sits in the slope instead of on a clean platform.
+  const apron=(1-smooth((distanceFromAbbey(x,y)+14*fbm(x/23,y/23)-3)/30))*.75;
+  const rock=clamp(s*3.4+.3*grain-.12+apron),mud=clamp((wet-.36)*1.6),path=1-smooth((r.distance-r.width)/1.8);
   const leaf=clamp(noise(x/21,y/21,33)*1.2-.22)*(1-rock),moss=(1-rock)*(1-path)*wet;
   const frost=snow?clamp((z+35)/85+.38*normal[1]+.28*wet)*clamp((normal[2]-.65)*4):0;
   const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*clamp(t));
@@ -101,7 +118,9 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
  const bins=new Map(),cell=9;
  for(let i=0;i<count*18&&vegetation.length<count*density;i++){
   const x=bounds.minX+35+hash(i,1,71)*954,y=bounds.minY+35+hash(i,2,71)*954,d=distanceFromAbbey(x,y),r=roadAt(x,y);
-  if(d<17||r.distance<r.width+5||noise(x/80,y/80,39)<.36||terrainSlope(x,y)>.67)continue;
+  // Trees approach the walls along irregular stands (noise-warped clearance), so no
+  // squared clearing is readable around the footprint.
+  if(d<7+11*noise(x/31,y/31,41)||r.distance<r.width+5||noise(x/80,y/80,39)<.36||terrainSlope(x,y)>.67)continue;
   const bx=Math.floor(x/cell),by=Math.floor(y/cell);let occupied=false;
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const p of bins.get((bx+a)+','+(by+b))||[])if(Math.hypot(x-p.x,y-p.y)<7.5)occupied=true;
   if(occupied)continue;
