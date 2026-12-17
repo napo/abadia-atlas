@@ -175,6 +175,9 @@ function landscapeGeometry(){
     // Dry-stone retaining face only on the downhill side and never taller than a plausible wall.
     const drop=Math.min(A[2]-F.terrainHeight(A[0]+nx*s*1.8,A[1]+ny*s*1.8),B[2]-F.terrainHeight(B[0]+nx*s*1.8,B[1]+ny*s*1.8));
     if(drop>.7){const H=Math.min(drop+.2,2.6);quadL('Retaining structures','8a8374',B,A,[A[0],A[1],A[2]-H],[B[0],B[1],B[2]-H])}
+    // Dry-stone parapet blocks on the exposed downhill edge near the abbey: the steep
+    // mule track reading (Sacra di San Michele as historical inspiration, level 3).
+    if(i<44&&drop>1.4&&i%3===0)rock('Retaining structures',A[0]+nx*s*.4,A[1]+ny*s*.4,A[2]-.2,.34,.42,'7d7462',i*2+s)
    }
   }
  }
