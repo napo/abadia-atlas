@@ -104,7 +104,13 @@ function facadeModel(refit,joined=false){
   const [a,b,c,d0]=along?[A,B,C,D]:[B,C,D,A];
   quad(tile,a,b,n,m);quad(tile,c,d0,m,n);
   tri(hip?tile:mat,a,m,d0);tri(hip?tile:mat,b,c,n);
-  box(m[0]-.19,m[1]-.19,m[2]-.14,n[0]+.19,n[1]+.19,n[2]+.16,'bc6a42')
+  box(m[0]-.19,m[1]-.19,m[2]-.14,n[0]+.19,n[1]+.19,n[2]+.16,'bc6a42');
+  // Stone chimneys on the larger ranges (hypothetical, like the roofs): a lived-in skyline.
+  if(w*d>420&&((x*7+y*13)&3)!==0){
+   const t=.28+.44*(((x*31+y*17)%10)/10),cxp=m[0]+(n[0]-m[0])*t,cyp=m[1]+(n[1]-m[1])*t;
+   box(cxp-.55,cyp-.55,H+rise-1.2,cxp+.55,cyp+.55,H+rise+2.1,'a98f6d');
+   box(cxp-.72,cyp-.72,H+rise+2.1,cxp+.72,cyp+.72,H+rise+2.45,'8c7658')
+  }
  }
  function tower(name,x,y,w,h,spire=false){
   house(name,x,y,x+w,y+w,h,spire?3:4,true,true);

@@ -10,7 +10,9 @@ for(const [kind,colors] of Object.entries({
 }))for(const key of colors.split(' '))surfacesByColor.set(key,kind);
 const historicPalette={
  masonry:[164,137,107],limestone:[213,185,143],oak:[138,83,44],
- iron:[105,99,90],clay:[160,102,72],flagstone:[133,132,117]
+ iron:[105,99,90],clay:[160,102,72],flagstone:[133,132,117],
+ // Landscape kinds: weathered roof tile, living ground and foliage, all procedural.
+ roof:[132,82,62],ground:[100,102,76],foliage:[70,88,62]
 };
 function patina(kind,N){
  const tile=new Uint8Array(N*N*4),relief=new Uint8Array(tile.length);
@@ -23,7 +25,7 @@ function patina(kind,N){
   return mix(mix(hash(a,b),hash(c,b),x),mix(hash(a,d),hash(c,d),x),y)
  }
  const rgb=historicPalette[kind],clamp=x=>Math.max(0,Math.min(255,Math.round(x)));
- const grid=kind==='masonry'?[4,7]:kind==='clay'?[6,6]:kind==='flagstone'?[4,4]:null;
+ const grid=kind==='masonry'?[4,7]:kind==='clay'?[6,6]:kind==='flagstone'?[4,4]:kind==='roof'?[9,7]:null;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const u=x/N,v=y/N,i=4*(y*N+x);
   const fine=hash(x,y)-.5,fog=noise(u,v,8)-.5,grain=noise(u,v,64)-.5;
@@ -37,11 +39,19 @@ function patina(kind,N){
    tone=mix(.946+.04*fine+.09*fog,tone+.082*(cell-.5),rim);
    bump=mix(.56,bump+.028*cell,rim);ao=.956+.044*rim;rough+=.07*(1-rim)
   }else if(kind==='oak'){
-   const vein=noise(u,v,18,3),ring=Math.sin(6.2831853*(u*46+vein*2+noise(u,v,7,2)));
+   const vein=noise(u,v,18,3),ring=Math.sin(6.283185*(u*46+vein*2+noise(u,v,7,2)));
    tone+=.28*(vein-.5)+.095*ring+.15*(noise(u,v,160,6)-.5);
    bump+=.05*ring;rough=.62+.09*ring
   }else if(kind==='iron'){
    rough=.4+.25*grain+.18*fog;tone+=.3*grain+.24*fine
+  }else if(kind==='ground'){
+   // Leaf litter, moss and damp soil in broad blotches over a fine grain: no tile rhythm.
+   const litter=noise(u,v,5)-.5,moss=noise(u,v,11)-.5;
+   tone+=.26*litter+.18*moss+.07*grain;bump+=.05*grain+.04*litter;rough=.95
+  }else if(kind==='foliage'){
+   // Clustered leaf masses: bright crowns, deep shadow between them.
+   const clump=noise(u,v,14)-.5,leaf=noise(u,v,72)-.5;
+   tone+=.62*clump+.3*leaf+.18*fine;bump+=.16*clump;ao=.72+.28*Math.max(0,clump*2+.5);rough=.9
   }
   for(let c=0;c<3;c++)tile[i+c]=clamp(rgb[c]*tone);
   tile[i+3]=255;relief[i]=clamp(ao*255);relief[i+1]=clamp(rough*255);relief[i+2]=clamp(bump*255);relief[i+3]=255
@@ -49,7 +59,7 @@ function patina(kind,N){
  return {tile,relief,N}
 }
 function historicUV(kind,X,Y,Z){
- const s=kind==='masonry'?5:kind==='oak'?2:kind==='limestone'?2.4:4;
+ const s=kind==='masonry'?5:kind==='oak'?2:kind==='limestone'?2.4:kind==='roof'?3.2:kind==='ground'?7:kind==='foliage'?2.6:4;
  return Math.abs(Z)>=Math.max(Math.abs(X),Math.abs(Y))?p=>[p[0]/s,p[1]/s]:
  Math.abs(X)>Math.abs(Y)?p=>[p[1]/s,-p[2]/s]:p=>[p[0]/s,-p[2]/s]
 }

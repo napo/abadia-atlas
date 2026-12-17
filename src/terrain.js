@@ -114,8 +114,10 @@ function create({seed=1327,rects=[],entrance=[136,168,0],quality=1,density=.65,s
   const leaf=clamp(noise(x/21,y/21,33)*1.2-.22)*(1-rock),moss=(1-rock)*(1-path)*wet;
   const frost=snow?clamp((z+35)/85+.38*normal[1]+.28*wet)*clamp((normal[2]-.65)*4):0;
   const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*clamp(t));
-  let rgb=blend([91,94,69],[124,118,101],rock);rgb=blend(rgb,[72,66,53],mud*.55);rgb=blend(rgb,[113,86,57],leaf*.48);rgb=blend(rgb,[65,82,60],moss*.28);rgb=blend(rgb,[126,111,88],path);rgb=blend(rgb,[202,211,207],frost);
-  const q=(.94+.1*grain)*contact;rgb=rgb.map(v=>Math.round(v*q/4)*4);
+  // Scree streaks running downhill and autumn leaf drifts break the uniform slope colour.
+  const streak=clamp(noise(x/6,y/34,34)*1.3-.35)*rock,drift=clamp(noise(x/15+9,y/15,35)*1.35-.42)*(1-rock);
+  let rgb=blend([84,90,62],[122,114,96],rock);rgb=blend(rgb,[66,60,48],mud*.55);rgb=blend(rgb,[122,88,52],leaf*.52);rgb=blend(rgb,[58,78,56],moss*.3);rgb=blend(rgb,[104,98,84],streak*.5);rgb=blend(rgb,[134,94,54],drift*.4);rgb=blend(rgb,[126,111,88],path);rgb=blend(rgb,[202,211,207],frost);
+  const q=(.9+.16*grain)*contact;rgb=rgb.map(v=>Math.round(v*q/4)*4);
   return {color:rgb.map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join(''),rock,soil:1-rock,moisture:wet,mud,moss,leaves:leaf,snow:frost,path,normal}
  }
  const vegetation=[];

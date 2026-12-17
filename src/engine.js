@@ -61,9 +61,12 @@ function makeEngine(T,surface,gl,quality=0){
  const wearMaps=ageTextures(T),bake=bakedLight(T);
  const cache=new Map(),rig=quality?lightRig(T,scene,[0,1,3,5][quality]):null,atmo=atmosphereRig(T,scene);
  let lastTime=-1,center,radius,focus='';
+ // Filmic tone mapping in every profile: highlights roll off instead of clipping,
+ // which is most of the cinematic read. The medieval profile exposes a touch hotter.
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=quality?1.16:1.08;
+ sun.shadow.radius=4;
  if(quality){
   sky.position.set(0,0,1);
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
   sun.shadow.normalBias=.035
  }
  const meshes=[];let source=null;
@@ -149,11 +152,15 @@ function makeEngine(T,surface,gl,quality=0){
   clear();lastTime=-1;focus="";
   const buckets=new Map();
   for(const t of meshData){
-   const col=t[1];if(!buckets.has(col))buckets.set(col,[]);
+   // Landscape faces carry their material kind in the label, so stone, tile, ground
+   // and foliage get procedural surfaces even in the classic profile.
+   const lk=typeof landscapeKind==='function'?landscapeKind(t[0]):null;
+   const col=t[1]+'|'+(lk||'');if(!buckets.has(col))buckets.set(col,[]);
    buckets.get(col).push(t)
   }
-  for(const [key,faces] of buckets){
-   const pos=new Float32Array(faces.length*9),kind=quality&&surfacesByColor.get(key),tex=quality?kind:finishes[key],uv=tex?new Float32Array(faces.length*6):null;
+  for(const [bucket,faces] of buckets){
+   const key=bucket.split('|')[0],labelKind=bucket.split('|')[1]||null;
+   const pos=new Float32Array(faces.length*9),kind=(quality&&surfacesByColor.get(key))||labelKind,tex=kind||finishes[key],uv=tex?new Float32Array(faces.length*6):null;
    const historic=surfacesByColor.get(key),info=historic?new Float32Array(pos.length):null;
    let pi=0,ui=0;
    for(const [label,,p,q,r] of faces){
@@ -185,7 +192,7 @@ function makeEngine(T,surface,gl,quality=0){
    let map=null;
    if(kind){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));
-    if(!cache.has(kind))cache.set(kind,medievalMaps(T,kind,[0,256,512,1024][quality]));
+    if(!cache.has(kind))cache.set(kind,medievalMaps(T,kind,[256,256,512,1024][quality]));
     map=cache.get(kind).color
    }else if(tex){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -202,7 +209,9 @@ function makeEngine(T,surface,gl,quality=0){
     material.aoMap=layout.orm;material.aoMapIntensity=.92;
     material.metalness=kind==='iron'?.72:0;
     material.bumpMap=layout.bump;material.bumpScale=kind==='masonry'?.037:kind==='oak'?.024:.026;
-    if(kind==='oak'||kind==='limestone')material.color.setHex(parseInt(key,16)).lerp(new T.Color(0xffffff),.67)
+    if(kind==='oak'||kind==='limestone')material.color.setHex(parseInt(key,16)).lerp(new T.Color(0xffffff),.67);
+    // Landscape buckets keep their baked hour/fog tint, brightened to compensate the map.
+    if(labelKind){const c=new T.Color(parseInt(key,16));material.color.setRGB(Math.min(1.6,c.r*1.9+.25),Math.min(1.6,c.g*1.9+.25),Math.min(1.6,c.b*1.9+.25))}
    }
    if(historic){geo.setAttribute('ageInfo',new T.BufferAttribute(info,3));weatherShader(material,wearMaps,bake)}
    if(churchGlass.includes(key)){material.emissive.setHex(parseInt(key,16));material.emissiveIntensity=.58}
@@ -240,6 +249,18 @@ function makeEngine(T,surface,gl,quality=0){
    const colors=[0xa6b7bb,0xb19a88,0x263346,0xa9a7b5];
    scene.fog=$('#lsFog').checked?new T.FogExp2(colors[hourOutside],eye?.outdoor ? .004 : .0012):null;
    scene.background=new T.Color(colors[hourOutside]);
+   if(!quality){
+    // Warm key, cool fill, per landscape hour (morning, vespers, night, dawn).
+    const rig=[{sun:0xffe2b8,p:2.6,sky:0xbdd3e8,g:0x6d6a52,f:1.05,dir:[-.55,-.62,.56]},
+               {sun:0xffb066,p:2.4,sky:0xa8b4d8,g:0x5d5044,f:.72,dir:[.82,-.5,.3]},
+               {sun:0x9bbfff,p:.55,sky:0x5d76a8,g:0x2c3444,f:.42,dir:[.35,-.6,.72]},
+               {sun:0xffc496,p:2.1,sky:0xb4b8d4,g:0x655c4c,f:.85,dir:[-.85,-.42,.34]}][hourOutside];
+    sun.color.setHex(rig.sun);sun.intensity=rig.p;
+    sky.color.setHex(rig.sky);sky.groundColor.setHex(rig.g);sky.intensity=rig.f;
+    sun.target.position.set(cx,-cy,cz);
+    sun.position.copy(sun.target.position).add(new T.Vector3(...rig.dir).normalize().multiplyScalar(2*radius));
+    renderer.shadowMap.needsUpdate=true
+   }
   }else if(eye&&atmosphere.enabled&&atmosphere.haze>0){
    const air=atmoAir[eye.hour];
    scene.fog=new T.FogExp2((air[0]<<16)|(air[1]<<8)|air[2],.004+.02*atmosphere.haze);scene.background=new T.Color(scene.fog.color)

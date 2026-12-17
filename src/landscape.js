@@ -5,6 +5,21 @@ const landscapeIndex=25;
 $('#extent').innerHTML+='<option>Abbazia · paesaggio naturale</option>';
 const originalGlobalModel=globalModel,originalDraw=draw,originalReset=reset;
 function landscapeActive(){return view===4&&$('#extent').selectedIndex===landscapeIndex&&$('#lsEnabled').checked}
+// Procedural material kind per mesh label, shared by the Canvas and Three.js renderers so the
+// landscape reads with lived-in surfaces (tile, stone, ground, foliage) instead of flat colour.
+function landscapeKind(label){
+ if(!label||typeof label!=='string')return null;
+ if(/roof/i.test(label))return 'roof';
+ if(label==='Terrain'||label==='Access road'||label==='Drainage')return 'ground';
+ if(label==='Vegetation'||label==='Understory')return 'foliage';
+ if(label==='Rocks'||label==='Foundations'||label==='Retaining structures'||/perimeter|buttress/i.test(label))return 'masonry';
+ if(label==='Gatehouse'||label==='Chapel'||label==='Belfry'||/range|court|wing|Edificio|Arcades|Cloister/i.test(label))return 'limestone';
+ return null
+}
+function landscapeShade(color,f){
+ const rgb=[16,8,0].map(k=>Math.max(0,Math.min(255,Math.round(((parseInt(color,16)>>k)&255)*f))));
+ return rgb.map(v=>v.toString(16).padStart(2,'0')).join('')
+}
 function landscapeOptions(){return {seed:Number($('#lsSeed').value)||1327,quality:$('#lsQuality').selectedIndex,density:Number($('#lsDensity').value)/100,snow:$('#lsSnow').checked}}
 function landscapeGate(mesh){
  const result=[];
@@ -57,7 +72,7 @@ function landscapeField(){
 }
 function landscapeTint(color,x,y,z){
  const hour=landscape.hour,night=hour===2,evening=hour===1,dawn=hour===3;
- const rgb=[16,8,0].map(k=>(parseInt(color,16)>>k)&255),tint=night?[.34,.43,.61]:evening?[1.02,.80,.66]:dawn?[.82,.79,.87]:[.91,.96,1];
+ const rgb=[16,8,0].map(k=>(parseInt(color,16)>>k)&255),tint=night?[.34,.43,.61]:evening?[1.08,.78,.60]:dawn?[.88,.80,.86]:[1.04,.97,.88];
  const d=Math.hypot(x-112,y-96),edge=Math.pow(Math.min(1,Math.max(0,(Math.max(Math.abs(x-112),Math.abs(y-96))-270)/230)),1.5)*.97,fog=Math.max(edge,$('#lsFog').checked?Math.min(.6,Math.max(0,(d-125)/700)+Math.max(0,-z-15)/320):Math.min(.45,d/2200));
  const air=night?[29,40,57]:evening?[155,127,114]:dawn?[150,153,168]:[151,167,174];
  return rgb.map((v,i)=>Math.round(Math.max(0,Math.min(255,v*tint[i]*(1-fog)+air[i]*fog))/8)*8).map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('')
@@ -88,7 +103,7 @@ function landscapeGeometry(){
  function quadL(label,c,a,b,d,e){tri(label,c,a,b,d);tri(label,c,a,d,e)}
  function rock(label,x,y,z,r,h,c,seed){
   const n=6,ring=[];for(let i=0;i<n;i++){const a=i*Math.PI*2/n,s=.8+.4*F.hash(seed,i,82);ring.push([x+Math.cos(a)*r*s,y+Math.sin(a)*r*s,z+.2*h*F.hash(seed,i,83)])}
-  const top=[x+r*.23,y-r*.16,z+h];for(let i=0;i<n;i++)tri(label,c,ring[i],ring[(i+1)%n],top)
+  const top=[x+r*.23,y-r*.16,z+h];for(let i=0;i<n;i++)tri(label,landscapeShade(c,.72+.5*F.hash(seed,i,84)),ring[i],ring[(i+1)%n],top)
  }
  function branch(a,b,r,c){
   const d=b.map((v,i)=>v-a[i]),l=Math.hypot(...d),u=Math.abs(d[2]/l)>.9?[1,0,0]:[-d[1]/Math.hypot(d[0],d[1]),d[0]/Math.hypot(d[0],d[1]),0],v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]].map(x=>x/l);
@@ -149,6 +164,10 @@ function landscapeGeometry(){
    const a=F.road[i-1],b=F.road[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;
    const side=(p,s,w,z)=>[p[0]+nx*s*w,p[1]+ny*s*w,z];
    quadL('Access road','887c68',side(a,1,a[3],a[2]+.045),side(a,-1,a[3],a[2]+.045),side(b,-1,b[3],b[2]+.045),side(b,1,b[3],b[2]+.045));
+   // Worn wheel ruts and a grassy crown: the track reads as used, not painted.
+   const off=(p,o,z)=>[p[0]+nx*o,p[1]+ny*o,z];
+   for(const s of [-1,1])quadL('Access road','6d604c',off(a,s*1.12+.18,a[2]+.06),off(a,s*1.12-.18,a[2]+.06),off(b,s*1.12-.18,b[2]+.06),off(b,s*1.12+.18,b[2]+.06));
+   quadL('Access road','77734f',off(a,.32,a[2]+.055),off(a,-.32,a[2]+.055),off(b,-.32,b[2]+.055),off(b,.32,b[2]+.055));
    for(const s of [-1,1]){
     const A=side(a,s,a[3],a[2]),B=side(b,s,b[3],b[2]);
     const U=side(a,s,a[3]+.25,a[2]-.1),V=side(b,s,b[3]+.25,b[2]-.1);
@@ -169,11 +188,14 @@ function landscapeGeometry(){
    if(species==='spoglio'||(!conifer&&F.hash(seed,j,89)<.37)){
     if(near)branch(B,[B[0]+Math.cos(theta+.4)*1.8,B[1]+Math.sin(theta+.4)*1.8,B[2]+1.7],.07,'6b6154');
    }else{
-    const c=conifer?'3c5049':species==='faggio'?'77654a':'7c704c';
-    rock('Vegetation',B[0],B[1],B[2]-.6,reach*(conifer?.64:.80),conifer?1.5:2.6,c,seed+j)
+    const c=conifer?(F.hash(seed,j,86)<.5?'35493f':'41584a'):species==='faggio'?(F.hash(seed,j,86)<.5?'77654a':'8a6a44'):(F.hash(seed,j,86)<.5?'7c704c':'6d6a42');
+    rock('Vegetation',B[0],B[1],B[2]-.6,reach*(conifer?.64:.80),conifer?1.5:2.6,c,seed+j);
+    // A second, offset crown mass breaks the single-blob silhouette on nearby trees.
+    if(near)rock('Vegetation',B[0]+Math.cos(theta+1.7)*reach*.42,B[1]+Math.sin(theta+1.7)*reach*.42,B[2]-.2,reach*.5,conifer?1.1:1.9,landscapeShade(c,1.12),seed+40+j)
    }
   }
-  if(near&&F.hash(seed,0,90)<.22)rock('Understory',x+2,y-2,z,1.2,.7,'5b6350',seed)
+  if(near&&F.hash(seed,0,90)<.45)rock('Understory',x+2,y-2,z,1.2,.7,'5b6350',seed);
+  if(near&&F.hash(seed,1,90)<.3)rock('Understory',x-2.4,y+1.6,z,.9,.55,'66543e',seed+9)
  }
  if($('#lsRocks').checked)for(let i=0;i<[65,130,240][q];i++){
   const x=-230+F.hash(i,1,93)*700,y=-200+F.hash(i,2,93)*760;
@@ -297,7 +319,7 @@ function landscapeChange(){
 }
 function landscapeView(i=0){
  if(!landscapeActive()){landscapeOpen();if(!i)return}
- const poses=[[112,110,-12,470,-.42,.62],[115,150,-8,450,2.9,.20],[132,242,-6,190,.12,.55],[136,167,7,75,0,.37],[112,160,-20,800,0,1.49],[-26,260,-12,230,-.55,.28],[80,100,-18,590,1.1,.48],[112,220,-15,1050,2.7,.26]];
+ const poses=[[112,110,-6,385,-.42,.55],[118,138,-2,430,2.9,.24],[132,242,-6,190,.12,.55],[136,178,5,118,.22,.32],[112,160,-20,800,0,1.49],[-26,260,-12,230,-.55,.28],[80,100,-18,590,1.1,.48],[112,220,-15,1050,2.7,.26]];
  [cx,cy,cz,span,a,b]=poses[i];px=py=0;zoom=1;
  if(i===7&&$('#lsHour').selectedIndex!==1){$('#lsHour').selectedIndex=1;landscapeModel(false)}
  $('#lsCamera').selectedIndex=i;render()
@@ -318,7 +340,37 @@ function landscapeBackdrop(g,W,H,under){
  const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),css=c=>'rgb('+c.map(v=>Math.round(v)).join(',')+')';
  // Where the far horizon sits: low pitch shows it high up the frame, a steep top-down view hides it.
  const yh=H*Math.max(-.3,Math.min(.5,.5-.6*(b-.2))),fov=1.75,K=W/fov;
- const paintSky=()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(.55,sky[1]);gr.addColorStop(1,css(mix(pal.air,pal.near,.78)));g.fillStyle=gr;g.fillRect(0,0,W,H)};
+ const paintSky=()=>{
+  const gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,sky[0]);gr.addColorStop(.38,sky[1]);gr.addColorStop(.72,css(mix(pal.air,pal.far,.45)));gr.addColorStop(1,css(mix(pal.air,pal.near,.78)));
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // Low sun (or moon) with a wide halo, placed by hour and scrolled with the azimuth:
+  // the warm key light the whole scene is graded around.
+  const sunA=[-.7,2.2,.4,-2.4][h],rel=((sunA-a+Math.PI*3)%(Math.PI*2))-Math.PI;
+  if(Math.abs(rel)<1.15&&h!==2){
+   const sx=W/2+rel*K,sy=yh-H*(h===0?.34:h===1?.13:.2),warm=h===1?'255,176,102':h===3?'255,196,150':'255,226,178';
+   const halo=g.createRadialGradient(sx,sy,0,sx,sy,H*.55);
+   halo.addColorStop(0,`rgba(${warm},.85)`);halo.addColorStop(.12,`rgba(${warm},.38)`);halo.addColorStop(1,`rgba(${warm},0)`);
+   g.fillStyle=halo;g.fillRect(0,0,W,H);
+   g.beginPath();g.arc(sx,sy,Math.max(7,H*.018),0,7);g.fillStyle=`rgba(${warm},.95)`;g.fill()
+  }
+  // Slow cloud bands, deterministic in azimuth so they scroll with the view.
+  g.save();
+  for(let band=0;band<3;band++){
+   const cy=yh-H*(.42-band*.13);
+   for(let i=0;i<26;i++){
+    const th=-Math.PI/2+((i*97+band*41)%260)/100-a,c=Math.cos(th),s=Math.sin(th);
+    const n=noise(1.8*c+band*7,1.8*s+3,71+band);
+    if(n<.52)continue;
+    const x=W/2+(((i*97+band*41)%260)/100-1.3)*K,y=cy+(n-.65)*H*.05,r=H*(.05+.09*n);
+    const cg=g.createRadialGradient(x,y,0,x,y,r);
+    const tone=h===2?'160,180,205':h===1?'232,190,160':'238,242,240';
+    cg.addColorStop(0,`rgba(${tone},${.16+.2*n})`);cg.addColorStop(1,`rgba(${tone},0)`);
+    g.fillStyle=cg;g.beginPath();g.ellipse(x,y,r*2.6,r*.42,0,0,7);g.fill()
+   }
+  }
+  g.restore()
+ };
  g.save();
  if(!under)paintSky();
  g.globalCompositeOperation=under?'destination-over':'source-over';
@@ -349,7 +401,11 @@ function landscapeBackdrop(g,W,H,under){
     for(let m=k-1;m>=i;m--){const r=(base-ys[m])/amp,drop=Math.min(amp*.3,(r-thr)*amp*1.1+2)*(.7+.5*noise(m*.17+j*5,j,80));g.lineTo(m*3,ys[m]+drop)}
     g.closePath();g.fill();i=k
    }
-   g.globalAlpha=1
+   g.globalAlpha=1;
+   // A mist stratum pooled at the foot of each ridge: layered depth instead of cut paper.
+   const mg=g.createLinearGradient(0,base-amp*.34,0,base+H*.1);
+   mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(.62,css(mix(pal.air,pal.far,.3)).replace('rgb','rgba').replace(')',`,${.28+.3*f})`));mg.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=mg;g.fillRect(0,base-amp*.34,W,amp*.34+H*.1)
   }
  }
  if(under)paintSky();

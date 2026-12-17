@@ -105,6 +105,7 @@ def rebuild():
     for name, anchor in (('src/landscape.html', 'src/unified.html'),
                          ('src/welcome.html', 'src/landscape.html'),
                          ('src/atmosphere.js', 'src/lighting.js'),
+                         ('src/medieval.js', 'src/atmosphere.js'),
                          ('src/i18n-en.js', 'src/engine.js'),
                          ('src/i18n.js', 'src/i18n-en.js'),
                          ('src/welcome.js', 'src/i18n.js'),
@@ -126,7 +127,7 @@ def rebuild():
                 raise SystemExit('Missing insertion anchor: ' + anchor)
             html = html.replace(text, text + '\n' + new, 1)
     for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css',
-                 'src/atmosphere.js', 'src/i18n.js', 'src/i18n-en.js', 'src/terrain.js', 'src/landscape.js', 'src/visitor.js', 'src/visitor-sprites.js', 'src/landscape.html', 'src/welcome.js', 'src/welcome.html', 'src/journey.js', 'src/registry.js', 'src/unified.html'):
+                 'src/atmosphere.js', 'src/medieval.js', 'src/i18n.js', 'src/i18n-en.js', 'src/terrain.js', 'src/landscape.js', 'src/visitor.js', 'src/visitor-sprites.js', 'src/landscape.html', 'src/welcome.js', 'src/welcome.html', 'src/journey.js', 'src/registry.js', 'src/unified.html'):
         if Path(name).read_text() not in html:
             raise SystemExit('Embedded copy of %s is stale; refusing to write' % name)
     from tools.source_bundle import archive

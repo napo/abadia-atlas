@@ -258,6 +258,10 @@ if(threeActive&&view===4&&W&&H){
  catch(e){engineError('Rendering interrotto.')}
 }
 const med=view===4&&medievalPreview,light=med?previewLights(proj):null,hour=med?$('#daylight').selectedIndex:0;
+const cine=view===4&&typeof landscapeActive==='function'&&landscapeActive()&&!med;
+const cineHour=cine?landscape.hour:0;
+const cineSun=[[-.55,.62,.56],[.82,.5,.3],[.35,.6,.72],[-.85,.42,.34]][cineHour];
+const cineTint=[[1.05,.99,.9],[1.18,.85,.63],[.55,.68,1.05],[1.07,.93,.82]][cineHour];
 const time=timesOfDay[hour],tint=[[1.07,1,.92],[1.16,.88,.68],[.57,.72,1.05]][hour];
 let style=med?5:$("#style").selectedIndex;
 const localLight=view===4&&interiorLight.enabled&&useInteriorField()&&(style===4||med)&&!drag?lightGrid():null;
@@ -271,11 +275,20 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
  let [x,y,z]=proj(p),[u,v,w]=proj(q),[i,j,k]=proj(r),det=(u-x)*(j-y)-(i-x)*(v-y);
  if(Math.abs(det)<.001)continue;
  let [m,n,o]=q.map((d,h)=>d-p[h]),[e,f,g]=r.map((d,h)=>d-p[h]),X=n*g-o*f,Y=o*e-m*g,Z=m*f-n*e;if(r.length>5&&p.length>5&&q.length>5){X=p[3]+q[3]+r[3];Y=p[4]+q[4]+r[4];Z=p[5]+q[5]+r[5]}let L=.45+.55*Math.abs((X*-.45+Y*.35+Z*.82)/Math.hypot(X,Y,Z)),rgb=parseInt(col,16);
- const kind=med&&surfacesByColor.get(col);
+ const kind=med?surfacesByColor.get(col):cine?landscapeKind(l):null;
  const wearType=(agingOn||localLight)?ageSurface(surfacesByColor.get(col),X,Y,Z):0,wearFloor=wearType?ageLayer(l):0;
  if(med){
   const [dx,dy,dz]=time.dir;
   L=[.56,.42,.26][hour]+[.57,.55,.29][hour]*Math.abs(X*dx-Y*dy+Z*dz)/(Math.hypot(X,Y,Z)*Math.hypot(dx,dy,dz))
+ }
+ if(cine){
+  // Cinematic key light: warm directional sun with a soft wrap terminator, cool sky
+  // hemisphere from above and a faint ground bounce, instead of flat absolute shading.
+  const nl=Math.hypot(X,Y,Z)||1,nx=X/nl,ny=Y/nl,nz=Z/nl;
+  const ndl=(nx*cineSun[0]+ny*cineSun[1]+nz*cineSun[2]);
+  const wrap=Math.pow(Math.max(0,(ndl+.55)/1.55),1.6);
+  const hemi=.37+.26*Math.max(0,nz)+.09*Math.max(0,-nz);
+  L=hemi+[.58,.66,.24,.55][cineHour]*wrap;
  }
  const mat=kind?canvasFinish(kind):style===4&&finishes[col]?texture(col):null;
  let uv0,du,dv;
@@ -293,8 +306,13 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
  let idx=h*W+t,d=z+U*(w-z)+V*(k-z);if(dep[idx]>d)continue;dep[idx]=d;idx*=4;
  if(mat){
   const size=kind?256:128,a=(uv0[0]+U*du[0]+V*dv[0])*size,b=(uv0[1]+U*du[1]+V*dv[1])*size;
-  rgb=mat.pixels[(Math.floor(a)&(size-1))+size*(Math.floor(b)&(size-1))];
-  if(s<24||drag)rgb=mat.avg
+  const texel=cine&&s<5?mat.avg:mat.pixels[(Math.floor(a)&(size-1))+size*(Math.floor(b)&(size-1))];
+  if(cine){
+   // Blend the procedural surface into the baked colour so hour tint and distance
+   // fog survive, while stone, tile, ground and foliage gain lived-in detail.
+   const base=rgb,k=kind==='roof'?.78:kind==='ground'?.34:kind==='foliage'?.5:kind==='limestone'?.38:.55;
+   rgb=(((base>>16)*(1-k)+(texel>>16)*k)<<16)|((((base>>8)&255)*(1-k)+((texel>>8)&255)*k)<<8)|((base&255)*(1-k)+(texel&255)*k);
+  }else{rgb=texel;if(s<24||drag)rgb=mat.avg}
  }
  if(wearType)rgb=agedColor(rgb,wearType,wearFloor,p[0]+U*m+V*e,p[1]+U*n+V*f,p[2]+U*o+V*g-wearFloor*(6.6+spacingAge));
  if(localLight&&wearType){
@@ -311,8 +329,29 @@ for(let [l,col,p,q,r] of (med&&light.faces.length?sceneMesh.concat(light.faces):
   if(col==='ffef98'){pix[idx]=255;pix[idx+1]=231;pix[idx+2]=148}
   continue
  }
+ if(cine){
+  pix[idx]=(rgb>>16)*L*cineTint[0];pix[idx+1]=((rgb>>8)&255)*L*cineTint[1];pix[idx+2]=(rgb&255)*L*cineTint[2];pix[idx+3]=255;
+  continue
+ }
  pix[idx]=(rgb>>16)*L;pix[idx+1]=((rgb>>8)&255)*L;pix[idx+2]=(rgb&255)*L;pix[idx+3]=255
  }}
+if(cine&&!drag){
+ // Filmic grade: gentle S-curve, split tone (cool shadows, warm highlights), vignette.
+ const cxp=W/2,cyp=H/2,maxd2=cxp*cxp+cyp*cyp,lut=new Uint8Array(768);
+ for(let c=0;c<3;c++)for(let n=0;n<256;n++){
+  let v=n/255;v=v*v*(3-2*v)*.32+v*.68;v=Math.max(0,Math.min(1,(v-.5)*1.14+.5));
+  const warm=(v-.5)*.09;v+=c===0?warm:c===2?-warm*.85:0;
+  lut[c*256+n]=Math.max(0,Math.min(255,v*255))
+ }
+ for(let y=0;y<H;y++){
+  const dy=y-cyp;
+  for(let x=0;x<W;x++){
+   const i=(y*W+x)*4;if(!pix[i+3])continue;
+   const dx=x-cxp,vig=1-.34*Math.pow((dx*dx+dy*dy)/maxd2,1.1);
+   pix[i]=lut[pix[i]]*vig;pix[i+1]=lut[256+pix[i+1]]*vig;pix[i+2]=lut[512+pix[i+2]]*vig
+  }
+ }
+}
 if((style===4||med)&&!drag&&$('#ao').checked)occlude(pix,dep,W,H,s);
 ctx.putImageData(im,0,0);if(!locked)doorOverlay(proj);
 if(locked){
