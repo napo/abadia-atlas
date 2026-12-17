@@ -27,7 +27,7 @@ def check(name, ok, info=''):
         fails.append(name)
 
 try:
-    d.get((root / 'docs/index.html').as_uri() + ('?lang=' + sys.argv[1] if len(sys.argv) > 1 else ''))
+    d.get((root / 'docs/offline.html').as_uri() + ('?lang=' + sys.argv[1] if len(sys.argv) > 1 else ''))
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"):
             break

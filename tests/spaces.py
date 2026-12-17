@@ -5,7 +5,7 @@ def load(name):return json.loads(Path('docs/'+name+'.geojson').read_text())['fea
 areas,nodes,edges=map(load,['Spaces','Nodes','Links'])
 P={n['properties']['zone_id']:n['geometry']['coordinates'] for n in nodes}
 F={n['properties']['zone_id']:n['properties']['level_id'] for n in nodes}
-s=Path('docs/index.html').read_text()
+s=Path('docs/offline.html').read_text()
 _,maps=json.loads(s.split(',[rooms,maps]=')[1].split(',entrance=')[0])
 sp=json.JSONDecoder().raw_decode(s.split('const spatial=')[1])[0]
 grid={(f,x,y):v for f,m in enumerate(maps) for x,y,v in m if v<14}

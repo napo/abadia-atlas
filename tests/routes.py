@@ -2,7 +2,7 @@ import sys,json,csv
 from pathlib import Path
 sys.path.insert(0,'.')
 from tools.routes import network,bfs,START
-s=Path('docs/index.html').read_text()
+s=Path('docs/offline.html').read_text()
 _,maps=json.loads(s.split(',[rooms,maps]=')[1].split(',entrance=')[0])
 sp=json.JSONDecoder().raw_decode(s.split('const spatial=')[1])[0]
 points=sp['routing']['points']

@@ -7,7 +7,7 @@ const {chromium,firefox}=require('playwright'),assert=require('node:assert/stric
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,200))});
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
  await p.context().setOffline(true);
- await p.goto('file://'+path.resolve(process.env.PAGE||'docs/index.html'));
+ await p.goto('file://'+path.resolve(process.env.PAGE||'docs/offline.html'));
  await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);
  assert(await p.evaluate(()=>gpu===null&&!threeActive));
  await p.click('button[onclick="unityOpen()"]');await p.waitForFunction(()=>!req);

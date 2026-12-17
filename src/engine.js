@@ -43,7 +43,8 @@ function selectEngine(on,automatic){
 }
 async function loadThree(){
  if(threeLib)return threeLib;
- const text=$('#threeCode').textContent.replaceAll('<\\/script','</script');
+ const block=$('#threeCode'),text=block.textContent.replaceAll('<\\/script','</script');
+ if(!text.trim()&&block.dataset.src)return threeLib=await import(new URL(block.dataset.src,location.href).href);
  const url=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
  try{return threeLib=await import(url)}finally{URL.revokeObjectURL(url)}
 }

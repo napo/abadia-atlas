@@ -10,7 +10,7 @@ class Check(HTMLParser):
             assert attrs['id'] not in self.ids,attrs['id']
             self.ids.add(attrs['id'])
         if 'data-mode' in attrs:self.tabs.add(int(attrs['data-mode']))
-page=Path('docs/index.html').read_text()
+page=Path('docs/offline.html').read_text()
 check=Check();check.feed(page)
 assert check.tabs==set(range(6))
 assert {'extent','doorPanel','showDoors','doorSet','evidence','floorReport','routePanel'}<=check.ids

@@ -32,7 +32,7 @@ def lit(shot):
     return d.execute_script("const c=document.querySelector('#eye');const g=c.getContext('2d');const w=c.width,h=c.height;const a=g.getImageData(0,0,w,h).data;let s=0;for(let i=0;i<a.length;i+=64)s=(s*31+a[i]+a[i+1]*3+a[i+2]*7)>>>0;return s")
 
 try:
-    d.get((root / 'docs/index.html').as_uri() + '?engine=' + engine)
+    d.get((root / 'docs/offline.html').as_uri() + '?engine=' + engine)
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"):
             break

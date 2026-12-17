@@ -2,7 +2,7 @@
 import json,csv
 from collections import Counter
 from pathlib import Path
-s=json.JSONDecoder().raw_decode(Path('docs/index.html').read_text().split('const spatial=')[1])[0]
+s=json.JSONDecoder().raw_decode(Path('docs/offline.html').read_text().split('const spatial=')[1])[0]
 G={(f,x,y):(11*f+h)*.6 for f,L in enumerate(s['floors']) for x,y,h in L}
 P={(f,x-i,y-j) for f,x,y,*_ in s['routing']['points'] for i in [0,1] for j in [0,1]}
 exclude={(f,x+i,y+j) for f,a,x,y,w,d,*_ in s['ceilings'] for i in range(d if a else w) for j in range(w if a else d)}

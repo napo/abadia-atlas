@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await p.context().setOffline(true);
-  await p.goto('file://'+path.resolve('docs/index.html'));
+  await p.goto('file://'+path.resolve('docs/offline.html'));
   await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);
   await p.evaluate(()=>{setMasonry(true);openBay('groin');lookUnder()});
   await p.click('#realBtn');await p.click('#engTest');

@@ -74,7 +74,7 @@ def colours(png):
     return red, blue
 
 try:
-    d.get((root / 'docs/index.html').as_uri() + '?engine=' + engine)
+    d.get((root / 'docs/offline.html').as_uri() + '?engine=' + engine)
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"):
             break

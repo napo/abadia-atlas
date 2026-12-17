@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const errors=[],results={browser:'chromium'};
  try{
   const p=await browser.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errors.push(e.message));
-  await p.goto('file://'+path.resolve('docs/index.html'));await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);
+  await p.goto('file://'+path.resolve('docs/offline.html'));await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);
   const E=(fn,arg)=>p.evaluate(fn,arg);
   await E(()=>{tourOpen();tourJump('church')});
   const set=(o,hour=0)=>E(([o,hour])=>{

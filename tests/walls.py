@@ -1,6 +1,6 @@
 import json,csv,collections
 from pathlib import Path
-s=Path('docs/index.html').read_text()
+s=Path('docs/offline.html').read_text()
 model=json.JSONDecoder().raw_decode(s.split('const spatial=')[1])[0]
 holes=model['holes']
 assert len(holes)==len(list(csv.DictReader(open('docs/Openings.csv'))))

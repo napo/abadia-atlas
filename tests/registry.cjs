@@ -23,7 +23,7 @@ for(const stage of registryStages)for(const g of controlGroups){
  if(g.lab)assert(registryFits(g,stage,true,true),g.id+' missing with all tools');
 }
 // Every registered group exists in the built page.
-const page=fs.readFileSync('docs/index.html','utf8'),missing=[];
+const page=fs.readFileSync('docs/offline.html','utf8'),missing=[];
 for(const g of controlGroups){
  const m=g.sel.match(/^#([\w-]+)$/)||g.sel.match(/^\[data-group=(\w+)\]$/);
  const needle=g.sel[0]==='#'?'id="'+m[1]+'"':'data-group="'+m[1]+'"';

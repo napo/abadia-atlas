@@ -127,7 +127,12 @@ function visitorEye(body){
 // draw those (texture + alpha cut-out), so there is no separate sprite renderer.
 const visitorSprites={},visitorPainted={}; // visitorPainted: the textured 3D models of assets/characters/<kind>-3d.glb (look 3)
 function visitorSpriteLoad(){
- if(typeof Image==='undefined'||typeof document==='undefined'||typeof visitorSpriteData==='undefined')return;
+ if(typeof Image==='undefined'||typeof document==='undefined')return;
+ if(typeof visitorSpriteData==='undefined'){
+  if(typeof atlasLoadChunk==='function'&&!visitorSpriteLoad.pending){
+   visitorSpriteLoad.pending=true;
+   atlasLoadChunk('sprites').then(()=>{visitorSpriteLoad.pending=false;visitorSpriteLoad()})}
+  return}
  for(const kind of Object.keys(visitorSpriteData)){
   if(visitorSprites[kind])continue;
   const set=visitorSprites[kind]={textures:[],sprite:true,ready:false};let done=0;

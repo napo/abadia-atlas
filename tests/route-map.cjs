@@ -5,7 +5,7 @@ const {firefox}=require('playwright'),assert=require('node:assert/strict'),path=
  const p=await browser.newPage({viewport:{width:1460,height:940}}),errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,200))});
  await p.context().setOffline(true);
- await p.goto('file://'+path.resolve('docs/index.html'));
+ await p.goto('file://'+path.resolve('docs/offline.html'));
  await p.waitForFunction(()=>typeof view!=='undefined'&&view===4&&!req);
  const shot=async n=>{await p.waitForFunction(()=>!req);await p.screenshot({path:'screenshots/'+n+'.png'})};
  await p.click('#routePanel summary');

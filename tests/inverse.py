@@ -1,6 +1,6 @@
 import csv,json,statistics
 from pathlib import Path
-text=Path('docs/index.html').read_text()
+text=Path('docs/offline.html').read_text()
 model=json.JSONDecoder().raw_decode(text.split('const spatial=')[1])[0]
 rows=list(csv.DictReader(open('docs/Inverse.csv')))
 old={(n,o) for f,n,o,*_ in model['objects']}

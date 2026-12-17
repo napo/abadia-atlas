@@ -14,7 +14,7 @@ The [Python decoder](CPC.md) reads block instructions directly from an authorise
 
 ## Open the atlas
 
-Download [docs/index.html](docs/index.html) and open it directly in a modern browser. The app works offline. The interface is available in Italian and English (switch at the top right; `?lang=en` also works). A short welcome guide appears on the first visit, and **Il progetto** explains the method and the rights. The graphics engine is chosen automatically at start-up (Three.js on real GPUs, otherwise the lightweight Canvas renderer). External reference links need a connection.
+Visit [napo.github.io/abadia-atlas](https://napo.github.io/abadia-atlas): the web variant loads a light page plus cacheable assets, and heavy sections (Three.js, the entrance study, the library comparison, the illustrated visitor sprites, the English dictionary) only when you open them. For offline use download [docs/offline.html](docs/offline.html), the same app as one self-contained file, and open it directly in a modern browser. The interface is available in Italian and English (switch at the top right; `?lang=en` also works). A short welcome guide appears on the first visit, and **Il progetto** explains the method and the rights. The graphics engine is chosen automatically at start-up (Three.js on real GPUs, otherwise the lightweight Canvas renderer). External reference links need a connection.
 
 To serve the viewer from the repository root, run
 

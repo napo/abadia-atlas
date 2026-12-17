@@ -193,7 +193,9 @@ from tools.source_bundle import archive
 icon=P('src/favicon.svg').read_bytes()
 P('docs/favicon.svg').write_bytes(icon)
 html=html.replace('@@FAVICON@@',base64.b64encode(icon).decode()).replace('@@SOURCES@@',base64.b64encode(archive()).decode())
-P('docs/index.html').write_text(html)
+P('docs/offline.html').write_text(html)
+from tools.web_build import build_web
+build_web()
 # the painted 3D visitor models are fetched by the page on a web server (see assets/characters/README.md)
 P('docs/assets/characters').mkdir(parents=True,exist_ok=True)
 for g in P('assets/characters').glob('*-3d.glb'):P('docs/assets/characters',g.name).write_bytes(g.read_bytes())

@@ -1,5 +1,8 @@
 """Refresh exact embedded source modules without reinterpreting protected inputs.
 
+The single-file page is docs/offline.html; docs/index.html is the derived
+lightweight web variant (tools/web_build.py), regenerated on every build.
+
 This mode preserves the distributed spatial datasets. It is not a disk rebuild.
 The embedded matching source offer provides the previous module text; replacements
 must match exactly, otherwise the operation stops before writing anything.
@@ -13,7 +16,12 @@ import difflib
 
 
 def rebuild():
-    p = Path('docs/index.html')
+    p = Path('docs/offline.html')
+    if not p.exists():  # migration: the single file used to be docs/index.html
+        legacy = Path('docs/index.html').read_text()
+        if 'data:application/zip;base64,' not in legacy:
+            raise SystemExit('Missing docs/offline.html single-file page')
+        p.write_text(legacy)
     html = p.read_text()
     pattern = r'(download="AbadiaAtlas-source.zip" href="data:application/zip;base64,)([^"]+)'
     match = re.search(pattern, html)
@@ -128,4 +136,6 @@ def rebuild():
     out = Path('docs/assets/characters'); out.mkdir(parents=True, exist_ok=True)
     for g in Path('assets/characters').glob('*-3d.glb'):
         (out / g.name).write_bytes(g.read_bytes())
-    print('Refreshed docs/index.html using distributed spatial data (no CPC extraction).')
+    from tools.web_build import build_web
+    build_web()
+    print('Refreshed docs/offline.html and the web variant using distributed spatial data (no CPC extraction).')

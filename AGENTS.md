@@ -22,7 +22,9 @@ the models, spatial graph and renderers.
 | `src/landscape.js` | Landscape adapter: mesh, UI wiring, outdoor walking, GeoJSON/GLB export |
 | `tools/*.py`, `build.py` | Python generation pipeline (decodes the authorised CPC disk, fits geometry) |
 | `tools/cached_build.py` | `python3 build.py --cached`: refreshes embedded JS modules without the disk |
-| `docs/index.html` | **Generated** single-file app (also the GitHub Pages entry). Do not hand-edit |
+| `tools/web_build.py` | Derives the web variant (`docs/index.html` + hashed assets) from `docs/offline.html`; run by both builds |
+| `docs/offline.html` | **Generated** single-file app, works offline from `file://`. Do not hand-edit |
+| `docs/index.html` + `docs/assets/atlas*` | **Generated** lightweight web variant (GitHub Pages entry), derived from the single file by `tools/web_build.py`: hashed cacheable CSS/JS/data assets, lazy chunks (Three.js, entrance, map/rooms pages, library, sprites, English dictionary). Do not hand-edit |
 | `docs/*.csv, *.geojson, Atlas.gpkg` | Generated spatial datasets |
 | `models/`, `screenshots/`, `previews/` | Generated release assets |
 | `work/`, `input/` | Local scratch / protected input. **Never publish** (git-ignored) |
@@ -38,7 +40,7 @@ walk points); entrance = `walkPoints[routing.start]`. Room IDs and the routing g
 ## Build and test
 ```sh
 python3 build.py              # full rebuild, needs input/abadia.dsk (see INSTRUCTION.md)
-python3 build.py --cached     # refresh embedded modules in docs/index.html, no disk required
+python3 build.py --cached     # refresh docs/offline.html + web variant, no disk required
 python3 -m http.server 8000 --directory docs
 node tests/landscape.cjs                                   # terrain invariants (no browser)
 NODE_PATH=~/node_modules node tests/landscape-browser.cjs  # Chromium; FF=1 for Playwright Firefox
@@ -46,7 +48,7 @@ python3 tests/landscape-firefox.py                         # system Firefox via 
 for t in tests/*.cjs; do node $t; done                     # regression suite (skip *-browser)
 ```
 After editing anything in `src/`, run `python3 build.py --cached` (or the full build) before any
-browser test: browsers load `docs/index.html`, not `src/`.
+browser test: browsers load `docs/offline.html` (or serve `docs/` for the web variant), not `src/`.
 `cached_build.py` applies changed line blocks of `src/viewer.html` by exact unique match; if it
 refuses, use the full build.
 Playwright's bundled Firefox may not match the installed version; the Selenium script drives the

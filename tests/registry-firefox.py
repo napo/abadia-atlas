@@ -37,7 +37,7 @@ ORPHANS = "return [...document.querySelectorAll('aside button,aside input,aside 
 
 report = {}
 try:
-    driver.get((root / 'docs/index.html').as_uri())
+    driver.get((root / 'docs/offline.html').as_uri())
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"): break
         time.sleep(.2)

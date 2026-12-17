@@ -6,7 +6,7 @@ const {chromium,firefox}=require('playwright'),assert=require('node:assert/stric
  const errors=[],results={browser:name,profiles:[]};
  try{
  const p=await browser.newPage({viewport:{width:1280,height:850}});p.on('pageerror',e=>errors.push(e.message));
- await p.context().setOffline(true);const start=performance.now();await p.goto('file://'+path.resolve('docs/index.html'));await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);results.initialLoadMs=performance.now()-start;
+ await p.context().setOffline(true);const start=performance.now();await p.goto('file://'+path.resolve('docs/offline.html'));await p.waitForFunction(()=>typeof view!=='undefined'&&view===4);results.initialLoadMs=performance.now()-start;
  const evalApp=(fn,arg)=>p.evaluate(fn,arg),settle=()=>p.waitForFunction(()=>!req);
  const graph=await evalApp(()=>JSON.stringify(routing));
  await evalApp(()=>landscapeOpen());await settle();

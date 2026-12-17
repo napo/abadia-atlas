@@ -50,7 +50,7 @@ def paint(on=True, shafts=False, dust=False, flames=False, animate=False, haze=0
 
 results = {'browser': driver.capabilities['browserName'] + ' ' + driver.capabilities['browserVersion']}
 try:
-    driver.get((root / 'docs/index.html').as_uri())
+    driver.get((root / 'docs/offline.html').as_uri())
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"):
             break

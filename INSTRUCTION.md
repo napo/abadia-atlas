@@ -54,7 +54,8 @@ A successful reference build reports 30 families and 46 `OK` results.
 
 | Generated file | Contents |
 | --- | --- |
-| `docs/index.html` | Standalone 3D viewer with embedded data |
+| `docs/index.html` | Lightweight web viewer (GitHub Pages): shell plus hashed assets in `docs/assets/`, heavy sections load on demand |
+| `docs/offline.html` | Standalone single-file 3D viewer with embedded data, works from `file://` |
 | `docs/review.html` | One example of each of the 82 graphic types |
 | `docs/Schermate.csv` | Floor, camera, coordinates and viewer inclusion flag |
 | `docs/Blocchi.csv` | Drawing instructions and interpretations for each instance |
@@ -185,7 +186,7 @@ sha256sum docs/*.csv docs/*.html > experiment-checksums.txt
 
 The standard build invokes tools/spatial.py after component calibration. No additional downloads are needed. Check the four tables described in [SPATIAL.md](SPATIAL.md). Run `node tests/spatial.cjs` from the repository root with the same dependencies as the other viewer tests. It exercises ten views and writes temporary PNGs under /tmp.
 
-Open docs/index.html locally. Select the assembled view and disable diagnostic overlays before exporting an OBJ for measurement. Exploded views include the displayed vertical offsets. Global exports use a view-dependent horizontal origin. Use the CSV coordinates for comparisons across crops.
+Open docs/offline.html locally (or serve docs/ for the web variant). Select the assembled view and disable diagnostic overlays before exporting an OBJ for measurement. Exploded views include the displayed vertical offsets. Global exports use a view-dependent horizontal origin. Use the CSV coordinates for comparisons across crops.
 
 ## Routing checks
 
@@ -228,7 +229,7 @@ node scripts/door-preview.cjs
 python3 tests/surface.py
 ```
 
-The first two commands write the P2 comparison in work/Doors.png. The tests exercise the renderer, simulated UI controls and messages sent to the two maps. For a live browser check, open docs/index.html. Select Porte, then Inquadra on P2. Toggle the leaf and check the room 61 view. Select Mappa and Ambienti, and check the blue line on the ground floor. Choose two points in Trova un percorso and change P2 in Porte to compare the results. The five checkboxes share state until the page reloads.
+The first two commands write the P2 comparison in work/Doors.png. The tests exercise the renderer, simulated UI controls and messages sent to the two maps. For a live browser check, open docs/offline.html, or serve docs/ and open the web variant. Select Porte, then Inquadra on P2. Toggle the leaf and check the room 61 view. Select Mappa and Ambienti, and check the blue line on the ground floor. Choose two points in Trova un percorso and change P2 in Porte to compare the results. The five checkboxes share state until the page reloads.
 
 ## Interface regression check
 
@@ -243,7 +244,7 @@ Run from the root after building. The interface and route map run offline. Insta
     mkdir -p screenshots
     node tests/route-map.cjs
 
-The build embeds the SVG icon, notices and a ZIP of the matching software sources in the standalone viewer. Rebuild whenever the sources change. Check [rights and provenance](RIGHTS.md) before publishing outputs.
+The build embeds the SVG icon, notices and a ZIP of the matching software sources in the standalone viewer. Rebuild whenever the sources change. Both `python3 build.py` (full, needs the authorised disk) and `python3 build.py --cached` (no disk) regenerate `docs/offline.html` and then derive the web variant (`docs/index.html` plus content-hashed assets in `docs/assets/`) with `tools/web_build.py`; no manual step is needed and re-running is idempotent. Check [rights and provenance](RIGHTS.md) before publishing outputs.
 
 ## Wall continuity
 
@@ -277,7 +278,7 @@ In detailed mode, 15 ground-floor wall cells overlap one or both recorded leaf p
 
 ## Medieval renderer
 
-Serve docs or open docs/index.html locally. Choose Realistico medievale, then Valuta prestazioni. The test starts with 256 px textures, a 512 px sun shadow map, one local source and a 650,000 pixel limit. If eight samples average under 32 ms it tests 512 px textures, a 1024 px shadow map, three lights and 1.4 million pixels. Under 13 ms and with maximum texture size at least 4096, it tries 1024 px materials, a 2048 px shadow map, five lights and 2.4 million pixels. If a higher tier exceeds 48 ms the test steps back. This measures rendering after initialisation, not sustained frame rate. Run the test again after changing to a more demanding scene.
+Serve docs or open docs/offline.html locally. Choose Realistico medievale, then Valuta prestazioni. The test starts with 256 px textures, a 512 px sun shadow map, one local source and a 650,000 pixel limit. If eight samples average under 32 ms it tests 512 px textures, a 1024 px shadow map, three lights and 1.4 million pixels. Under 13 ms and with maximum texture size at least 4096, it tries 1024 px materials, a 2048 px shadow map, five lights and 2.4 million pixels. If a higher tier exceeds 48 ms the test steps back. This measures rendering after initialisation, not sustained frame rate. Run the test again after changing to a more demanding scene.
 
 Activate the result explicitly. Three.js uses repeating albedo, bump, material occlusion and roughness maps from src/medieval.js. The direct sun casts shadows through geometry. Small local sources are unshadowed and can leak through partitions. Their positions are illustrative. No global illumination, time simulation or new collision geometry is implied. These renderer settings do not modify GLB exports.
 
@@ -421,7 +422,7 @@ Run `node tests/aging.cjs` after rebuilding for comparisons of seven locations o
 
 ## Landscape
 
-Sources are src/terrain.js (pure field, no DOM) and src/landscape.js (mesh, interface, outdoor walking, export). Both are embedded by build.py. Without the CPC disk run `python3 build.py --cached` to refresh the embedded modules in docs/index.html after editing them. Run `node tests/landscape.cjs` for the field invariants, `NODE_PATH=$HOME/node_modules node tests/landscape-browser.cjs` for Chromium (set FF=1 for a matching Playwright Firefox) and `python3 tests/landscape-firefox.py` for the system Firefox through geckodriver and selenium (development-only dependencies). Screenshots and metrics are written to work/landscape. Parameters and limits are in LANDSCAPE.md. The routing graph is compared before and after every outdoor excursion.
+Sources are src/terrain.js (pure field, no DOM) and src/landscape.js (mesh, interface, outdoor walking, export). Both are embedded by build.py. Without the CPC disk run `python3 build.py --cached` to refresh docs/offline.html and regenerate the web variant after editing them. Run `node tests/landscape.cjs` for the field invariants, `NODE_PATH=$HOME/node_modules node tests/landscape-browser.cjs` for Chromium (set FF=1 for a matching Playwright Firefox) and `python3 tests/landscape-firefox.py` for the system Firefox through geckodriver and selenium (development-only dependencies). Screenshots and metrics are written to work/landscape. Parameters and limits are in LANDSCAPE.md. The routing graph is compared before and after every outdoor excursion.
 
 ## Atmosphere
 

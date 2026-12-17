@@ -1,7 +1,7 @@
 """Landscape smoke test in the system Firefox (geckodriver + selenium, dev-only dependencies).
 
 Usage: python3 tests/landscape-firefox.py [output_dir]
-Loads docs/index.html from disk, enables the landscape, checks both
+Loads docs/offline.html from disk, enables the landscape, checks both
 quality profiles, the outdoor walk, the entrance transition and the return to the
 analytical model, and saves screenshots and metrics.
 """
@@ -37,7 +37,7 @@ def js(code, *args):
 results = {'browser': driver.capabilities['browserName'] + ' ' + driver.capabilities['browserVersion'], 'profiles': []}
 try:
     start = time.time()
-    driver.get((root / 'docs/index.html').as_uri())
+    driver.get((root / 'docs/offline.html').as_uri())
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"):
             break

@@ -25,7 +25,7 @@ def visible(selector):
     return js("const e=$('" + selector + "');return !!e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0")
 
 try:
-    driver.get((root / 'docs/index.html').as_uri())
+    driver.get((root / 'docs/offline.html').as_uri())
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"): break
         time.sleep(.2)

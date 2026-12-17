@@ -53,7 +53,7 @@ def harvest():
 
 OPEN_ALL = "for(const d of document.querySelectorAll('details'))d.open=true;for(const f of document.querySelectorAll('iframe')){try{for(const d of f.contentDocument.querySelectorAll('details'))d.open=true}catch(e){}};return 1"
 try:
-    driver.get((root / 'docs/index.html').as_uri())
+    driver.get((root / 'docs/offline.html').as_uri())
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"): break
         time.sleep(.2)

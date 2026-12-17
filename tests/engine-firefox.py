@@ -24,7 +24,7 @@ def js(code):
     return value
 
 def state(query):
-    driver.get((root / 'docs/index.html').as_uri() + query)
+    driver.get((root / 'docs/offline.html').as_uri() + query)
     for _ in range(100):
         if js("return typeof view!=='undefined'&&view===4"): break
         time.sleep(.2)

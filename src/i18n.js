@@ -24,7 +24,7 @@ function i18nPatterns(){
  });
  return i18n.patterns
 }
-function i18nHas(key){return Object.prototype.hasOwnProperty.call(i18nEnglish,key)}
+function i18nHas(key){return typeof i18nEnglish!=='undefined'&&Object.prototype.hasOwnProperty.call(i18nEnglish,key)}
 // Entry for the text with its numbers replaced by {#}; the numbers are put back in order.
 function i18nNumeric(core){
  const numbers=[],abstract=core.replace(/\d+(?:[.,]\d+)?/g,n=>{numbers.push(n);return '{#}'});
@@ -169,6 +169,8 @@ function i18nApply(){
 }
 function setLanguage(lang){
  if(lang!=='it'&&lang!=='en')lang='it';
+ if(lang==='en'&&typeof i18nEnglish==='undefined'&&typeof atlasLoadChunk==='function'){
+  atlasLoadChunk('i18n-en').then(()=>setLanguage('en'));return}
  i18n.lang=lang;
  try{localStorage.setItem('atlas.lang',lang)}catch(e){}
  document.documentElement.setAttribute('lang',lang);
