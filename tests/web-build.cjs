@@ -26,6 +26,14 @@ for (const name of ['entrance', 'pages', 'library', 'sprites', 'i18n-en']) {
   assert(fs.existsSync('docs/' + chunks[name]), 'lazy chunk exists: ' + name);
   assert(!refs.includes(chunks[name]), 'lazy chunk not loaded up front: ' + name);
 }
+// Start-up opens the guided stage synchronously, before the first paint:
+// the default section view must never flash before the Fuori stage.
+const coreRef = refs.find(ref => ref.includes('atlas-core'));
+const core = fs.readFileSync('docs/' + coreRef, 'utf8');
+for (const code of [core, offline]) {
+  assert(code.includes('if(!journeyStart())mode(4)'), 'synchronous journey start');
+  assert(!code.includes('setTimeout(journeyStart'), 'no delayed journey start');
+}
 const three = index.match(/id="threeCode" data-src="([^"]+)"/);
 assert(three && fs.existsSync('docs/' + three[1]), 'Three.js lazy asset exists');
 console.log('web-build ok', index.length, 'byte shell,', refs.length, 'initial assets,',

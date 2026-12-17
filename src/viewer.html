@@ -330,5 +330,5 @@ if(locked){
 @@PANJS@@
 window.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('#doorPanel,#doorButton'))panel(false)});
-mode(4)
+if(!journeyStart())mode(4)
 </script></html>

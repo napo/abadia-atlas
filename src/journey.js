@@ -69,15 +69,20 @@ function journeyUpdate(){
  registryApply();
  [...subs.children].forEach((b,i)=>{const test=sub[i]?.[2];b.setAttribute('aria-pressed',String(!!test&&!!test()))})
 }
+// Runs synchronously at the end of the page script, before the first paint: the opening
+// stage is set up directly, so the default section view is never drawn first. Returns
+// false when the caller should open the default view instead (automated browsers without
+// an explicit stage keep the historical start).
 function journeyStart(){
  try{
-  if(typeof location==='undefined'||!$('#journey'))return;
+  if(typeof location==='undefined'||!$('#journey'))return false;
   const asked=new URLSearchParams(location.search).get('stage');
-  if(!asked&&navigator.webdriver){journeyUpdate();return}
-  journeyGo(journeyStages.some(s=>s.key===asked&&s.key!=='visit')?asked:'outside')
- }catch(e){}
+  if(!asked&&navigator.webdriver)return false;
+  journeyGo(journeyStages.some(s=>s.key===asked&&s.key!=='visit')?asked:'outside');
+  return true
+ }catch(e){return false}
 }
 if(typeof MutationObserver!=='undefined'&&typeof document!=='undefined'&&document.querySelector?.('#heading')){
  new MutationObserver(()=>requestAnimationFrame(journeyUpdate)).observe(document.querySelector('#heading'),{childList:true,characterData:true,subtree:true})
 }
-setTimeout(journeyStart,250);
+
