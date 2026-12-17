@@ -21,6 +21,22 @@ def rebuild():
         raise SystemExit('Missing matching embedded source offer')
     previous = ZipFile(BytesIO(base64.b64decode(match[2])))
     names = set(previous.namelist())
+    # Three.js ships as plain text (no base64 overhead) in a text/plain script block.
+    three = Path('vendor/three.module.min.js').read_text().replace('</script', '<\\/script')
+    html, replaced = re.subn(r'<(?:template|script type="text/plain") id="threeCode">.*?</(?:template|script)>',
+                             lambda m: '<script type="text/plain" id="threeCode">' + three + '</script>', html, count=1, flags=re.S)
+    if replaced != 1:
+        raise SystemExit('Missing embedded Three.js block')
+    # Round long decimal artefacts in the embedded spatial data to 4 decimals (the model's
+    # real precision), outside the Three.js block and the base64 source offer.
+    def rounded(text):
+        def fix(m):
+            value = round(float(m.group(0)), 4)
+            out = ('%.4f' % value).rstrip('0').rstrip('.')
+            return out if out not in ('-0', '') else '0'
+        return re.sub(r'-?\d+\.\d{7,}', fix, text)
+    parts = re.split(r'(<script type="text/plain" id="threeCode">.*?</script>|download="AbadiaAtlas-source\.zip" href="data:application/zip;base64,[^"]+")', html, flags=re.S)
+    html = ''.join(part if i % 2 else rounded(part) for i, part in enumerate(parts))
     # Only independently embedded modules can be refreshed in this mode.
     for name in ('src/engine.js', 'src/visit.js', 'src/visit.html', 'src/lighting.js', 'src/exterior.js', 'src/atlas.css', 'src/unified.html'):
         old, new = previous.read(name).decode(), Path(name).read_text()
@@ -34,6 +50,12 @@ def rebuild():
             continue
         old_lines = previous.read(template).decode().splitlines(keepends=True)
         new_lines = Path(template).read_text().splitlines(keepends=True)
+        if template == 'src/engine.html':
+            # The @@THREE@@ placeholder line is already expanded above; normalise both
+            # sides to the expanded block so the line diff can match the page.
+            block = '<script type="text/plain" id="threeCode">' + three + '</script>\n'
+            old_lines = [block if '@@THREE@@' in line else line for line in old_lines]
+            new_lines = [block if '@@THREE@@' in line else line for line in new_lines]
         for tag, i1, i2, j1, j2 in reversed(difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False).get_opcodes()):
             if tag == 'equal':
                 continue

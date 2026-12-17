@@ -37,7 +37,12 @@ for n in range(116):
 for name,obj in [('blocks',blocks),('rows',rows),('graph',graph)]:
     P('work/'+name+'.json').write_text(json.dumps(obj))
 write_trace(m,graph,'work/trace')
-def compact(o):return json.dumps(o,ensure_ascii=False,separators=(',',':'))
+def _round(o):
+ if isinstance(o,float):return round(o,4)
+ if isinstance(o,list):return [_round(v) for v in o]
+ if isinstance(o,dict):return {k:_round(v) for k,v in o.items()}
+ return o
+def compact(o):return json.dumps(_round(o),ensure_ascii=False,separators=(',',':'))
 rooms=[];maps=[];instances=[];trace={}
 for line in P('work/trace').read_text().splitlines():
     key,*args=line.split()
@@ -176,7 +181,7 @@ dialog=dialog.replace('<g id="libGrid"',P('src/maze.svg').read_text()+'<g id="li
 html=html.replace('@@LIBDIALOG@@' ,dialog).replace('@@LIBJS@@',libjs)
 html=html.replace('@@UNITYHTML@@',(P('src/unified.html').read_text()+P('src/landscape.html').read_text()+P('src/welcome.html').read_text())).replace('@@UNITYJS@@',(P('src/unified.js').read_text()+'\n'+P('src/ceilings.js').read_text()+'\n'+P('src/facades.js').read_text()))
 import base64
-three=base64.b64encode(P('vendor/three.module.min.js').read_bytes()).decode('ascii')
+three=P('vendor/three.module.min.js').read_text().replace('</script','<\\/script')  # plain text, no base64 overhead
 panel=P('src/engine.html').read_text().replace('@@THREE@@',three)
 html=html.replace('@@ENGINEPANEL@@',panel).replace('@@ENGINEJS@@',(P('src/furniture.js').read_text()+'\n'+P('src/stone.js').read_text()+'\n'+P('src/lighting.js').read_text()+'\n'+P('src/atmosphere.js').read_text()+'\n'+P('src/weather.js').read_text()+'\n'+P('src/medieval.js').read_text()+'\n'+P('src/engine.js').read_text()+'\n'+P('src/i18n-en.js').read_text()+'\n'+P('src/i18n.js').read_text()+'\n'+P('src/welcome.js').read_text()+'\n'+P('src/registry.js').read_text()+'\n'+P('src/journey.js').read_text()))
 html=html.replace('@@ROUTEPANEL@@',P('src/route-map.html').read_text()).replace('const routing=spatial.routing;',P('src/route-map.js').read_text()+'\nconst routing=spatial.routing;')
